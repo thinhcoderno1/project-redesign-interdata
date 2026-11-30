@@ -1,3 +1,5 @@
+export const cyberMondayName = "Cyber Monday 2026";
+
 export const blackFriday2026Banner = {
   title: "Black Friday 2026",
   image: "/images/promotion/black-friday-2026-studio-flash-sale-no-tagline.webp",

@@ -1,8 +1,8 @@
 import { Megaphone } from "lucide-react";
 import Link from "next/link";
+import { cyberMondayName } from "@/data/promotions";
 
-const announcement =
-  "Black Friday 2026, Tiết Kiệm Đến 99% Khi Mua VPS, Cloud Server, Hosting & Domain Tại InterData.";
+const announcement = `${cyberMondayName} · Khám phá ưu đãi VPS & Cloud Server tại InterData.`;
 
 export function TopbarPromotion() {
   return (
@@ -10,7 +10,7 @@ export function TopbarPromotion() {
       <Link
         href="/blackfriday/"
         className="utility-promotion-viewport"
-        aria-label="Khuyến mãi Black Friday 2026"
+        aria-label={`Khuyến mãi ${cyberMondayName}`}
         title={announcement}
       >
         <div className="utility-promotion-track">

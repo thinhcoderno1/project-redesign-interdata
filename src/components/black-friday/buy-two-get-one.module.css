@@ -38,7 +38,7 @@
   mask-image: linear-gradient(#000, transparent);
 }
 .root .section {
-  --offer-orange: var(--bf-orange-on-dark, #ff792f);
+  --offer-highlight: var(--bf-pink-on-dark, #ff8dd1);
   color-scheme: dark;
   color: #fff;
   padding: 28px clamp(20px, 6.2cqi, 96px) 20px;
@@ -64,7 +64,7 @@
   text-transform: uppercase;
 }
 .root h2 span {
-  color: var(--offer-orange);
+  color: var(--offer-highlight);
   white-space: nowrap;
 }
 .root .description {
@@ -79,9 +79,9 @@
   gap: 20px;
 }
 .root .offer {
-  --offer-accent: #ff6018;
-  --offer-ink: #c33d0b;
-  --offer-tint: #fff3eb;
+  --offer-accent: #bc4dee;
+  --offer-ink: #82259d;
+  --offer-tint: #fcf0ff;
   --ticket-seam: 67px;
   color-scheme: light;
   min-width: 0;

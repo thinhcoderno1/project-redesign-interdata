@@ -13,7 +13,7 @@ const offers = [
   {
     id: "cloud",
     service: "CLOUD SERVER",
-    purchaseLabel: "02 CLOUD SERRVER",
+    purchaseLabel: "02 CLOUD SERVER",
     giftLabel: "01 CLOUD SERVER",
     icon: Cloud,
   },

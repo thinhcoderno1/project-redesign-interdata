@@ -7,13 +7,13 @@
   gap: clamp(26px, 4.5vw, 64px);
   padding: clamp(24px, 4.2vw, 58px);
   overflow: hidden;
-  border: 1px solid #448dff;
+  border: 1px solid #9167ea;
   border-radius: 16px;
   background:
-    radial-gradient(ellipse at 66% 50%, #061c4a 0%, transparent 66%),
-    linear-gradient(108deg, #043a9d, #064dc0 56%, #082a64);
+    radial-gradient(ellipse at 66% 50%, #221343 0%, transparent 66%),
+    linear-gradient(108deg, #342477, #52308c 56%, #28205b);
   box-shadow:
-    inset 0 0 26px #4591ff66,
+    inset 0 0 26px #a958ef45,
     0 16px 42px #00113665;
   color: #fff;
 }
@@ -63,8 +63,8 @@
 
 .card .eyebrow {
   margin-bottom: 12px;
-  border-color: var(--bf-promo-red-border);
-  background: var(--bf-promo-red-background);
+  border-color: var(--bf-badge-border);
+  background: var(--bf-badge-background);
   color: inherit;
 }
 
@@ -79,13 +79,13 @@
 }
 
 .card h2 > span {
-  color: #ffc247;
+  color: #ffb2e7;
 }
 
 @media screen and (forced-colors: none) {
   @supports (background-clip: text) {
     .card h2 > span {
-      background-image: linear-gradient(135deg, #ff9b32, #ffc247 55%, #ffe07a);
+      background-image: linear-gradient(135deg, #d0b7ff, #f9b1fa 55%, #ff9ed4);
       background-clip: text;
       color: transparent;
     }

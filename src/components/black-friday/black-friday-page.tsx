@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowRight,
@@ -21,6 +22,7 @@ import {
   type BlackFridayCouponGroup,
 } from "@/data/black-friday";
 import { contactDetails } from "@/data/contact";
+import { cyberMondayName } from "@/data/promotions";
 import type { BestPlansCatalog } from "@/lib/black-friday-best-plans";
 import {
   BestPlansCircuit,
@@ -33,14 +35,6 @@ import { FlashSaleOffers } from "./flash-sale-offers";
 import { PromotionGroupsCta } from "./promotion-groups-cta";
 import { useFlashSaleVisibility } from "./use-flash-sale-visibility";
 import styles from "./black-friday.module.css";
-
-const marqueeMessages = [
-  "Black Friday 2026",
-  "Tiết Kiệm Đến 99%",
-  "Deal Đậm Giảm Sâu",
-  "Ưu Đãi Ngập Tràn",
-  "Nâng Cấp Hạ Tầng",
-];
 
 const sectionLinks = [
   { id: "mua-2-tang-1", title: "Mua 2 Tặng 1" },
@@ -82,82 +76,64 @@ export function BlackFridayPage({
   }, [flashSaleVisible]);
 
   return (
-    <main id="main-content" className={`${styles.page} dark`}>
-      <section className={styles.hero} aria-labelledby="black-friday-title">
-        <div className={styles.facets} aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
+    <main id="noi-dung" className={`${styles.page} dark`} tabIndex={-1}>
+      <section
+        id="main-content"
+        className={styles.hero}
+        aria-labelledby="cyber-monday-title"
+      >
         <div className={`container ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
-            <EyebrowBadge icon={Gift} className={styles.eyebrow}>
-              ƯU ĐÃI ĐẶC BIỆT
-            </EyebrowBadge>
-            <h1 id="black-friday-title">
-              Nâng cấp hạ tầng.
-              <br />
-              Tối ưu chi phí.
+            <h1 id="cyber-monday-title" aria-label={cyberMondayName}>
+              <span>CYBER</span>{" "}
+              <span className={styles.heroTitleAccent}>MONDAY</span>{" "}
+              <span className={styles.heroYear}>2026</span>
             </h1>
-            <p>Ưu đãi dành cho VPS &amp; Cloud Server</p>
-            <a className={`button ${styles.heroButton}`} href="#best-plans">
-              <span className={styles.heroButtonIcon} aria-hidden="true">
-                <ArrowUpRight size={22} strokeWidth={1.6} />
-              </span>
-              <span className={styles.heroButtonLabel}>Khám phá ưu đãi</span>
-            </a>
+            <p className={styles.heroTagline}>
+              Nâng cấp hạ tầng. Tối ưu chi phí.
+            </p>
+            <p>Ưu đãi dành cho VPS &amp; Cloud Server InterData.</p>
+            <div className={styles.heroActions}>
+              <a className={`button ${styles.heroButton}`} href="#best-plans">
+                Xem Best Offers <ArrowUpRight size={19} aria-hidden="true" />
+              </a>
+              {flashSaleVisible && (
+                <a
+                  className={`button ${styles.heroSecondary}`}
+                  href="#flash-sale"
+                >
+                  Flash Sale 0Đ <ArrowRight size={17} aria-hidden="true" />
+                </a>
+              )}
+            </div>
           </div>
-          <div
-            className={styles.heroArtwork}
-            role="img"
-            aria-label="Black Friday Sale"
-          >
-            <div className={styles.heroServices}>
-              VPS
-              <br />
-              CLOUD SERVER
-              <br />
-              DEDICATED SERVER
-            </div>
-            <div className={styles.bigType} aria-hidden="true">
-              <span>BLACK</span>
-              <span>FRIDAY</span>
-            </div>
-            <span className={styles.saleSticker} aria-hidden="true">
-              SALE
-            </span>
+          <div className={styles.heroArtwork}>
+            <Image
+              src="/images/promotion/cyber-monday-2026-cloud-computing.webp"
+              alt=""
+              width={1448}
+              height={1086}
+              sizes="(max-width: 650px) 100vw, (max-width: 1180px) 56vw, 680px"
+              fetchPriority="high"
+            />
           </div>
         </div>
       </section>
 
-      <div className={styles.ticker} aria-hidden="true">
-        <div className={styles.tickerTrack}>
-          {[0, 1].map((copy) => (
-            <div className={styles.tickerGroup} key={copy}>
-              {marqueeMessages.map((message) => (
-                <span key={message}>
-                  <b>{message}</b>
-                  <i>/</i>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <nav className={styles.sectionNav} aria-label="Nội dung Black Friday">
+      <nav
+        className={styles.sectionNav}
+        aria-label={`Nội dung ${cyberMondayName}`}
+      >
         <div className={`container ${styles.navInner}`}>
           {sectionLinks
             .filter(({ id }) => id !== "flash-sale" || flashSaleVisible)
-            .map(({ id, title }, index) => (
+            .map(({ id, title }) => (
               <a
                 key={id}
                 href={`#${id}`}
                 aria-current={activeSection === id ? "location" : undefined}
                 onClick={() => setActiveSection(id)}
               >
-                <span>0{index + 1}</span>
                 {title}
               </a>
             ))}
@@ -274,7 +250,7 @@ export function BlackFridayPage({
                 </h2>
                 <p>Chọn chu kỳ phù hợp cho VPS &amp; Cloud Server.</p>
               </div>
-              <span className={styles.couponAside}>BLACK FRIDAY</span>
+              <span className={styles.couponAside}>{cyberMondayName}</span>
             </div>
             <div className={styles.couponColumns}>
               {coupons.map((group) => (
@@ -339,7 +315,7 @@ export function BlackFridayPage({
           className={styles.consultationCta}
           eyebrow=""
           title="Chọn đúng gói. Tối ưu chi phí."
-          description="Chia sẻ nhu cầu sử dụng VPS hoặc Cloud Server. InterData sẽ giúp bạn chọn cấu hình, chu kỳ và ưu đãi Black Friday phù hợp."
+          description="Chia sẻ nhu cầu sử dụng VPS hoặc Cloud Server. InterData sẽ giúp bạn chọn cấu hình, chu kỳ và ưu đãi Cyber Monday phù hợp."
           image="/images/cta/consultation-woman-upper-body.webp"
           primaryAction={{
             label: "Nhận tư vấn ưu đãi",
@@ -362,7 +338,7 @@ export function BlackFridayPage({
               <h2 id="black-friday-faq-title">
                 Câu hỏi thường gặp<span className={styles.faqTitleDot}>.</span>
               </h2>
-              <p>Giải đáp về ưu đãi Black Friday và gia hạn dịch vụ.</p>
+              <p>Giải đáp về ưu đãi Cyber Monday và gia hạn dịch vụ.</p>
             </div>
             <div className={styles.faqList}>
               {[blackFridayFaqs.slice(0, 4), blackFridayFaqs.slice(4)].map(

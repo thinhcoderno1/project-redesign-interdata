@@ -263,8 +263,8 @@ article[id] {
 .utility {
   position: relative;
   z-index: 2;
-  background: var(--brand-primary);
-  border-bottom: 1px solid var(--brand-primary);
+  background: linear-gradient(108deg, #251855, #41237e 56%, #54215f);
+  border-bottom: 1px solid #6c4196;
 }
 .utility-inner {
   display: grid;
@@ -310,6 +310,7 @@ article[id] {
 }
 .utility-promotion-copy svg {
   flex-shrink: 0;
+  color: #ffade1;
 }
 .utility-promotion-viewport:focus-visible {
   outline: 2px solid var(--focus-dark);

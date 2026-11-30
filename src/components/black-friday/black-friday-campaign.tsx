@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { cyberMondayName } from "@/data/promotions";
 import { siteIdentity } from "@/data/site-identity";
 import {
   getAmdBestPlansCatalog,
@@ -11,9 +12,9 @@ import { InfoSection } from "./info-section";
 
 export function getBlackFridayMetadata(path: "/" | "/blackfriday/"): Metadata {
   const url = `${siteIdentity.origin}${path}`;
-  const title = "Black Friday VPS & Cloud Server 2026 - Tiết Kiệm Đến 75%";
+  const title = `${cyberMondayName} – Ưu đãi VPS & Cloud Server InterData`;
   const description =
-    "Best Offers VPS Platinum Tiết Kiệm Đến 80% - AntiDDoS 120Gbps - Mã Giảm VPS / Cloud Đến 81% - Flash Sale 0Đ - Tặng S3 Storage, Nón Sơn & Ly Sứ.";
+    "Khám phá các gói VPS AMD, VPS Platinum, mã giảm giá VPS và Cloud Server cùng ưu đãi gia hạn của InterData.";
 
   return {
     title,
@@ -27,9 +28,9 @@ export function getBlackFridayMetadata(path: "/" | "/blackfriday/"): Metadata {
       type: "website",
       images: [
         {
-          url: "/images/black-friday/og-image.png",
-          width: 1733,
-          height: 908,
+          url: "/images/promotion/cyber-monday-2026-og.jpg",
+          width: 1200,
+          height: 630,
           alt: title,
         },
       ],

@@ -18,6 +18,7 @@ import { kubernetesFaq } from "./kubernetes";
 import { vmwareFaq } from "./vmware";
 import { s3Faq } from "./s3-object-storage";
 import { blackFridayFaqs } from "./black-friday";
+import { cyberMondayName } from "./promotions";
 import { faqs as vibeFaq } from "../components/vps-vibe-coding/data";
 import { faqs as canhMeFaq } from "../components/canh-me/data";
 import type { FaqItem, PageProfile } from "../lib/structured-data";
@@ -112,7 +113,7 @@ export function pageProfile(path: string): PageProfile {
   if (path === "/canhme/" || path === "/blackfriday/")
     return {
       type: "CollectionPage",
-      name: path === "/canhme/" ? "Canh Me" : "Black Friday",
+      name: path === "/canhme/" ? "Canh Me" : cyberMondayName,
       faqs: faqByPath[path],
     };
   return {};

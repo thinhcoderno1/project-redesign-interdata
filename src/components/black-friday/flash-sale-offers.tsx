@@ -2,7 +2,6 @@
 
 import {
   ArrowRight,
-  CalendarDays,
   Cloud,
   Gift,
   Info,
@@ -10,47 +9,15 @@ import {
   Server,
   Zap,
 } from "lucide-react";
-import {
-  blackFridayFlashSale,
-  blackFridayFlashSaleConditions,
-  blackFridayFlashSaleUpcomingDates,
-} from "@/data/black-friday";
+import { blackFridayFlashSaleConditions } from "@/data/black-friday";
 import {
   blackFridayFlashSaleFreeOffers,
   blackFridayFlashSaleGroups,
 } from "@/data/black-friday-flash-sale";
-import { splitCountdown } from "@/lib/flash-sale";
-import { useFlashSaleRelease } from "./use-flash-sale-release";
+import { cyberMondayName } from "@/data/promotions";
 import styles from "./flash-sale-offers.module.css";
 
-const countdownLabels = ["Ngày", "Giờ", "Phút", "Giây"];
 const groupIcons = { vps: Server, cloud: Cloud };
-const openingDateLabel = new Intl.DateTimeFormat("vi-VN", {
-  weekday: "long",
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  timeZone: "Asia/Ho_Chi_Minh",
-});
-const upcomingDateLabel = new Intl.DateTimeFormat("vi-VN", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-  timeZone: "Asia/Ho_Chi_Minh",
-});
-const bannerTimeLabel = new Intl.DateTimeFormat("en-US", {
-  hour: "numeric",
-  minute: "2-digit",
-  hour12: true,
-  timeZone: "Asia/Ho_Chi_Minh",
-});
-const upcomingDates = blackFridayFlashSaleUpcomingDates.map((date) => ({
-  date,
-  label: upcomingDateLabel.format(new Date(date)),
-}));
 
 function OfferAction({
   label,
@@ -77,18 +44,6 @@ function OfferAction({
 }
 
 export function FlashSaleOffers() {
-  const { release } = useFlashSaleRelease();
-  const startsAt = release?.startsAt ?? blackFridayFlashSale.startsAt;
-  const openingDate = new Date(startsAt ?? NaN);
-  const hasOpeningDate = Number.isFinite(openingDate.getTime());
-  const openingDay = hasOpeningDate
-    ? openingDateLabel.format(openingDate)
-    : null;
-  const bannerTime = hasOpeningDate
-    ? bannerTimeLabel.format(openingDate).replace(/\s+/g, "")
-    : null;
-  const live = release?.status === "live";
-  const values = splitCountdown(0);
   return (
     <section
       id="flash-sale"
@@ -113,53 +68,14 @@ export function FlashSaleOffers() {
 
           <div className={styles.intro}>
             <p className={styles.eyebrow}>
-              <Zap size={15} aria-hidden="true" /> Black Friday 2026
+              <Zap size={15} aria-hidden="true" /> {cyberMondayName}
             </p>
             <h2 id="flash-sale-title">
               Flash <span>Sale</span>
             </h2>
-            {bannerTime && openingDay && (
-              <p className={styles.event}>
-                <CalendarDays size={17} aria-hidden="true" />
-                <time dateTime={startsAt ?? undefined}>
-                  {bannerTime} · {openingDay}
-                </time>
-              </p>
-            )}
-            {upcomingDates.length > 0 && (
-              <p className={styles.upcoming}>
-                <span>Khung giờ tiếp theo</span>
-                <span className={styles.upcomingDates}>
-                  {upcomingDates.map(({ date, label }) => (
-                    <time key={date} dateTime={date}>
-                      {label}
-                    </time>
-                  ))}
-                </span>
-              </p>
-            )}
-          </div>
-
-          <div className={styles.clock}>
-            <p className={styles.clockHeading}>
-              {live && <span className={styles.indicator} aria-hidden="true" />}
-              {live ? "Flash Sale đã mở" : "Flash Sale tiếp theo"}
+            <p className={styles.scheduleNote}>
+              Lịch mở bán đang được cập nhật.
             </p>
-            <div
-              className={styles.countdown}
-              role="timer"
-              aria-live="off"
-              aria-label={values
-                .map((value, index) => `${value} ${countdownLabels[index]}`)
-                .join(", ")}
-            >
-              {values.map((value, index) => (
-                <div key={countdownLabels[index]} aria-hidden="true">
-                  <strong>{value}</strong>
-                  <span>{countdownLabels[index]}</span>
-                </div>
-              ))}
-            </div>
           </div>
         </header>
 
