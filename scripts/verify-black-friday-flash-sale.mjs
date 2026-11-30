@@ -4,20 +4,20 @@ import { chromium, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const base = process.env.TEST_BASE_URL || "http://localhost:3000";
-const startsAt = "2026-11-27T20:00:00+07:00";
-const previousStartsAt = "2026-11-27T15:00:00+07:00";
+const startsAt = "2026-11-30T15:00:00+07:00";
+const nextStartsAt = "2026-11-30T20:00:00+07:00";
 const start = Date.parse(startsAt);
+const nextStart = Date.parse(nextStartsAt);
 const offers = {
-  freeAmd: { code: "FLASHBF26-AMDFREE", quantity: 5 },
-  freePlatinum: { code: "FLASHBF26-VPSFREE", quantity: 5 },
-  free: { code: "FLASHBF26-DOMAINFREE", quantity: 5 },
-  vps99: { code: "BF26-HOTDEAL99", quantity: 5 },
-  vps70: { code: "BF26-HOTDEAL70", quantity: 5 },
-  vps60: { code: "BF26-HOTDEAL60", quantity: 10 },
+  freeAmd: { code: "TEST-VPS-FREEAMD" },
+  freePlatinum: { code: "TEST-VPS-FREEPLATINUM" },
+  free: { code: "TEST-DOMAIN-FREE" },
+  vps99: { code: "TEST-VPS-99" },
+  vps70: { code: "TEST-VPS-70" },
+  vps60: { code: "TEST-VPS-60" },
 };
 const offerCount = Object.keys(offers).length;
-const codePattern =
-  /\b(?:BF26-HOTDEAL(?:99|70|60)|FLASHBF26-(?:AMDFREE|VPSFREE|DOMAINFREE))\b/;
+const codePattern = /\b(?:TEST|CYBER26)-(?:VPS|DOMAIN)-[A-Z0-9]+\b/;
 const vpsStore =
   "https://support.interdata.vn/index.php?rp=/store/vps-platinum-viettel-hcm";
 const checkouts = {
@@ -46,18 +46,23 @@ try {
   assert.equal(actualResponse.status(), 200);
   assert(actualResponse.headers()["cache-control"].includes("no-store"));
   const actualRelease = await actualResponse.json();
-  assert.equal(actualRelease.startsAt, startsAt);
+  const actualNextRound = actualRelease.serverNow >= nextStart;
+  assert.equal(
+    actualRelease.startsAt,
+    actualNextRound ? nextStartsAt : startsAt,
+  );
+  assert.equal(
+    actualRelease.nextStartsAt,
+    actualNextRound ? null : nextStartsAt,
+  );
   assert.equal(
     actualRelease.status,
     actualRelease.serverNow < start ? "upcoming" : "live",
   );
-  if (actualRelease.status === "live") {
+  if (actualRelease.status === "live" && !actualNextRound) {
     assert.deepEqual(Object.keys(actualRelease.offers), Object.keys(offers));
-    for (const [id, { code, quantity }] of Object.entries(
-      actualRelease.offers,
-    )) {
+    for (const { code } of Object.values(actualRelease.offers)) {
       assert(codePattern.test(code));
-      assert.equal(quantity, offers[id].quantity);
     }
   } else {
     assert.deepEqual(actualRelease.offers, {});
@@ -67,44 +72,41 @@ try {
   let requests = 0;
   let failure = false;
   let codesReady = false;
-  let roundStartsAt = startsAt;
   await page.route("**/api/black-friday-flash-sale/", async (route) => {
     requests++;
     if (failure) return route.fulfill({ status: 503, body: "Unavailable" });
-    const live = serverNow >= Date.parse(roundStartsAt);
+    const live = serverNow >= start;
+    const nextRound = serverNow >= nextStart;
     await route.fulfill({
       json: {
         serverNow,
-        startsAt: roundStartsAt,
+        startsAt: nextRound ? nextStartsAt : startsAt,
+        nextStartsAt: nextRound ? null : nextStartsAt,
         status: live ? "live" : "upcoming",
-        offers: live && codesReady ? offers : {},
+        offers: live && codesReady && !nextRound ? offers : {},
       },
     });
   });
   // An advanced device clock must not reveal codes before the server opens.
   await page.clock.setFixedTime(new Date(start + 86400000));
   assert.equal((await page.goto(`${base}/blackfriday/`)).status(), 200);
+  await page
+    .getByRole("dialog", { name: "CYBER MONDAY 30.11" })
+    .getByRole("button")
+    .click();
   assert(!codePattern.test(await page.content()));
   const section = page.locator("#flash-sale");
   await expect(section).toBeVisible();
   await expect(section.locator(`time[datetime="${startsAt}"]`)).toHaveText(
-    "8:00PM · Thứ Sáu, 27/11/2026",
+    "15H · 30/11/2026",
   );
-  await expect(section.locator("time")).toHaveCount(1);
-  await expect(
-    section.getByText("Khung giờ tiếp theo", { exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    section.getByText("Flash Sale tiếp theo", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    section.getByText("Đếm ngược đến giờ mở sale", { exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    section.getByText("Mã và số lượng sẽ hiện lúc 20:00 (giờ Việt Nam).", {
-      exact: true,
-    }),
-  ).toHaveCount(0);
+  await expect(section.locator("time")).toHaveCount(2);
+  await expect(section.locator(`time[datetime="${nextStartsAt}"]`)).toHaveText(
+    "20H",
+  );
+  await expect(section.getByText(/^Khung giờ tiếp theo/)).toBeVisible();
+  await expect(section.getByText(/^Đếm ngược đến khung/)).toHaveCount(0);
+  await expect(section.getByRole("timer")).toHaveAccessibleName(/^Khung 15H,/);
   await expect(page.locator('nav a[href="#flash-sale"]')).toBeVisible();
   await expect(section.locator("article")).toHaveCount(offerCount);
   await expect(section.locator('[data-service="cloud"]')).toHaveCount(0);
@@ -135,16 +137,9 @@ try {
   await expect(section.locator('[data-offer="free"] h4 + p')).toHaveText(
     "Săn Tên Miền Đẹp Cho Thương Hiệu Của Bạn",
   );
-  const freeCycles = section
-    .getByRole("region", { name: "Quà tặng đặc biệt" })
-    .getByText(/^Chu kỳ /);
-  await expect(freeCycles).toHaveCount(0);
   await expect(
     section.getByText("2 vCore - 2GB RAM - 30GB SSD NVMe", { exact: true }),
   ).toHaveCount(2);
-  const discountCycles = section.locator('[data-service] [class*="cycle"]');
-  await expect(discountCycles).toHaveText(Array(3).fill("Chu kỳ 3–12 tháng"));
-  await expect(discountCycles.first()).toHaveCSS("color", "rgb(75, 89, 112)");
   const locked = section.getByText("Mã đang cập nhật", { exact: true });
   const quantities = section.getByText(/^Chỉ \d{2} mã$/i);
   await expect(locked).toHaveCount(offerCount);
@@ -227,21 +222,10 @@ try {
   await expect(quantities).toHaveCount(0);
   failure = false;
   serverNow = start;
-  await expect(section.getByRole("timer")).toHaveCount(0, { timeout: 5000 });
+  await expect(section.getByRole("timer")).toHaveAccessibleName(/^Khung 20H,/);
   await expect(locked).toHaveCount(offerCount);
   await expect(section.getByRole("button")).toHaveCount(0);
   await expect(quantities).toHaveCount(0);
-  await expect(
-    section.getByText("Flash Sale đã mở", { exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    section.getByText("Mã ưu đãi đang cập nhật.", { exact: true }),
-  ).toBeVisible();
-  await expect(freeCycles).toHaveText([
-    "Chu kỳ 3–12 tháng",
-    "Chu kỳ 3–12 tháng",
-    "Chu kỳ 1 năm",
-  ]);
 
   codesReady = true;
   await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
@@ -249,24 +233,13 @@ try {
     timeout: 5000,
   });
   await expect(registerLinks).toHaveCount(offerCount);
-  await expect(section.getByRole("timer")).toHaveCount(0);
-  await expect(section.locator('[class*="countdown"] strong')).toHaveText(
-    Array(4).fill("00"),
-  );
-  await expect(
-    section.getByText("Flash Sale đã mở", { exact: true }),
-  ).toBeVisible();
-  await expect(quantities).toHaveCount(offerCount);
-  await expect(quantities.first()).toHaveCSS("color", "rgb(0, 66, 166)");
-  for (const [id, { code, quantity }] of Object.entries(offers)) {
+  await expect(section.getByRole("timer")).toHaveCount(1);
+  await expect(quantities).toHaveCount(0);
+  for (const [id, { code }] of Object.entries(offers)) {
     const card = section.locator(`[data-offer="${id}"]`);
     const copy = card.getByRole("button");
     await expect(copy).toHaveText(code);
-    await expect(
-      card.getByText(`Chỉ ${String(quantity).padStart(2, "0")} mã`, {
-        exact: true,
-      }),
-    ).toBeVisible();
+    await expect(card.getByText("Nhập mã", { exact: true })).toBeVisible();
     const register = card.getByRole("link", { name: /^Đăng ký ngay/ });
     await expect(register).toHaveAttribute("href", checkouts[id]);
     const [copyBox, registerBox] = await Promise.all([
@@ -292,7 +265,6 @@ try {
   ]);
   await page.reload();
   await expect(section.getByRole("button")).toHaveCount(offerCount);
-  await expect(quantities).toHaveCount(offerCount);
   for (const width of [320, 390, 640, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     assert(
@@ -346,36 +318,36 @@ try {
   await expect(locked).toHaveCount(offerCount);
   await expect(quantities).toHaveCount(0);
   serverNow = start;
-  await expect(quantities).toHaveCount(offerCount);
   await expect(section.getByRole("button")).toHaveCount(offerCount);
-  // A live page must retire its published offers when the server advances the round.
-  roundStartsAt = previousStartsAt;
-  serverNow = Date.parse(previousStartsAt) + 3600000;
-  await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
-  await expect(
-    section.locator(`time[datetime="${previousStartsAt}"]`),
-  ).toBeVisible();
+  // The already-open 15H round retires its codes when the clock reaches 20H.
+  serverNow = nextStart - 2000;
+  await page.reload();
   await expect(section.getByRole("button")).toHaveCount(offerCount);
-  roundStartsAt = startsAt;
-  await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
+  serverNow = nextStart;
   await expect(section.getByRole("button")).toHaveCount(0);
-  await expect(quantities).toHaveCount(0);
-  await expect(section.getByRole("timer")).toHaveCount(1);
   await expect(locked).toHaveCount(offerCount);
-  await expect(freeCycles).toHaveCount(0);
-  await expect(section.locator(`time[datetime="${startsAt}"]`)).toHaveText(
-    "8:00PM · Thứ Sáu, 27/11/2026",
+  await expect(section.locator(`time[datetime="${nextStartsAt}"]`)).toHaveText(
+    "20H · 30/11/2026",
   );
+  await expect(section.getByRole("timer")).toHaveCount(0);
+  await expect(
+    section.getByText("Mã ưu đãi đang cập nhật.", { exact: true }),
+  ).toBeVisible();
+  serverNow = start - 10000;
   await page.goto(`${base}/`);
-  await expect(page.locator("#flash-sale time").first()).toHaveAttribute(
-    "datetime",
-    startsAt,
-  );
-  await expect(page.locator("#flash-sale").getByRole("timer")).toHaveCount(1);
-  await expect(page.locator("#flash-sale").getByRole("button")).toHaveCount(0);
+  if (await page.locator("#cyber-monday-title").count()) {
+    await expect(page.locator("#flash-sale time").first()).toHaveAttribute(
+      "datetime",
+      startsAt,
+    );
+    await expect(page.locator("#flash-sale").getByRole("timer")).toHaveCount(1);
+    await expect(page.locator("#flash-sale").getByRole("button")).toHaveCount(
+      0,
+    );
+  }
   assert.deepEqual(errors, []);
   console.log(
-    "Flash Sale UI: November 27 countdown at / and /blackfriday/, retired offers, simulated code release, clock skew, retries, clipboard, responsive layouts and accessibility passed.",
+    "Flash Sale UI: 15H countdown, codes and clipboard, 20H rollover, clock skew, retries, responsive layouts and accessibility passed.",
   );
 } finally {
   await browser.close();

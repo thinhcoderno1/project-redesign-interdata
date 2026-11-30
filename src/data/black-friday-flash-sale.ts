@@ -1,4 +1,4 @@
-// Codes and quantities are sent by the release API after opening.
+// Codes are sent by the release API after opening.
 const specs = {
   "2-2-30": "2 vCPU - 2GB RAM - 30GB SSD",
   "2-4-50": "2 vCPU - 4GB RAM - 50GB SSD",
@@ -99,11 +99,12 @@ export type FlashSaleOfferId =
   | (typeof blackFridayFlashSaleFreeOffers)[number]["id"]
   | (typeof flashSaleGroups)[number]["offers"][number]["id"];
 
-export type PublishedFlashSaleOffer = { code: string; quantity: number };
+export type PublishedFlashSaleOffer = { code: string };
 
 export type FlashSaleRelease = {
   serverNow: number;
   startsAt: string;
+  nextStartsAt: string | null;
   status: "upcoming" | "live";
   offers: Partial<Record<FlashSaleOfferId, PublishedFlashSaleOffer>>;
 };

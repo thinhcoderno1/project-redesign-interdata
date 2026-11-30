@@ -19,7 +19,7 @@ import { links } from "@/data/content";
 export function HomePage() {
   return (
     <>
-      <main id="noi-dung" className={homeStyles.home}>
+      <main id="noi-dung" className={homeStyles.home} data-standard-homepage>
         <HomeHero />
         <div className={homeStyles.serviceJourney}>
           <section

@@ -12,10 +12,8 @@ export function useFlashSaleRelease() {
     let clock: {
       serverNow: number;
       measuredAt: number;
-      startsAt: number;
-      openingConfirmed: boolean;
+      deadline: number | null;
     } | null = null;
-    let published = false;
     let stopped = false;
     let request: AbortController | null = null;
     let lastAttempt = -Infinity;
@@ -37,17 +35,20 @@ export function useFlashSaleRelease() {
         if (!Number.isFinite(startsAt) || !Number.isFinite(data.serverNow))
           throw new Error("Invalid Flash Sale clock");
         if (controller.signal.aborted) return;
+        const deadline =
+          data.status === "upcoming"
+            ? startsAt
+            : Date.parse(data.nextStartsAt ?? "");
         clock = {
           serverNow: data.serverNow,
           measuredAt: performance.now(),
-          startsAt,
-          openingConfirmed: data.status === "live",
+          deadline: Number.isFinite(deadline) ? deadline : null,
         };
-        published =
-          clock.openingConfirmed && Object.keys(data.offers).length > 0;
         setRelease(data);
         setRemainingSeconds(
-          Math.max(0, Math.ceil((startsAt - data.serverNow) / 1000)),
+          clock.deadline === null
+            ? null
+            : Math.max(0, Math.ceil((clock.deadline - data.serverNow) / 1000)),
         );
         setSyncFailed(false);
       } catch {
@@ -60,23 +61,18 @@ export function useFlashSaleRelease() {
 
     function tick() {
       const elapsed = performance.now();
-      if (published) {
-        if (elapsed - lastAttempt >= 30000) void sync();
-        return;
-      }
       let remaining = Infinity;
-      if (clock) {
-        // Use server time plus a monotonic clock; changing device time cannot unlock codes.
+      if (clock && clock.deadline !== null) {
+        // Only the server can release codes. The monotonic clock advances the display.
         remaining =
-          clock.startsAt - (clock.serverNow + elapsed - clock.measuredAt);
+          clock.deadline - (clock.serverNow + elapsed - clock.measuredAt);
         setRemainingSeconds(Math.max(0, Math.ceil(remaining / 1000)));
       }
-      const awaitingOpening =
-        clock && !clock.openingConfirmed && remaining <= 0;
-      const retryAfter = !clock || awaitingOpening ? 1000 : 30000;
-      const reachedOpening =
-        clock && awaitingOpening && lastAttempt < clock.measuredAt;
-      if (reachedOpening || elapsed - lastAttempt >= retryAfter) void sync();
+      const atBoundary = remaining <= 0;
+      const retryAfter = !clock || atBoundary ? 1000 : 30000;
+      const reachedBoundary =
+        clock && atBoundary && lastAttempt < clock.measuredAt;
+      if (reachedBoundary || elapsed - lastAttempt >= retryAfter) void sync();
     }
 
     function resume() {

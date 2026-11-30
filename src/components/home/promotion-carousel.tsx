@@ -54,9 +54,12 @@ const flashSaleDateLabel = new Intl.DateTimeFormat("vi-VN", {
 
 function BlackFridayCountdown() {
   const { release, remainingSeconds } = useFlashSaleRelease();
-  const startsAt = release?.startsAt ?? blackFridayFlashSale.startsAt;
+  const startsAt =
+    (release?.status === "live" ? release.nextStartsAt : null) ??
+    release?.startsAt ??
+    blackFridayFlashSale.startsAt;
   const openingDate = new Date(startsAt ?? NaN);
-  const live = release?.status === "live";
+  const live = release?.status === "live" && !release.nextStartsAt;
   const countdown =
     !live && remainingSeconds !== null
       ? splitCountdown(remainingSeconds)
@@ -68,7 +71,7 @@ function BlackFridayCountdown() {
     <div className={styles.flashSale}>
       <a href={`${homepageBlackFriday2026Banner.href}#flash-sale`}>
         <strong>
-          {live ? "Flash Sale Black Friday" : "Flash Sale tiếp theo"}
+          {live ? "Flash Sale Cyber Monday" : "Flash Sale tiếp theo"}
         </strong>
         <time dateTime={startsAt ?? undefined}>
           {flashSaleDateLabel.format(openingDate)}

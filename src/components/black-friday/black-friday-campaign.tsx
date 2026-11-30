@@ -38,18 +38,28 @@ export function getBlackFridayMetadata(path: "/" | "/blackfriday/"): Metadata {
   };
 }
 
-export async function BlackFridayCampaign() {
+async function getCampaignData() {
   await connection();
   const [amdBestPlans, bestPlans] = await Promise.all([
     getAmdBestPlansCatalog(),
     getBestPlansCatalog(),
   ]);
+
+  return {
+    amdBestPlans,
+    bestPlans,
+    coupons: getBlackFridayCoupons(),
+    serverNow: Date.now(),
+  };
+}
+
+export async function BlackFridayCampaign({
+  onHomepage = false,
+}: { onHomepage?: boolean } = {}) {
+  const data = await getCampaignData();
+
   return (
-    <BlackFridayPage
-      amdBestPlans={amdBestPlans}
-      bestPlans={bestPlans}
-      coupons={getBlackFridayCoupons()}
-    >
+    <BlackFridayPage {...data} onHomepage={onHomepage}>
       <InfoSection />
     </BlackFridayPage>
   );

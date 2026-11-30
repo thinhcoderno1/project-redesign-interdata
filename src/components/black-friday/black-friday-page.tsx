@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowRight,
-  ArrowUpRight,
   CircleHelp,
   Cloud,
   Gift,
@@ -31,6 +30,7 @@ import {
 } from "./black-friday-best-plans";
 import { BuyTwoGetOne } from "./buy-two-get-one";
 import { CouponCopyButton } from "./coupon-copy-button";
+import { CyberMondayCountdown } from "./cyber-monday-countdown";
 import { EyebrowBadge } from "./eyebrow-badge";
 import { FlashSaleOffers } from "./flash-sale-offers";
 import { PromotionGroupsCta } from "./promotion-groups-cta";
@@ -50,11 +50,15 @@ export function BlackFridayPage({
   amdBestPlans,
   bestPlans,
   coupons,
+  serverNow,
+  onHomepage,
 }: {
   children: ReactNode;
   amdBestPlans: BestPlansCatalog;
   bestPlans: BestPlansCatalog;
   coupons: BlackFridayCouponGroup[];
+  serverNow: number;
+  onHomepage: boolean;
 }) {
   const flashSaleVisible = useFlashSaleVisibility();
   const [activeSection, setActiveSection] = useState(sectionLinks[0].id);
@@ -98,19 +102,10 @@ export function BlackFridayPage({
               Nâng cấp hạ tầng. Tối ưu chi phí.
             </p>
             <p>Ưu đãi dành cho VPS &amp; Cloud Server InterData.</p>
-            <div className={styles.heroActions}>
-              <a className={`button ${styles.heroButton}`} href="#best-plans">
-                Xem Best Offers <ArrowUpRight size={19} aria-hidden="true" />
-              </a>
-              {flashSaleVisible && (
-                <a
-                  className={`button ${styles.heroSecondary}`}
-                  href="#flash-sale"
-                >
-                  Flash Sale 0Đ <ArrowRight size={17} aria-hidden="true" />
-                </a>
-              )}
-            </div>
+            <CyberMondayCountdown
+              serverNow={serverNow}
+              onHomepage={onHomepage}
+            />
           </div>
           <div className={styles.heroArtwork}>
             <Image

@@ -2,6 +2,7 @@
 
 import {
   ArrowRight,
+  CalendarDays,
   Cloud,
   Gift,
   Info,
@@ -9,28 +10,61 @@ import {
   Server,
   Zap,
 } from "lucide-react";
-import { blackFridayFlashSaleConditions } from "@/data/black-friday";
+import {
+  blackFridayFlashSale,
+  blackFridayFlashSaleConditions,
+  blackFridayFlashSaleUpcomingDates,
+} from "@/data/black-friday";
 import {
   blackFridayFlashSaleFreeOffers,
   blackFridayFlashSaleGroups,
 } from "@/data/black-friday-flash-sale";
 import { cyberMondayName } from "@/data/promotions";
+import { splitCountdown } from "@/lib/flash-sale";
+import { CouponCopyButton } from "./coupon-copy-button";
+import { useFlashSaleRelease } from "./use-flash-sale-release";
 import styles from "./flash-sale-offers.module.css";
 
 const groupIcons = { vps: Server, cloud: Cloud };
+const countdownLabels = ["Ngày", "Giờ", "Phút", "Giây"];
+const hourFormat = new Intl.DateTimeFormat("vi-VN", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: "Asia/Ho_Chi_Minh",
+});
+const dayFormat = new Intl.DateTimeFormat("vi-VN", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  timeZone: "Asia/Ho_Chi_Minh",
+});
+
+function slotLabel(date: string) {
+  return hourFormat.format(new Date(date)).replace(/:00$/, "H");
+}
 
 function OfferAction({
   label,
   checkoutHref,
+  code,
 }: {
   label: string;
   checkoutHref: string;
+  code?: string;
 }) {
   return (
     <>
-      <div className={styles.locked}>
-        <LockKeyhole size={14} aria-hidden="true" /> Đang cập nhật
-      </div>
+      {code ? (
+        <>
+          <p className={styles.codeLabel}>Nhập mã</p>
+          <CouponCopyButton code={code} label={label} className={styles.copy} />
+        </>
+      ) : (
+        <div className={styles.locked}>
+          <LockKeyhole size={14} aria-hidden="true" /> Mã đang cập nhật
+        </div>
+      )}
       <a
         className={styles.register}
         href={checkoutHref}
@@ -44,6 +78,17 @@ function OfferAction({
 }
 
 export function FlashSaleOffers() {
+  const { release, remainingSeconds, syncFailed } = useFlashSaleRelease();
+  const startsAt = release?.startsAt ?? blackFridayFlashSale.startsAt;
+  const nextStartsAt = release
+    ? release.nextStartsAt
+    : blackFridayFlashSaleUpcomingDates[0];
+  const live = release?.status === "live";
+  const codes = live && remainingSeconds !== 0 ? release.offers : {};
+  const countdownTarget = live ? nextStartsAt : startsAt;
+  const values =
+    remainingSeconds === null ? null : splitCountdown(remainingSeconds);
+
   return (
     <section
       id="flash-sale"
@@ -73,9 +118,47 @@ export function FlashSaleOffers() {
             <h2 id="flash-sale-title">
               Flash <span>Sale</span>
             </h2>
-            <p className={styles.scheduleNote}>
-              Lịch mở bán đang được cập nhật.
-            </p>
+            {startsAt && (
+              <p className={styles.event}>
+                <CalendarDays size={17} aria-hidden="true" />
+                <time dateTime={startsAt}>
+                  {slotLabel(startsAt)} · {dayFormat.format(new Date(startsAt))}
+                </time>
+              </p>
+            )}
+            {nextStartsAt && (
+              <p className={styles.upcoming}>
+                Khung giờ tiếp theo{" "}
+                <time dateTime={nextStartsAt}>{slotLabel(nextStartsAt)}</time>
+              </p>
+            )}
+          </div>
+          <div className={styles.clock}>
+            {values && countdownTarget ? (
+              <div
+                className={styles.countdown}
+                role="timer"
+                aria-live="off"
+                aria-label={`Khung ${slotLabel(countdownTarget)}, ${values
+                  .map((value, index) => `${value} ${countdownLabels[index]}`)
+                  .join(", ")}`}
+              >
+                {values.map((value, index) => (
+                  <div key={countdownLabels[index]} aria-hidden="true">
+                    <strong>{value}</strong>
+                    <span>{countdownLabels[index]}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className={styles.clockHeading}>
+                {live
+                  ? "Mã ưu đãi đang cập nhật."
+                  : syncFailed
+                    ? "Đang thử đồng bộ giờ mở lại…"
+                    : "Đang đồng bộ giờ mở sale…"}
+              </p>
+            )}
           </div>
         </header>
 
@@ -112,6 +195,7 @@ export function FlashSaleOffers() {
                   <OfferAction
                     label={`${offer.plan} miễn phí`}
                     checkoutHref={offer.checkoutHref}
+                    code={codes[offer.id]?.code}
                   />
                 </div>
               </article>
@@ -155,6 +239,7 @@ export function FlashSaleOffers() {
                         <OfferAction
                           label={`${plan} ${specs} giảm ${discount}%`}
                           checkoutHref={checkoutHref}
+                          code={codes[offerId]?.code}
                         />
                       </div>
                     </article>

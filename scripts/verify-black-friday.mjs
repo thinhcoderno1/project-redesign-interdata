@@ -328,33 +328,15 @@ try {
   const flash = page.locator("#flash-sale");
   await expect(flash.locator("article")).toHaveCount(6);
   await expect(flash.locator("time").first()).toHaveAttribute(
-    "dateTime",
-    "2026-11-27T20:00:00+07:00",
+    "datetime",
+    release.startsAt,
   );
-  const domainCycle = flash
-    .locator('[data-offer="free"]')
-    .getByText("Chu kỳ 1 năm", { exact: true });
-  if (release.status === "live") {
-    await expect(domainCycle).toBeVisible();
-    await expect(flash.getByRole("button")).toHaveText(
-      Object.values(release.offers).map((offer) => offer.code),
-    );
-    await expect(flash.getByRole("timer")).toHaveCount(0);
-    for (const [id, { quantity }] of Object.entries(release.offers)) {
-      await expect(
-        flash
-          .locator(`[data-offer="${id}"]`)
-          .getByText(`Chỉ ${String(quantity).padStart(2, "0")} mã`, {
-            exact: true,
-          }),
-      ).toBeVisible();
-    }
-  } else {
-    await expect(domainCycle).toHaveCount(0);
-    await expect(flash.getByRole("timer")).toHaveCount(1);
-    await expect(flash.getByRole("button")).toHaveCount(0);
-    await expect(flash.getByText(/^Chỉ \d{2} mã$/i)).toHaveCount(0);
-  }
+  await expect(flash.getByRole("button")).toHaveText(
+    Object.values(release.offers).map((offer) => offer.code),
+  );
+  await expect(flash.getByRole("timer")).toHaveCount(
+    release.status === "upcoming" || release.nextStartsAt ? 1 : 0,
+  );
   await expect(page.locator("#ma-giam-gia article")).toHaveCount(6);
   await expect(page.locator("#ma-giam-gia details")).toHaveCount(2);
   await expect(page.locator("#ma-giam-gia article h4 strong")).toHaveText([

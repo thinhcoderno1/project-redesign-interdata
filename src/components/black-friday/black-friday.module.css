@@ -169,41 +169,37 @@
   background: #0043ec;
   border-color: #6da0ff;
 }
-.heroActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+.heroCountdown {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: fit-content;
   margin-top: 25px;
-}
-.heroActions :is(.heroButton, .heroSecondary) {
-  min-height: 46px;
-  gap: 8px;
-  padding: 10px 15px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 700;
+  padding: 10px clamp(16px, 3vw, 28px) 12px;
+  border: 1px solid #9167ea;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2d1d54, #251638 76%);
+  box-shadow: 0 6px 24px #0b102680;
   text-align: center;
 }
-.heroActions .heroButton {
-  border-color: #6294ff;
-  background: #0057eb;
-  box-shadow: 0 8px 24px #0043ec4d;
-  color: #fff;
+.heroCountdownLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--cyber-monday-date);
+  font-size: 13px;
+  font-weight: 600;
 }
-.heroActions .heroButton:hover {
-  background: #0043cc;
-}
-.heroActions .heroSecondary {
-  border-color: #c3a7ff91;
-  background: #1d1738;
-  color: #f3eaff;
-}
-.heroActions .heroSecondary:hover {
-  border-color: #d6b7ff;
-  background: #332353;
-}
-.heroActions svg {
+.heroCountdownLabel svg {
   flex: none;
+  color: var(--bf-pink-highlight);
+}
+.heroCountdownTime {
+  color: var(--cyber-monday-title);
+  font-size: clamp(26px, 3.2vw, 42px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1.08;
 }
 .heroArtwork {
   align-self: center;
@@ -231,9 +227,6 @@
   }
   .hero h1 {
     font-size: clamp(45px, 12.8vw, 77px);
-  }
-  .heroActions :is(.heroButton, .heroSecondary) {
-    padding-inline: 12px;
   }
   .heroArtwork {
     width: min(100%, 490px);

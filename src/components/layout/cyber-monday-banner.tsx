@@ -12,13 +12,22 @@ export function CyberMondayBanner() {
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
+    const banner = dialog.current;
+    if (!banner) return;
+
     const { navigation } = window as Window & {
       navigation?: { activation?: NavigationActivation | null };
     };
+    const showsStandardHomepage = () =>
+      document.querySelector("main[data-standard-homepage]") !== null;
+    // The shared layout stays mounted when the homepage refreshes at midnight.
+    const homepageObserver = new MutationObserver(() => {
+      if (showsStandardHomepage()) banner.close();
+    });
+    const stopWatchingHomepage = () => homepageObserver.disconnect();
 
-    function showBanner(newVisit: boolean) {
-      const banner = dialog.current;
-      if (!banner || banner.open) return;
+    const showBanner = (newVisit: boolean) => {
+      if (banner.open || showsStandardHomepage()) return;
 
       try {
         if (!newVisit && sessionStorage.getItem(seenKey)) return;
@@ -28,7 +37,13 @@ export function CyberMondayBanner() {
       }
 
       banner.showModal();
-    }
+      homepageObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+      });
+    };
+
+    banner.addEventListener("close", stopWatchingHomepage);
 
     const activation = navigation?.activation;
     const [timing] = performance.getEntriesByType(
@@ -55,7 +70,11 @@ export function CyberMondayBanner() {
     }
 
     window.addEventListener("pageshow", handlePageShow);
-    return () => window.removeEventListener("pageshow", handlePageShow);
+    return () => {
+      stopWatchingHomepage();
+      banner.removeEventListener("close", stopWatchingHomepage);
+      window.removeEventListener("pageshow", handlePageShow);
+    };
   }, []);
 
   return (

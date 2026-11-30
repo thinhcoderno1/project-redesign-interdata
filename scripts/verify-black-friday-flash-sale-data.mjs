@@ -40,14 +40,20 @@ const {
 } = publicData;
 const discountOffers = groups.flatMap((group) => group.offers);
 const expectedOffers = {
-  freeAmd: { code: "FLASHBF26-AMDFREE", quantity: 5 },
-  freePlatinum: { code: "FLASHBF26-VPSFREE", quantity: 5 },
-  free: { code: "FLASHBF26-DOMAINFREE", quantity: 5 },
-  vps99: { code: "BF26-HOTDEAL99", quantity: 5 },
-  vps70: { code: "BF26-HOTDEAL70", quantity: 5 },
-  vps60: { code: "BF26-HOTDEAL60", quantity: 10 },
+  freeAmd: { code: "CYBER26-VPS-QO7LFREE" },
+  freePlatinum: { code: "CYBER26-VPS-ZI4CFREE" },
+  free: { code: "CYBER26-DOMAIN-TE8YFREE" },
+  vps99: { code: "CYBER26-VPS-CK5O1L99" },
+  vps70: { code: "CYBER26-VPS-WU2J9A70" },
+  vps60: { code: "CYBER26-VPS-WK3J8Q60" },
 };
 const unpublishedCodes = [
+  "FLASHBF26-AMDFREE",
+  "FLASHBF26-VPSFREE",
+  "FLASHBF26-DOMAINFREE",
+  "BF26-HOTDEAL99",
+  "BF26-HOTDEAL70",
+  "BF26-HOTDEAL60",
   "FLASH27-AMD0D",
   "FLASH27-FREE0D",
   "FLASH27-DOMAIN0D",
@@ -73,10 +79,14 @@ const containsReleaseCode = (content) =>
     ...unpublishedCodes,
   ].some((code) => content.includes(code));
 assert.equal(data.blackFridayFlashSale.mode, "preview");
-assert.equal(data.blackFridayFlashSale.startsAt, "2026-11-27T20:00:00+07:00");
-assert.deepEqual(data.blackFridayFlashSaleUpcomingDates, []);
-const start = Date.parse(data.blackFridayFlashSale.startsAt);
-assert.equal(start, Date.parse("2026-11-27T13:00:00Z"));
+const startsAt = "2026-11-30T15:00:00+07:00";
+const nextStartsAt = "2026-11-30T20:00:00+07:00";
+assert.equal(data.blackFridayFlashSale.startsAt, startsAt);
+assert.deepEqual(data.blackFridayFlashSaleUpcomingDates, [nextStartsAt]);
+const start = Date.parse(startsAt);
+const nextStart = Date.parse(nextStartsAt);
+assert.equal(start, Date.parse("2026-11-30T08:00:00Z"));
+assert.equal(nextStart, Date.parse("2026-11-30T13:00:00Z"));
 const imports = {
   "server-only": {},
   "@/data/black-friday": data,
@@ -84,42 +94,32 @@ const imports = {
   "./flash-sale": load(await fs.readFile("src/lib/flash-sale.ts", "utf8")),
 };
 const { getBlackFridayFlashSaleRelease: release } = load(source, imports);
-// The active placeholder view must not publish codes, even after opening.
-for (const now of [start - 1, start, start + 86400000, Date.now()]) {
-  assert.deepEqual(release(now).offers, {});
-  assert(!containsReleaseCode(JSON.stringify(release(now))));
+for (const now of [start - 86400000, start - 1000, start - 1]) {
+  assert.deepEqual(release(now), {
+    serverNow: now,
+    startsAt,
+    nextStartsAt,
+    status: "upcoming",
+    offers: {},
+  });
 }
-const publishedSource = source.replace(
-  "const publishFlashSaleCodes = false;",
-  "const publishFlashSaleCodes = true;",
-);
-const { getBlackFridayFlashSaleRelease: publishedRelease } = load(
-  publishedSource,
-  imports,
-);
-for (const now of [
-  Date.parse("2026-11-20T11:00:00+07:00"),
-  Date.parse("2026-11-23T11:00:00+07:00"),
-  Date.parse("2026-11-25T11:00:00+07:00"),
-  Date.parse("2026-11-27T11:00:00+07:00"),
-  Date.parse("2026-11-27T14:30:00+07:00"),
-  Date.parse("2026-11-27T15:00:00+07:00"),
-  Date.parse("2026-11-27T19:59:59+07:00"),
-  start - 1000,
-  start - 1,
-]) {
-  assert.equal(release(now).status, "upcoming");
-  assert.deepEqual(release(now).offers, {});
-  assert(!containsReleaseCode(JSON.stringify(release(now))));
+for (const now of [start, start + 1, nextStart - 1]) {
+  assert.deepEqual(release(now), {
+    serverNow: now,
+    startsAt,
+    nextStartsAt,
+    status: "live",
+    offers: expectedOffers,
+  });
 }
-for (const now of [start, start + 1, start + 86400000]) {
-  assert.equal(release(now).status, "live");
-  assert.deepEqual(publishedRelease(now).offers, expectedOffers);
-  assert(
-    !unpublishedCodes.some((code) =>
-      JSON.stringify(publishedRelease(now)).includes(code),
-    ),
-  );
+for (const now of [nextStart, nextStart + 1, nextStart + 86400000]) {
+  assert.deepEqual(release(now), {
+    serverNow: now,
+    startsAt: nextStartsAt,
+    nextStartsAt: null,
+    status: "live",
+    offers: {},
+  });
 }
 assert.deepEqual(
   discountOffers.map(({ id }) => id),
@@ -170,6 +170,7 @@ assert.deepEqual(
 const hidden = load(source, {
   ...imports,
   "@/data/black-friday": {
+    ...data,
     blackFridayFlashSale: { ...data.blackFridayFlashSale, mode: "hidden" },
   },
 });
@@ -177,18 +178,20 @@ assert.deepEqual(hidden.getBlackFridayFlashSaleRelease(start).offers, {});
 const invalid = load(source, {
   ...imports,
   "@/data/black-friday": {
+    ...data,
     blackFridayFlashSale: { ...data.blackFridayFlashSale, startsAt: null },
   },
 });
 assert.deepEqual(invalid.getBlackFridayFlashSaleRelease(start).offers, {});
-const scheduled = load(publishedSource, {
+const scheduled = load(source, {
   ...imports,
   "@/data/black-friday": {
+    ...data,
     blackFridayFlashSale: {
       mode: "scheduled",
-      visibleFrom: "2026-11-27T19:00:00+07:00",
-      startsAt: data.blackFridayFlashSale.startsAt,
-      endsAt: "2026-11-27T21:00:00+07:00",
+      visibleFrom: "2026-11-30T14:00:00+07:00",
+      startsAt,
+      endsAt: "2026-11-30T16:00:00+07:00",
     },
   },
 }).getBlackFridayFlashSaleRelease;
@@ -201,7 +204,7 @@ const { GET } = load(
   await fs.readFile("src/app/api/black-friday-flash-sale/route.ts", "utf8"),
   {
     "@/lib/black-friday-flash-sale": {
-      getBlackFridayFlashSaleRelease: () => release(start),
+      getBlackFridayFlashSaleRelease: () => release(start - 1),
     },
   },
 );
@@ -254,5 +257,5 @@ if (process.argv.includes("--built")) {
   );
 }
 console.log(
-  "Flash Sale data: active placeholders hide codes and quantities; optional release timing, VPS tiers, registration links and no-store response passed.",
+  "Flash Sale data: 15H release, 20H rollover, VPS tiers, registration links and no-store response passed.",
 );

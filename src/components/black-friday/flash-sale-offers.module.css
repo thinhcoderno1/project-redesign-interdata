@@ -93,7 +93,9 @@
   position: relative;
   isolation: isolate;
   display: grid;
+  grid-template-columns: 1.02fr 1fr;
   align-items: center;
+  gap: 24px;
   min-height: clamp(180px, 21vw, 244px);
   overflow: hidden;
   padding: 30px 40px;
@@ -173,18 +175,88 @@
   }
 }
 
-.intro .scheduleNote {
+.intro .event,
+.intro .upcoming {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   color: #dfd7ef;
   font-size: clamp(0.875rem, 1.4vw, 1.0625rem);
   line-height: 1.5;
 }
 
+.event svg {
+  flex: none;
+  color: var(--bf-pink-on-dark);
+}
+
+.intro .upcoming {
+  margin-top: 9px;
+  font-size: 0.875rem;
+}
+
+.upcoming time {
+  padding: 2px 8px;
+  border: 1px solid var(--bf-badge-border);
+  border-radius: 6px;
+  background: var(--bf-badge-background);
+  color: #fff;
+  font-weight: 700;
+}
+
+.clock {
+  justify-self: end;
+  width: 100%;
+  max-width: 415px;
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid #60488a;
+  border-radius: 12px;
+  background: #1d1635;
+}
+
+.clock .clockHeading {
+  color: #f3eaff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.countdown > div {
+  padding: 6px 2px 8px;
+  border: 1px solid #644d91;
+  border-radius: 7px;
+  background: linear-gradient(#402861, #2a1b44);
+  text-align: center;
+}
+
+.countdown strong,
 .freePrice,
 .discount,
 .groupHeading h3,
 .freeInfo h4 {
   font-family: "Be Vietnam Pro Plan ExtraBold", "Be Vietnam Pro", sans-serif;
   font-weight: 800;
+}
+
+.countdown strong {
+  display: block;
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.12;
+}
+
+.countdown span {
+  display: block;
+  margin-top: 3px;
+  color: #e0d4f2;
+  font-size: 0.75rem;
 }
 
 .free {
@@ -517,6 +589,17 @@
   background: #d5e5ff;
 }
 
+.section .codeLabel {
+  margin-bottom: 4px;
+  color: #4b5970;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.free .codeLabel {
+  color: #eef5ff;
+}
+
 .register {
   display: flex;
   align-items: center;
@@ -611,6 +694,15 @@
 }
 
 @media (max-width: 740px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .clock {
+    justify-self: start;
+  }
+
   .heroBolt {
     inset: -22px -18px auto auto;
     width: clamp(140px, 38%, 220px);

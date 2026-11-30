@@ -294,6 +294,9 @@ article[id] {
     transparent
   );
 }
+html:has([data-standard-homepage]) .utility-promotion-viewport {
+  display: none;
+}
 .utility-promotion-track {
   display: flex;
   width: max-content;

@@ -5,7 +5,7 @@ import { loadProjectModule } from "./load-project-typescript.mjs";
 
 const base = process.env.QA_BASE_URL || "http://localhost:3100";
 const { publicPagePaths } = loadProjectModule("src/lib/seo-sitemap.ts");
-const { homepageCampaignPath } = loadProjectModule(
+const { isHomepageCampaignActive } = loadProjectModule(
   "src/data/page-availability.ts",
 );
 function inspect(html) {
@@ -114,9 +114,10 @@ for (const path of [
     ),
   ).pathname,
 ]) {
-  const metadata = await page(path);
   const showsCyberMonday =
-    path === "/blackfriday/" || (path === "/" && homepageCampaignPath);
+    path === "/blackfriday/" ||
+    (path === "/" && isHomepageCampaignActive(Date.now()));
+  const metadata = await page(path);
   assert.equal(metadata.status, 200, path);
   assert.equal(metadata.hasRetiredPhone, false, `No retired phone on ${path}`);
   assert.ok(metadata.telephoneLinks.includes("tel:1900636822"), path);
