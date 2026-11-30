@@ -46,16 +46,19 @@ const openingRoundOffers: Record<
     code: "CYBER26-VPS-CK5O1L99",
     checkoutHref: platinumVpsStoreUrl,
     specs: vpsFlashSaleSpecs,
+    cycle: vpsFlashSaleCycle,
   },
   vps70: {
     code: "CYBER26-VPS-WU2J9A70",
     checkoutHref: platinumVpsStoreUrl,
     specs: platinumSpecsLimit,
+    cycle: vpsFlashSaleCycle,
   },
   vps60: {
     code: "CYBER26-VPS-WK3J8Q60",
     checkoutHref: platinumVpsStoreUrl,
     specs: platinumSpecsLimit,
+    cycle: vpsFlashSaleCycle,
   },
   cloud61: {
     checkoutHref: platinumCloudStoreUrl,

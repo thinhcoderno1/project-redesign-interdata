@@ -65,16 +65,19 @@ const expectedOffers = {
     code: "CYBER26-VPS-CK5O1L99",
     checkoutHref: platinumCheckout,
     specs: vpsSpecs,
+    cycle: "3–12 tháng",
   },
   vps70: {
     code: "CYBER26-VPS-WU2J9A70",
     checkoutHref: platinumCheckout,
     specs: platinumSpecs,
+    cycle: "3–12 tháng",
   },
   vps60: {
     code: "CYBER26-VPS-WK3J8Q60",
     checkoutHref: platinumCheckout,
     specs: platinumSpecs,
+    cycle: "3–12 tháng",
   },
 };
 const unpublishedCodes = [

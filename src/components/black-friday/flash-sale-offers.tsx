@@ -190,6 +190,9 @@ export function FlashSaleOffers() {
                     <h4 id={headingId}>Tặng miễn phí {offer.plan}</h4>
                     {publishedOffer?.specs && <p>{publishedOffer.specs}</p>}
                     {"subtitle" in offer && <p>{offer.subtitle}</p>}
+                    {publishedOffer?.cycle && (
+                      <p>Chu kỳ {publishedOffer.cycle}</p>
+                    )}
                   </div>
                 </div>
                 <div className={styles.freePrice}>
@@ -243,6 +246,11 @@ export function FlashSaleOffers() {
                             </span>
                           )}
                         </h4>
+                        {publishedOffer?.cycle && (
+                          <p className={styles.cycle}>
+                            Chu kỳ {publishedOffer.cycle}
+                          </p>
+                        )}
                       </div>
                       <div className={styles.ticketEnd}>
                         <OfferAction

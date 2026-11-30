@@ -40,7 +40,12 @@ const offerSpecs = {
 const releasedOffers = Object.fromEntries(
   Object.entries(offers).map(([id, { code }]) => [
     id,
-    { code, specs: offerSpecs[id], checkoutHref: checkouts[id] },
+    {
+      code,
+      specs: offerSpecs[id],
+      cycle: id === "free" ? "1 năm" : "3–12 tháng",
+      checkoutHref: checkouts[id],
+    },
   ]),
 );
 const directory = "artifacts/black-friday";
@@ -130,7 +135,9 @@ try {
     "Flash Sale VPS Platinum Giảm Đến 99%",
   ]);
   const specs = section.locator('[class*="specs"]');
+  const cycles = section.locator("article").getByText(/^Chu kỳ /);
   await expect(specs).toHaveCount(0);
+  await expect(cycles).toHaveCount(0);
   await expect(section.locator('[data-service="vps"] strong')).toHaveText([
     "99%",
     "70%",
@@ -229,6 +236,9 @@ try {
     const spacedCode = Array.from(code).join(" ");
     const card = section.locator(`[data-offer="${id}"]`);
     const copy = card.getByRole("button");
+    await expect(
+      card.getByText(`Chu kỳ ${releasedOffers[id].cycle}`, { exact: true }),
+    ).toBeVisible();
     await expect(copy).toHaveText(spacedCode);
     await expect(card.getByText("Nhập mã", { exact: true })).toBeVisible();
     const register = card.getByRole("link", { name: /^Đăng ký ngay/ });
@@ -341,6 +351,7 @@ try {
   await expect(locked).toHaveCount(offerCount);
   await expect(section.locator("article a")).toHaveCount(0);
   await expect(specs).toHaveCount(0);
+  await expect(cycles).toHaveCount(0);
   await expect(section.getByText(vpsSpecs, { exact: true })).toHaveCount(0);
   await expect(section.locator(`time[datetime="${nextStartsAt}"]`)).toHaveText(
     "20H · 30/11/2026",
