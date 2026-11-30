@@ -40,9 +40,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 76% 57%, #231451, transparent 62%),
-    radial-gradient(ellipse at 6% 100%, #1c1c47, transparent 42%), #0b1026;
+  background: var(--cyber-monday-background);
 }
 .hero::before {
   position: absolute;
@@ -113,7 +111,7 @@
   font-weight: inherit;
 }
 .hero h1 {
-  color: #f7f3ff;
+  color: var(--cyber-monday-title);
   font-family:
     "Be Vietnam Pro Plan ExtraBold", "Be Vietnam Pro", Arial, sans-serif;
   font-size: clamp(43px, 6.3vw, 100px);
@@ -127,23 +125,13 @@
 }
 .heroTitleAccent {
   padding: 0.06em 0.09em 0.09em 0;
-  color: #ff7ccd;
-}
-@media (forced-colors: none) {
-  @supports (background-clip: text) {
-    .heroTitleAccent {
-      background: linear-gradient(108deg, #a886ff 8%, #e065ee 55%, #ff65bb 92%);
-      background-clip: text;
-      color: transparent;
-    }
-  }
 }
 .hero h1 > .heroYear {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-top: 8px;
-  color: #e8d6ff;
+  color: var(--cyber-monday-date);
   font-size: clamp(13px, 1.35vw, 18px);
   font-weight: 700;
   line-height: 1.35;

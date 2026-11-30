@@ -92,78 +92,6 @@
   }
 }
 
-.groups {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(12px, 1.6vw, 20px);
-}
-
-.group {
-  display: grid;
-  gap: 6px;
-  justify-items: center;
-  width: clamp(132px, 14vw, 178px);
-  padding: 9px;
-  border: 1px solid #cce5ff;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 8px 26px #0006;
-  color: #103061;
-  text-decoration: none;
-}
-
-.group:hover .label {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.group:focus-visible {
-  outline: 3px solid white;
-  outline-offset: 4px;
-}
-
-.code {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 12px;
-}
-
-/* Frame just the QR and its white margin from each original poster. */
-.zalo {
-  --qr-image-width: 156.33%;
-  --qr-image-top: -69.11%;
-}
-
-.telegram {
-  --qr-image-width: 169.08%;
-  --qr-image-top: -124.13%;
-}
-
-.code img {
-  position: absolute;
-  top: var(--qr-image-top);
-  left: 50%;
-  width: var(--qr-image-width);
-  max-width: none;
-  height: auto;
-  transform: translateX(-50%);
-}
-
-.label {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.875rem;
-  font-weight: 800;
-  line-height: 1.4;
-}
-
-.label svg {
-  flex: none;
-}
-
 @media (max-width: 740px) {
   .card {
     grid-template-columns: minmax(0, 1fr);
@@ -179,14 +107,5 @@
 
   .perspective {
     perspective-origin: center;
-  }
-
-  .groups {
-    width: min(100%, 356px);
-  }
-
-  .group {
-    width: 100%;
-    padding: 6px;
   }
 }

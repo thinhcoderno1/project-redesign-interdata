@@ -1,5 +1,6 @@
 import { Navigation } from "@/components/layout/navigation";
 import { Footer } from "@/components/layout/footer";
+import { CyberMondayBanner } from "@/components/layout/cyber-monday-banner";
 import { StructuredData } from "@/components/seo/structured-data";
 import { buildSiteSchema } from "@/lib/structured-data";
 
@@ -14,6 +15,7 @@ export default function WebsiteLayout({
       <Navigation />
       {children}
       <Footer />
+      <CyberMondayBanner />
       <StructuredData id="site-structured-data" data={buildSiteSchema()} />
     </>
   );

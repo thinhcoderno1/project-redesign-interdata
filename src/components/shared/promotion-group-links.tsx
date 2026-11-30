@@ -1,0 +1,44 @@
+import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
+import styles from "./promotion-group-links.module.css";
+
+const groups = [
+  {
+    name: "Zalo",
+    href: "https://zalo.me/g/ingoza480",
+    src: "/images/black-friday/promotion-zalo-qr.jpg",
+    width: 1260,
+    height: 1920,
+    crop: styles.zalo,
+  },
+  {
+    name: "Telegram",
+    href: "https://t.me/interdatavn",
+    src: "/images/black-friday/promotion-telegram-qr.jpg",
+    width: 1170,
+    height: 2532,
+    crop: styles.telegram,
+  },
+];
+
+export function PromotionGroupLinks() {
+  return (
+    <div className={styles.groups}>
+      {groups.map(({ name, href, src, width, height, crop }) => (
+        <a
+          className={styles.group}
+          key={name}
+          href={href}
+          aria-label={`Nhóm ${name}`}
+        >
+          <div className={`${styles.code} ${crop}`}>
+            <Image src={src} width={width} height={height} alt="" unoptimized />
+          </div>
+          <span className={styles.label}>
+            {name} <ArrowUpRight size={15} aria-hidden="true" />
+          </span>
+        </a>
+      ))}
+    </div>
+  );
+}

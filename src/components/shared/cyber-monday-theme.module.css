@@ -1,0 +1,23 @@
+.palette {
+  --cyber-monday-surface: #0b1026;
+  --cyber-monday-background:
+    radial-gradient(ellipse at 76% 57%, #231451, transparent 62%),
+    radial-gradient(ellipse at 6% 100%, #1c1c47, transparent 42%),
+    var(--cyber-monday-surface);
+  --cyber-monday-title: #f7f3ff;
+  --cyber-monday-date: #e8d6ff;
+}
+
+.titleAccent {
+  color: #ff7ccd;
+}
+
+@media (forced-colors: none) {
+  @supports (background-clip: text) {
+    .titleAccent {
+      background: linear-gradient(108deg, #a886ff 8%, #e065ee 55%, #ff65bb 92%);
+      background-clip: text;
+      color: transparent;
+    }
+  }
+}

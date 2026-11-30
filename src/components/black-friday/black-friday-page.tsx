@@ -15,6 +15,7 @@ import {
   TicketPlus,
 } from "lucide-react";
 import { ConsultationCta } from "@/components/home/consultation-cta";
+import theme from "@/components/shared/cyber-monday-theme.module.css";
 import {
   blackFridayCouponConditions,
   blackFridayFaqs,
@@ -79,14 +80,18 @@ export function BlackFridayPage({
     <main id="noi-dung" className={`${styles.page} dark`} tabIndex={-1}>
       <section
         id="main-content"
-        className={styles.hero}
+        className={`${styles.hero} ${theme.palette}`}
         aria-labelledby="cyber-monday-title"
       >
         <div className={`container ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
             <h1 id="cyber-monday-title" aria-label={cyberMondayName}>
               <span>CYBER</span>{" "}
-              <span className={styles.heroTitleAccent}>MONDAY</span>{" "}
+              <span
+                className={`${styles.heroTitleAccent} ${theme.titleAccent}`}
+              >
+                MONDAY
+              </span>{" "}
               <span className={styles.heroYear}>2026</span>
             </h1>
             <p className={styles.heroTagline}>
