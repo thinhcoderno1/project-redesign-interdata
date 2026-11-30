@@ -2,7 +2,7 @@ import { Megaphone } from "lucide-react";
 import Link from "next/link";
 import { cyberMondayName } from "@/data/promotions";
 
-const announcement = `${cyberMondayName} · Khám phá ưu đãi VPS & Cloud Server tại InterData.`;
+const announcement = `${cyberMondayName}: -99% VPS / Cloud Server - Tên Miền 0Đ - Nhiều Ưu Đãi Hấp Dẫn`;
 
 export function TopbarPromotion() {
   return (
