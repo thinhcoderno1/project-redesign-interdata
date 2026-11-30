@@ -1,5 +1,6 @@
 export const cyberMondayName = "Cyber Monday 2026";
 export const cyberMondayEndsAt = Date.parse("2026-12-01T00:00:00+07:00");
+export const cyberMondayGiveawayEndsAt = Date.parse("2026-11-30T20:00:00+07:00");
 
 export const blackFriday2026Banner = {
   title: "Black Friday 2026",

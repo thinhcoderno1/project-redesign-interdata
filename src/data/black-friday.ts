@@ -102,11 +102,13 @@ export const blackFridayCouponCondition =
   "Mã không áp dụng đồng thời hoặc cộng dồn với các chương trình khuyến mãi khác.";
 
 export const blackFridayFlashSaleConditions = [
-  "Mã ONE TIME: Chỉ áp dụng cho lần thanh toán đầu tiên. Để hưởng ưu đãi dài hạn, Quý Khách nên cân nhắc đăng ký chu kỳ phù hợp.",
-  "Ưu tiên những khách hàng thanh toán nhanh và sớm nhất.",
+  "Mã giảm ONETIME. Ưu tiên khách hàng thanh toán nhanh và sớm nhất.",
+  "Mã giảm giá không có khoảng trống. Khuyến nghị khách hàng nhập thủ công.",
   "Các hóa đơn không được thanh toán sau 15 phút kể từ khi khởi tạo sẽ bị xóa.",
-  "Mã không áp dụng đồng thời / cộng dồn với các chương trình khuyến mãi khác.",
   "Chương trình không áp dụng cho thanh toán qua tài khoản credit tại InterData.",
+  "Chương trình không áp dụng chung với các chương trình khuyến mãi khác.",
+  "Mỗi khách hàng được tham gia 1 lần trong toàn bộ chương trình.",
+  "Trong mọi trường hợp, quyết định của InterData là quyết định cuối cùng.",
 ] as const;
 
 export const blackFridayFaqs: {

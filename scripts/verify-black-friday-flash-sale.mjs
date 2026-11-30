@@ -236,9 +236,10 @@ try {
   await expect(section.getByRole("timer")).toHaveCount(1);
   await expect(quantities).toHaveCount(0);
   for (const [id, { code }] of Object.entries(offers)) {
+    const spacedCode = Array.from(code).join(" ");
     const card = section.locator(`[data-offer="${id}"]`);
     const copy = card.getByRole("button");
-    await expect(copy).toHaveText(code);
+    await expect(copy).toHaveText(spacedCode);
     await expect(card.getByText("Nhập mã", { exact: true })).toBeVisible();
     const register = card.getByRole("link", { name: /^Đăng ký ngay/ });
     await expect(register).toHaveAttribute("href", checkouts[id]);
@@ -252,7 +253,7 @@ try {
     await copy.click();
     assert.equal(
       await page.evaluate(() => navigator.clipboard.readText()),
-      code,
+      spacedCode,
     );
   }
   await expect(page.locator('#ma-giam-gia [class*="couponCode"]')).toHaveText([
@@ -296,10 +297,15 @@ try {
       });
   }
   await section.locator("summary").click();
-  await expect(section.locator("details li:visible")).toHaveCount(5);
-  await expect(
-    section.getByText(/^Mã ONE TIME: Chỉ áp dụng cho lần thanh toán đầu tiên/),
-  ).toBeVisible();
+  await expect(section.locator("details li:visible")).toHaveText([
+    "Mã giảm ONETIME. Ưu tiên khách hàng thanh toán nhanh và sớm nhất.",
+    "Mã giảm giá không có khoảng trống. Khuyến nghị khách hàng nhập thủ công.",
+    "Các hóa đơn không được thanh toán sau 15 phút kể từ khi khởi tạo sẽ bị xóa.",
+    "Chương trình không áp dụng cho thanh toán qua tài khoản credit tại InterData.",
+    "Chương trình không áp dụng chung với các chương trình khuyến mãi khác.",
+    "Mỗi khách hàng được tham gia 1 lần trong toàn bộ chương trình.",
+    "Trong mọi trường hợp, quyết định của InterData là quyết định cuối cùng.",
+  ]);
   axe = await new AxeBuilder({ page }).include("#flash-sale").analyze();
   assert.deepEqual(
     axe.violations.map(({ id, nodes }) => ({

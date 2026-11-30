@@ -332,7 +332,7 @@ try {
     release.startsAt,
   );
   await expect(flash.getByRole("button")).toHaveText(
-    Object.values(release.offers).map((offer) => offer.code),
+    Object.values(release.offers).map(({ code }) => Array.from(code).join(" ")),
   );
   await expect(flash.getByRole("timer")).toHaveCount(
     release.status === "upcoming" || release.nextStartsAt ? 1 : 0,
@@ -385,13 +385,15 @@ try {
   await expect(flashTerms).not.toHaveAttribute("open", "");
   await flashTerms.locator("summary").click();
   await expect(flashTerms.locator("li")).toHaveText([
-    "Mã ONE TIME: Chỉ áp dụng cho lần thanh toán đầu tiên. Để hưởng ưu đãi dài hạn, Quý Khách nên cân nhắc đăng ký chu kỳ phù hợp.",
-    "Ưu tiên những khách hàng thanh toán nhanh và sớm nhất.",
+    "Mã giảm ONETIME. Ưu tiên khách hàng thanh toán nhanh và sớm nhất.",
+    "Mã giảm giá không có khoảng trống. Khuyến nghị khách hàng nhập thủ công.",
     "Các hóa đơn không được thanh toán sau 15 phút kể từ khi khởi tạo sẽ bị xóa.",
-    "Mã không áp dụng đồng thời / cộng dồn với các chương trình khuyến mãi khác.",
     "Chương trình không áp dụng cho thanh toán qua tài khoản credit tại InterData.",
+    "Chương trình không áp dụng chung với các chương trình khuyến mãi khác.",
+    "Mỗi khách hàng được tham gia 1 lần trong toàn bộ chương trình.",
+    "Trong mọi trường hợp, quyết định của InterData là quyết định cuối cùng.",
   ]);
-  await expect(flashTerms.locator("li:visible")).toHaveCount(5);
+  await expect(flashTerms.locator("li:visible")).toHaveCount(7);
   await expect(flashTerms.locator("a")).toHaveCount(0);
   await flashTerms.locator("summary").press("Enter");
   await expect(flashTerms).not.toHaveAttribute("open", "");

@@ -74,6 +74,14 @@
   white-space: nowrap;
 }
 
+.schedule {
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
 .hours {
   display: inline-flex;
   align-items: center;
@@ -89,6 +97,34 @@
 
 .hours svg {
   flex: none;
+  color: var(--offer-accent);
+}
+
+.countdown,
+.expired {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid #a45aaa;
+  border-radius: 999px;
+  background: #32183e;
+  color: #ffe2f4;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.countdown {
+  font-size: clamp(0.9375rem, 3.8vw, 1.125rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.countdownLabel,
+.expired {
+  font-size: 0.75rem;
+}
+
+.countdownLabel {
   color: var(--offer-accent);
 }
 
@@ -133,6 +169,22 @@
 .close:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
+}
+
+@media (max-width: 380px) {
+  .hours {
+    gap: 4px;
+    padding-inline: 8px;
+    font-size: 0.8125rem;
+  }
+
+  .hours svg {
+    width: 14px;
+  }
+
+  .countdownLabel {
+    display: none;
+  }
 }
 
 @media (max-height: 480px) {

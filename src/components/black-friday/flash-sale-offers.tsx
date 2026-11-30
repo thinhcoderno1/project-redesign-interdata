@@ -58,7 +58,11 @@ function OfferAction({
       {code ? (
         <>
           <p className={styles.codeLabel}>Nhập mã</p>
-          <CouponCopyButton code={code} label={label} className={styles.copy} />
+          <CouponCopyButton
+            code={Array.from(code).join(" ")}
+            label={label}
+            className={styles.copy}
+          />
         </>
       ) : (
         <div className={styles.locked}>
