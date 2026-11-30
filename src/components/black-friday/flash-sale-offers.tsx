@@ -46,16 +46,19 @@ function slotLabel(date: string) {
 }
 
 function OfferAction({
+  ended,
   label,
   offer,
 }: {
+  ended: boolean;
   label: string;
   offer?: PublishedFlashSaleOffer;
 }) {
   if (!offer) {
     return (
       <div className={styles.locked}>
-        <LockKeyhole size={14} aria-hidden="true" /> Mã đang cập nhật
+        <LockKeyhole size={14} aria-hidden="true" />
+        {ended ? "Đã kết thúc" : "Mã đang cập nhật"}
       </div>
     );
   }
@@ -87,6 +90,9 @@ export function FlashSaleOffers() {
     ? release.nextStartsAt
     : blackFridayFlashSaleUpcomingDates[0];
   const live = release?.status === "live";
+  const ended =
+    release?.status === "ended" ||
+    (live && !nextStartsAt && remainingSeconds === 0);
   const publishedOffers = live && remainingSeconds !== 0 ? release.offers : {};
   const countdownTarget = live ? nextStartsAt : startsAt;
   const values =
@@ -155,11 +161,15 @@ export function FlashSaleOffers() {
               </div>
             ) : (
               <p className={styles.clockHeading}>
-                {live
-                  ? "Mã ưu đãi đang cập nhật."
-                  : syncFailed
+                {ended && "Flash Sale đã kết thúc."}
+                {!ended && live &&
+                  (Object.keys(publishedOffers).length
+                    ? "Flash Sale đang diễn ra."
+                    : "Mã ưu đãi đang cập nhật.")}
+                {!ended && !live &&
+                  (syncFailed
                     ? "Đang thử đồng bộ giờ mở lại…"
-                    : "Đang đồng bộ giờ mở sale…"}
+                    : "Đang đồng bộ giờ mở sale…")}
               </p>
             )}
           </div>
@@ -200,6 +210,7 @@ export function FlashSaleOffers() {
                 </div>
                 <div className={styles.freeEnd}>
                   <OfferAction
+                    ended={ended}
                     label={`${offer.plan} miễn phí`}
                     offer={publishedOffer}
                   />
@@ -254,6 +265,7 @@ export function FlashSaleOffers() {
                       </div>
                       <div className={styles.ticketEnd}>
                         <OfferAction
+                          ended={ended}
                           label={`${plan} giảm ${discount}%`}
                           offer={publishedOffer}
                         />

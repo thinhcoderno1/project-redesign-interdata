@@ -27,6 +27,7 @@ const data = load(await fs.readFile("src/data/black-friday.ts", "utf8"), {
     await fs.readFile("src/data/vps-content.json", "utf8"),
   ),
   "./content": { links: { vps: "/thue-vps/", cloud: "/cloud-server/" } },
+  "./promotions": load(await fs.readFile("src/data/promotions.ts", "utf8")),
   "./vps-pricing": {},
 });
 const publicSource = await fs.readFile(
@@ -40,6 +41,7 @@ const {
 } = publicData;
 const discountOffers = groups.flatMap((group) => group.offers);
 const vpsSpecs = "1 vCore - 2GB RAM - 20GB SSD";
+const eveningVpsSpecs = "2 vCore - 2GB RAM - 30GB SSD";
 const platinumSpecs = "Tối đa 4 vCPU - 8GB RAM - 80GB SSD";
 const platinumCheckout =
   "https://support.interdata.vn/index.php?rp=/store/vps-platinum-viettel-hcm";
@@ -80,6 +82,23 @@ const expectedOffers = {
     cycle: "3–12 tháng",
   },
 };
+const eveningCodes = {
+  freeAmd: "BFCYBER26-VPS-QLCOOA0D",
+  freePlatinum: "BFCYBER26-VPS-WK3JB0D",
+  free: "CYBERFLASH26-MO5LAC0D",
+  vps99: "BFCYBER26-VPS-ER3U8W99",
+  vps70: "BFCYBER26-VPS-VA6Q4P70",
+  vps60: "BFCYBER26-VPS-QE4M8O60",
+};
+const eveningOffers = Object.fromEntries(
+  Object.entries(eveningCodes).map(([id, code]) => [
+    id,
+    { ...expectedOffers[id], code },
+  ]),
+);
+for (const id of ["freeAmd", "freePlatinum", "vps99"]) {
+  eveningOffers[id].specs = eveningVpsSpecs;
+}
 const unpublishedCodes = [
   "FLASHBF26-AMDFREE",
   "FLASHBF26-VPSFREE",
@@ -109,17 +128,22 @@ const unpublishedCodes = [
 const containsReleaseDetails = (content) =>
   [
     ...Object.values(expectedOffers).map(({ code }) => code),
+    ...Object.values(eveningCodes),
     ...unpublishedCodes,
     vpsSpecs,
+    eveningVpsSpecs,
     platinumSpecs,
   ].some((detail) => content.includes(detail));
 assert.equal(data.blackFridayFlashSale.mode, "preview");
 const startsAt = "2026-11-30T15:00:00+07:00";
 const nextStartsAt = "2026-11-30T20:00:00+07:00";
-assert.equal(data.blackFridayFlashSale.startsAt, startsAt);
-assert.deepEqual(data.blackFridayFlashSaleUpcomingDates, [nextStartsAt]);
+const endsAt = "2026-11-30T17:00:00.000Z";
+assert.equal(data.blackFridayFlashSale.startsAt, nextStartsAt);
+assert.equal(data.blackFridayFlashSale.endsAt, endsAt);
+assert.deepEqual(data.blackFridayFlashSaleUpcomingDates, []);
 const start = Date.parse(startsAt);
 const nextStart = Date.parse(nextStartsAt);
+const end = Date.parse(endsAt);
 assert.equal(start, Date.parse("2026-11-30T08:00:00Z"));
 assert.equal(nextStart, Date.parse("2026-11-30T13:00:00Z"));
 const imports = {
@@ -129,33 +153,46 @@ const imports = {
   "./flash-sale": load(await fs.readFile("src/lib/flash-sale.ts", "utf8")),
 };
 const { getBlackFridayFlashSaleRelease: release } = load(source, imports);
-for (const now of [start - 86400000, start - 1000, start - 1]) {
-  assert.deepEqual(release(now), {
-    serverNow: now,
-    startsAt,
-    nextStartsAt,
-    status: "upcoming",
-    offers: {},
-  });
-}
-for (const now of [start, start + 1, nextStart - 1]) {
-  assert.deepEqual(release(now), {
-    serverNow: now,
-    startsAt,
-    nextStartsAt,
-    status: "live",
-    offers: expectedOffers,
-  });
-}
-for (const now of [nextStart, nextStart + 1, nextStart + 86400000]) {
+for (const now of [start - 1, start, start + 1, nextStart - 1]) {
   assert.deepEqual(release(now), {
     serverNow: now,
     startsAt: nextStartsAt,
     nextStartsAt: null,
-    status: "live",
+    endsAt,
+    status: "upcoming",
     offers: {},
   });
 }
+for (const now of [nextStart, nextStart + 1, end - 1]) {
+  assert.deepEqual(release(now), {
+    serverNow: now,
+    startsAt: nextStartsAt,
+    nextStartsAt: null,
+    endsAt,
+    status: "live",
+    offers: eveningOffers,
+  });
+}
+for (const now of [end, end + 1, end + 86400000]) {
+  assert.deepEqual(release(now), {
+    serverNow: now,
+    startsAt: nextStartsAt,
+    nextStartsAt: null,
+    endsAt,
+    status: "ended",
+    offers: {},
+  });
+}
+const openingRelease = load(source, {
+  ...imports,
+  "@/data/black-friday": {
+    ...data,
+    blackFridayFlashSale: { ...data.blackFridayFlashSale, startsAt },
+    blackFridayFlashSaleUpcomingDates: [nextStartsAt],
+  },
+}).getBlackFridayFlashSaleRelease;
+assert.deepEqual(openingRelease(start).offers, expectedOffers);
+assert.deepEqual(openingRelease(nextStart).offers, eveningOffers);
 assert.deepEqual(
   discountOffers.map(({ id }) => id),
   ["vps99", "vps70", "vps60"],
@@ -215,13 +252,13 @@ const scheduled = load(source, {
 assert.equal(scheduled(start - 1).status, "upcoming");
 assert.equal(scheduled(start).status, "live");
 assert.deepEqual(scheduled(start).offers, expectedOffers);
-assert.equal(scheduled(start + 3600000).status, "upcoming");
+assert.equal(scheduled(start + 3600000).status, "ended");
 assert.deepEqual(scheduled(start + 3600000).offers, {});
 const { GET } = load(
   await fs.readFile("src/app/api/black-friday-flash-sale/route.ts", "utf8"),
   {
     "@/lib/black-friday-flash-sale": {
-      getBlackFridayFlashSaleRelease: () => release(start - 1),
+      getBlackFridayFlashSaleRelease: () => release(nextStart - 1),
     },
   },
 );
@@ -274,5 +311,5 @@ if (process.argv.includes("--built")) {
   );
 }
 console.log(
-  "Flash Sale data: 15H release, 20H rollover, VPS tiers, registration links and no-store response passed.",
+  "Flash Sale data: 15H closure, 20H opening, round-specific offers and no-store response passed.",
 );

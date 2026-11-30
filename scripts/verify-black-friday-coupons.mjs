@@ -22,6 +22,7 @@ function load(source, imports) {
 }
 
 const data = load(await fs.readFile("src/data/black-friday.ts", "utf8"), {
+  "./promotions": load(await fs.readFile("src/data/promotions.ts", "utf8")),
   "./vps-content.json": JSON.parse(
     await fs.readFile("src/data/vps-content.json", "utf8"),
   ),

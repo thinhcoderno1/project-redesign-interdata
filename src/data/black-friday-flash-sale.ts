@@ -1,4 +1,4 @@
-// The release API supplies codes, configurations and checkout links at opening.
+// The release API supplies codes, configurations, cycles and checkout links at opening.
 
 export const blackFridayFlashSaleFreeOffers = [
   {
@@ -82,6 +82,7 @@ export type FlashSaleRelease = {
   serverNow: number;
   startsAt: string;
   nextStartsAt: string | null;
-  status: "upcoming" | "live";
+  endsAt: string | null;
+  status: "upcoming" | "live" | "ended";
   offers: Partial<Record<FlashSaleOfferId, PublishedFlashSaleOffer>>;
 };

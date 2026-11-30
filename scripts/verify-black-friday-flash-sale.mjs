@@ -6,8 +6,10 @@ import AxeBuilder from "@axe-core/playwright";
 const base = process.env.TEST_BASE_URL || "http://localhost:3000";
 const startsAt = "2026-11-30T15:00:00+07:00";
 const nextStartsAt = "2026-11-30T20:00:00+07:00";
+const endsAt = "2026-11-30T17:00:00.000Z";
 const start = Date.parse(startsAt);
 const nextStart = Date.parse(nextStartsAt);
+const end = Date.parse(endsAt);
 const offers = {
   freeAmd: { code: "TEST-VPS-FREEAMD" },
   freePlatinum: { code: "TEST-VPS-FREEPLATINUM" },
@@ -17,7 +19,8 @@ const offers = {
   vps60: { code: "TEST-VPS-60" },
 };
 const offerCount = Object.keys(offers).length;
-const codePattern = /\b(?:TEST|CYBER26)-(?:VPS|DOMAIN)-[A-Z0-9]+\b/;
+const codePattern =
+  /\b(?:(?:TEST|CYBER26|BFCYBER26)-(?:VPS|DOMAIN)|CYBERFLASH26)-[A-Z0-9]+\b/;
 const vpsStore =
   "https://support.interdata.vn/index.php?rp=/store/vps-platinum-viettel-hcm";
 const checkouts = {
@@ -29,6 +32,7 @@ const checkouts = {
   vps60: vpsStore,
 };
 const vpsSpecs = "1 vCore - 2GB RAM - 20GB SSD";
+const eveningVpsSpecs = "2 vCore - 2GB RAM - 30GB SSD";
 const platinumSpecs = "Tối đa 4 vCPU - 8GB RAM - 80GB SSD";
 const offerSpecs = {
   freeAmd: vpsSpecs,
@@ -45,6 +49,17 @@ const releasedOffers = Object.fromEntries(
       specs: offerSpecs[id],
       cycle: id === "free" ? "1 năm" : "3–12 tháng",
       checkoutHref: checkouts[id],
+    },
+  ]),
+);
+const eveningOffers = Object.fromEntries(
+  Object.entries(releasedOffers).map(([id, offer], index) => [
+    id,
+    {
+      ...offer,
+      specs: offer.specs === vpsSpecs ? eveningVpsSpecs : offer.specs,
+      code:
+        id === "free" ? "CYBERFLASH26-TEST0000" : `BFCYBER26-VPS-TEST000${index}`,
     },
   ]),
 );
@@ -66,25 +81,17 @@ try {
   assert.equal(actualResponse.status(), 200);
   assert(actualResponse.headers()["cache-control"].includes("no-store"));
   const actualRelease = await actualResponse.json();
-  const actualNextRound = actualRelease.serverNow >= nextStart;
-  assert.equal(
-    actualRelease.startsAt,
-    actualNextRound ? nextStartsAt : startsAt,
-  );
-  assert.equal(
-    actualRelease.nextStartsAt,
-    actualNextRound ? null : nextStartsAt,
-  );
-  assert.equal(
-    actualRelease.status,
-    actualRelease.serverNow < start ? "upcoming" : "live",
-  );
-  if (actualRelease.status === "live" && !actualNextRound) {
+  assert.equal(actualRelease.startsAt, nextStartsAt);
+  assert.equal(actualRelease.nextStartsAt, null);
+  assert.equal(actualRelease.endsAt, endsAt);
+  if (actualRelease.serverNow >= nextStart && actualRelease.serverNow < end) {
+    assert.equal(actualRelease.status, "live");
     assert.deepEqual(Object.keys(actualRelease.offers), Object.keys(offers));
-    for (const { code } of Object.values(actualRelease.offers)) {
-      assert(codePattern.test(code));
-    }
   } else {
+    assert.equal(
+      actualRelease.status,
+      actualRelease.serverNow < nextStart ? "upcoming" : "ended",
+    );
     assert.deepEqual(actualRelease.offers, {});
   }
   page.on("pageerror", (error) => errors.push(error.message));
@@ -360,21 +367,77 @@ try {
   await expect(
     section.getByText("Mã ưu đãi đang cập nhật.", { exact: true }),
   ).toBeVisible();
-  serverNow = start - 10000;
+  serverNow = nextStart - 2000;
+  await page.unroute("**/api/black-friday-flash-sale/");
+  await page.route("**/api/black-friday-flash-sale/", (route) => {
+    if (failure) return route.fulfill({ status: 503, body: "Unavailable" });
+    const status =
+      serverNow < nextStart ? "upcoming" : serverNow < end ? "live" : "ended";
+    return route.fulfill({
+      json: {
+        serverNow,
+        startsAt: nextStartsAt,
+        nextStartsAt: null,
+        endsAt,
+        status,
+        offers: status === "live" ? eveningOffers : {},
+      },
+    });
+  });
+  await page.reload();
+  await expect(section.getByRole("timer")).toHaveAccessibleName(/^Khung 20H,/);
+  await expect(locked).toHaveCount(offerCount);
+  await expect(section.getByRole("button")).toHaveCount(0);
+  await expect(registerLinks).toHaveCount(0);
+  await expect(specs).toHaveCount(0);
+  await expect(cycles).toHaveCount(0);
+  await expect(section.getByText(eveningVpsSpecs, { exact: true })).toHaveCount(0);
+  assert(!codePattern.test(await section.innerHTML()));
+
+  serverNow = nextStart;
+  await expect(section.getByText("Flash Sale đang diễn ra.")).toBeVisible();
+  await expect(registerLinks).toHaveCount(offerCount);
+  await expect(specs).toHaveText([eveningVpsSpecs, platinumSpecs, platinumSpecs]);
+  await expect(section.getByText(eveningVpsSpecs, { exact: true })).toHaveCount(3);
+  await expect(section.getByText(vpsSpecs, { exact: true })).toHaveCount(0);
+  await expect(cycles).toHaveCount(offerCount);
+  await page.setViewportSize({ width: 320, height: 1000 });
+  for (const [id, { code }] of Object.entries(eveningOffers)) {
+    const copy = section.locator(`[data-offer="${id}"]`).getByRole("button");
+    await expect(copy).toHaveText(Array.from(code).join(" "));
+    assert(await copy.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  }
+
+  // The same tab locks the offers at midnight even if the API is unavailable.
+  serverNow = end - 2000;
+  await page.reload();
+  await expect(section.getByRole("button")).toHaveCount(offerCount);
+  failure = true;
+  await expect(section.getByText("Flash Sale đã kết thúc.")).toBeVisible();
+  await expect(section.getByRole("button")).toHaveCount(0);
+  await expect(registerLinks).toHaveCount(0);
+  await expect(specs).toHaveCount(0);
+  await expect(cycles).toHaveCount(0);
+  assert(!codePattern.test(await section.innerHTML()));
+
+  failure = false;
+  serverNow = nextStart - 10000;
   await page.goto(`${base}/`);
   if (await page.locator("#cyber-monday-title").count()) {
-    await expect(page.locator("#flash-sale time").first()).toHaveAttribute(
+    await expect(section.locator("time")).toHaveAttribute(
       "datetime",
-      startsAt,
+      nextStartsAt,
     );
-    await expect(page.locator("#flash-sale").getByRole("timer")).toHaveCount(1);
-    await expect(page.locator("#flash-sale").getByRole("button")).toHaveCount(
-      0,
-    );
+    await expect(section.getByRole("timer")).toHaveAccessibleName(/^Khung 20H,/);
+    await expect(locked).toHaveCount(offerCount);
+    await expect(specs).toHaveCount(0);
+    await expect(cycles).toHaveCount(0);
+    await expect(section.getByRole("button")).toHaveCount(0);
+    await expect(registerLinks).toHaveCount(0);
   }
   assert.deepEqual(errors, []);
   console.log(
-    "Flash Sale UI: 15H countdown, codes and clipboard, 20H rollover, clock skew, retries, responsive layouts and accessibility passed.",
+    "Flash Sale UI: countdown, timed 20H release and expiry, clipboard, clock skew, retries, responsive layouts and accessibility passed.",
   );
 } finally {
   await browser.close();

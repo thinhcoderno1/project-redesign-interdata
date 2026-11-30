@@ -35,10 +35,11 @@ export function useFlashSaleRelease() {
         if (!Number.isFinite(startsAt) || !Number.isFinite(data.serverNow))
           throw new Error("Invalid Flash Sale clock");
         if (controller.signal.aborted) return;
-        const deadline =
-          data.status === "upcoming"
-            ? startsAt
-            : Date.parse(data.nextStartsAt ?? "");
+        let deadline = NaN;
+        if (data.status === "upcoming") deadline = startsAt;
+        if (data.status === "live") {
+          deadline = Date.parse(data.nextStartsAt ?? data.endsAt ?? "");
+        }
         clock = {
           serverNow: data.serverNow,
           measuredAt: performance.now(),

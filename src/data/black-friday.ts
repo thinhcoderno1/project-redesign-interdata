@@ -1,4 +1,5 @@
 import { links } from "./content";
+import { cyberMondayEndsAt } from "./promotions";
 import type { BlackFridayCycle } from "@/lib/black-friday-pricing";
 import type { FlashSaleSchedule } from "@/lib/flash-sale";
 
@@ -51,13 +52,11 @@ export const blackFridayRenewal = {
 export const blackFridayFlashSale: FlashSaleSchedule = {
   mode: "preview",
   visibleFrom: null,
-  startsAt: "2026-11-30T15:00:00+07:00",
-  endsAt: null,
+  startsAt: "2026-11-30T20:00:00+07:00",
+  endsAt: new Date(cyberMondayEndsAt).toISOString(),
 };
 
-export const blackFridayFlashSaleUpcomingDates: readonly string[] = [
-  "2026-11-30T20:00:00+07:00",
-];
+export const blackFridayFlashSaleUpcomingDates: readonly string[] = [];
 
 export const blackFridayCoupons = [
   {

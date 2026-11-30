@@ -65,7 +65,13 @@ function BlackFridayCountdown() {
       ? splitCountdown(remainingSeconds)
       : null;
 
-  if (!Number.isFinite(openingDate.getTime())) return null;
+  if (
+    release?.status === "ended" ||
+    (live && remainingSeconds === 0) ||
+    !Number.isFinite(openingDate.getTime())
+  ) {
+    return null;
+  }
 
   return (
     <div className={styles.flashSale}>
