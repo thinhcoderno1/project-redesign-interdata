@@ -39,13 +39,43 @@ const {
   blackFridayFlashSaleGroups: groups,
 } = publicData;
 const discountOffers = groups.flatMap((group) => group.offers);
+const vpsSpecs = "1 vCore - 2GB RAM - 20GB SSD";
+const platinumSpecs = "Tối đa 4 vCPU - 8GB RAM - 80GB SSD";
+const platinumCheckout =
+  "https://support.interdata.vn/index.php?rp=/store/vps-platinum-viettel-hcm";
 const expectedOffers = {
-  freeAmd: { code: "CYBER26-VPS-QO7LFREE" },
-  freePlatinum: { code: "CYBER26-VPS-ZI4CFREE" },
-  free: { code: "CYBER26-DOMAIN-TE8YFREE" },
-  vps99: { code: "CYBER26-VPS-CK5O1L99" },
-  vps70: { code: "CYBER26-VPS-WU2J9A70" },
-  vps60: { code: "CYBER26-VPS-WK3J8Q60" },
+  freeAmd: {
+    code: "CYBER26-VPS-QO7LFREE",
+    checkoutHref: "https://support.interdata.vn/index.php?rp=/store/amd-g3-vps",
+    specs: vpsSpecs,
+    cycle: "3–12 tháng",
+  },
+  freePlatinum: {
+    code: "CYBER26-VPS-ZI4CFREE",
+    checkoutHref: platinumCheckout,
+    specs: vpsSpecs,
+    cycle: "3–12 tháng",
+  },
+  free: {
+    code: "CYBER26-DOMAIN-TE8YFREE",
+    checkoutHref: "https://support.interdata.vn/cart.php?a=add&domain=register",
+    cycle: "1 năm",
+  },
+  vps99: {
+    code: "CYBER26-VPS-CK5O1L99",
+    checkoutHref: platinumCheckout,
+    specs: vpsSpecs,
+  },
+  vps70: {
+    code: "CYBER26-VPS-WU2J9A70",
+    checkoutHref: platinumCheckout,
+    specs: platinumSpecs,
+  },
+  vps60: {
+    code: "CYBER26-VPS-WK3J8Q60",
+    checkoutHref: platinumCheckout,
+    specs: platinumSpecs,
+  },
 };
 const unpublishedCodes = [
   "FLASHBF26-AMDFREE",
@@ -73,11 +103,13 @@ const unpublishedCodes = [
   "CLOUD51-BF26FLASH27",
   "CLOUD41-BF26FLASH27",
 ];
-const containsReleaseCode = (content) =>
+const containsReleaseDetails = (content) =>
   [
     ...Object.values(expectedOffers).map(({ code }) => code),
     ...unpublishedCodes,
-  ].some((code) => content.includes(code));
+    vpsSpecs,
+    platinumSpecs,
+  ].some((detail) => content.includes(detail));
 assert.equal(data.blackFridayFlashSale.mode, "preview");
 const startsAt = "2026-11-30T15:00:00+07:00";
 const nextStartsAt = "2026-11-30T20:00:00+07:00";
@@ -129,44 +161,26 @@ assert.deepEqual(
   discountOffers.map(({ discount }) => discount),
   [99, 70, 60],
 );
-assert(!containsReleaseCode(publicSource));
-assert(!/quantity/.test(JSON.stringify([...freeOffers, ...discountOffers])));
+assert(!containsReleaseDetails(publicSource));
+assert(
+  !/"(?:checkoutHref|specs|cycle|quantity)":/.test(JSON.stringify(publicData)),
+);
 assert.deepEqual(freeOffers, [
   {
     id: "freeAmd",
     plan: "VPS AMD",
-    specs: "2 vCore - 2GB RAM - 30GB SSD NVMe",
-    cycle: "3–12 tháng",
-    checkoutHref: "https://support.interdata.vn/index.php?rp=/store/amd-g3-vps",
   },
   {
     id: "freePlatinum",
     plan: "VPS Platinum",
-    specs: "2 vCore - 2GB RAM - 30GB SSD NVMe",
-    cycle: "3–12 tháng",
-    checkoutHref:
-      "https://support.interdata.vn/index.php?rp=/store/vps-platinum-viettel-hcm",
   },
   {
     id: "free",
     plan: "tên miền .COM",
     subtitle: "Săn Tên Miền Đẹp Cho Thương Hiệu Của Bạn",
-    cycle: "1 năm",
-    checkoutHref: "https://support.interdata.vn/cart.php?a=add&domain=register",
   },
 ]);
-assert.deepEqual(
-  groups.map(({ checkoutHref }) => checkoutHref),
-  ["https://support.interdata.vn/index.php?rp=/store/vps-platinum-viettel-hcm"],
-);
-assert.deepEqual(
-  discountOffers.map(({ plan, specs }) => `${plan} ${specs}`),
-  [
-    "VPS Platinum 2 vCPU - 2GB RAM - 30GB SSD",
-    "VPS Platinum Tối đa 4 vCPU - 8GB RAM - 80GB SSD",
-    "VPS Platinum Tối đa 4 vCPU - 8GB RAM - 80GB SSD",
-  ],
-);
+assert(discountOffers.every(({ plan }) => plan === "VPS Platinum"));
 const hidden = load(source, {
   ...imports,
   "@/data/black-friday": {
@@ -229,8 +243,8 @@ if (process.argv.includes("--built")) {
   for await (const file of files(".next/static")) {
     if (!/\.(?:js|map|json)$/.test(file)) continue;
     assert(
-      !containsReleaseCode(await fs.readFile(file, "utf8")),
-      `Flash Sale code shipped in ${file}`,
+      !containsReleaseDetails(await fs.readFile(file, "utf8")),
+      `Flash Sale code or configuration shipped in ${file}`,
     );
     checked++;
   }
@@ -244,8 +258,8 @@ if (process.argv.includes("--built")) {
     assert(response.ok, `Black Friday ${format} HTTP ${response.status}`);
     const content = await response.text();
     assert(
-      !containsReleaseCode(content),
-      `Flash Sale code exposed in ${format}`,
+      !containsReleaseDetails(content),
+      `Flash Sale code or configuration exposed in ${format}`,
     );
     assert(
       !/Chỉ (?:03|05|10) mã/i.test(content),
@@ -253,7 +267,7 @@ if (process.argv.includes("--built")) {
     );
   }
   console.log(
-    `Flash Sale production privacy: ${checked} client assets and HTML/RSC contain no release codes or quantities.`,
+    `Flash Sale production privacy: ${checked} client assets and HTML/RSC contain no release codes or configurations.`,
   );
 }
 console.log(

@@ -28,6 +28,21 @@ const checkouts = {
   vps70: vpsStore,
   vps60: vpsStore,
 };
+const vpsSpecs = "1 vCore - 2GB RAM - 20GB SSD";
+const platinumSpecs = "Tối đa 4 vCPU - 8GB RAM - 80GB SSD";
+const offerSpecs = {
+  freeAmd: vpsSpecs,
+  freePlatinum: vpsSpecs,
+  vps99: vpsSpecs,
+  vps70: platinumSpecs,
+  vps60: platinumSpecs,
+};
+const releasedOffers = Object.fromEntries(
+  Object.entries(offers).map(([id, { code }]) => [
+    id,
+    { code, specs: offerSpecs[id], checkoutHref: checkouts[id] },
+  ]),
+);
 const directory = "artifacts/black-friday";
 await fs.mkdir(directory, { recursive: true });
 const browser = await chromium.launch({
@@ -83,7 +98,7 @@ try {
         startsAt: nextRound ? nextStartsAt : startsAt,
         nextStartsAt: nextRound ? null : nextStartsAt,
         status: live ? "live" : "upcoming",
-        offers: live && codesReady && !nextRound ? offers : {},
+        offers: live && codesReady && !nextRound ? releasedOffers : {},
       },
     });
   });
@@ -115,11 +130,7 @@ try {
     "Flash Sale VPS Platinum Giảm Đến 99%",
   ]);
   const specs = section.locator('[class*="specs"]');
-  await expect(specs).toHaveText([
-    "2 vCPU - 2GB RAM - 30GB SSD",
-    "Tối đa 4 vCPU - 8GB RAM - 80GB SSD",
-    "Tối đa 4 vCPU - 8GB RAM - 80GB SSD",
-  ]);
+  await expect(specs).toHaveCount(0);
   await expect(section.locator('[data-service="vps"] strong')).toHaveText([
     "99%",
     "70%",
@@ -137,9 +148,7 @@ try {
   await expect(section.locator('[data-offer="free"] h4 + p')).toHaveText(
     "Săn Tên Miền Đẹp Cho Thương Hiệu Của Bạn",
   );
-  await expect(
-    section.getByText("2 vCore - 2GB RAM - 30GB SSD NVMe", { exact: true }),
-  ).toHaveCount(2);
+  await expect(section.getByText(vpsSpecs, { exact: true })).toHaveCount(0);
   const locked = section.getByText("Mã đang cập nhật", { exact: true });
   const quantities = section.getByText(/^Chỉ \d{2} mã$/i);
   await expect(locked).toHaveCount(offerCount);
@@ -148,13 +157,7 @@ try {
   );
   await expect(section.getByRole("button")).toHaveCount(0);
   const registerLinks = section.getByRole("link", { name: /^Đăng ký ngay/ });
-  await expect(registerLinks).toHaveCount(offerCount);
-  for (const [id, href] of Object.entries(checkouts)) {
-    const card = section.locator(`[data-offer="${id}"]`);
-    const register = card.getByRole("link", { name: /^Đăng ký ngay/ });
-    await expect(register).toBeVisible();
-    await expect(register).toHaveAttribute("href", href);
-  }
+  await expect(section.locator("article a")).toHaveCount(0);
   await expect(quantities).toHaveCount(0);
   assert(!codePattern.test(await section.innerHTML()));
   for (const width of [
@@ -166,23 +169,6 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth + 1,
       ),
       `Upcoming overflow at ${width}`,
-    );
-    const brokenSpecs = await specs.evaluateAll((lines) =>
-      lines
-        .filter((line) => {
-          const text = document.createRange();
-          text.selectNodeContents(line);
-          const box = line.getBoundingClientRect();
-          return Array.from(text.getClientRects()).some(
-            (rect) => rect.left < box.left - 1 || rect.right > box.right + 1,
-          );
-        })
-        .map((line) => line.textContent),
-    );
-    assert.deepEqual(
-      brokenSpecs,
-      [],
-      `Configuration line does not fit at ${width}px`,
     );
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -218,13 +204,15 @@ try {
     .poll(() => requests, { timeout: 5000 })
     .toBeGreaterThan(countBefore);
   await expect(section.getByRole("button")).toHaveCount(0);
-  await expect(registerLinks).toHaveCount(offerCount);
+  await expect(registerLinks).toHaveCount(0);
   await expect(quantities).toHaveCount(0);
   failure = false;
   serverNow = start;
   await expect(section.getByRole("timer")).toHaveAccessibleName(/^Khung 20H,/);
   await expect(locked).toHaveCount(offerCount);
   await expect(section.getByRole("button")).toHaveCount(0);
+  await expect(registerLinks).toHaveCount(0);
+  await expect(specs).toHaveCount(0);
   await expect(quantities).toHaveCount(0);
 
   codesReady = true;
@@ -233,6 +221,8 @@ try {
     timeout: 5000,
   });
   await expect(registerLinks).toHaveCount(offerCount);
+  await expect(specs).toHaveText([vpsSpecs, platinumSpecs, platinumSpecs]);
+  await expect(section.getByText(vpsSpecs, { exact: true })).toHaveCount(3);
   await expect(section.getByRole("timer")).toHaveCount(1);
   await expect(quantities).toHaveCount(0);
   for (const [id, { code }] of Object.entries(offers)) {
@@ -273,6 +263,23 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth + 1,
       ),
       `Live overflow at ${width}`,
+    );
+    const brokenSpecs = await specs.evaluateAll((lines) =>
+      lines
+        .filter((line) => {
+          const text = document.createRange();
+          text.selectNodeContents(line);
+          const box = line.getBoundingClientRect();
+          return Array.from(text.getClientRects()).some(
+            (rect) => rect.left < box.left - 1 || rect.right > box.right + 1,
+          );
+        })
+        .map((line) => line.textContent),
+    );
+    assert.deepEqual(
+      brokenSpecs,
+      [],
+      `Configuration line does not fit at ${width}px`,
     );
     for (const button of await section.getByRole("button").all()) {
       assert(
@@ -332,6 +339,9 @@ try {
   serverNow = nextStart;
   await expect(section.getByRole("button")).toHaveCount(0);
   await expect(locked).toHaveCount(offerCount);
+  await expect(section.locator("article a")).toHaveCount(0);
+  await expect(specs).toHaveCount(0);
+  await expect(section.getByText(vpsSpecs, { exact: true })).toHaveCount(0);
   await expect(section.locator(`time[datetime="${nextStartsAt}"]`)).toHaveText(
     "20H · 30/11/2026",
   );

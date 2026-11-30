@@ -9,16 +9,66 @@ import {
   blackFridayFlashSaleGroups,
   type FlashSaleOfferId,
   type FlashSaleRelease,
+  type PublishedFlashSaleOffer,
 } from "@/data/black-friday-flash-sale";
 import { getFlashSaleState } from "./flash-sale";
 
-const openingRoundCodes: Partial<Record<FlashSaleOfferId, string>> = {
-  freeAmd: "CYBER26-VPS-QO7LFREE",
-  freePlatinum: "CYBER26-VPS-ZI4CFREE",
-  free: "CYBER26-DOMAIN-TE8YFREE",
-  vps99: "CYBER26-VPS-CK5O1L99",
-  vps70: "CYBER26-VPS-WU2J9A70",
-  vps60: "CYBER26-VPS-WK3J8Q60",
+const platinumVpsStoreUrl =
+  "https://support.interdata.vn/index.php?rp=/store/vps-platinum-viettel-hcm";
+const platinumCloudStoreUrl =
+  "https://support.interdata.vn/index.php?rp=/store/platinum-g2-cloud";
+const vpsFlashSaleSpecs = "1 vCore - 2GB RAM - 20GB SSD";
+const platinumSpecsLimit = "Tối đa 4 vCPU - 8GB RAM - 80GB SSD";
+const vpsFlashSaleCycle = "3–12 tháng";
+
+const openingRoundOffers: Record<
+  FlashSaleOfferId,
+  Omit<PublishedFlashSaleOffer, "code"> & { code?: string }
+> = {
+  freeAmd: {
+    code: "CYBER26-VPS-QO7LFREE",
+    checkoutHref: "https://support.interdata.vn/index.php?rp=/store/amd-g3-vps",
+    specs: vpsFlashSaleSpecs,
+    cycle: vpsFlashSaleCycle,
+  },
+  freePlatinum: {
+    code: "CYBER26-VPS-ZI4CFREE",
+    checkoutHref: platinumVpsStoreUrl,
+    specs: vpsFlashSaleSpecs,
+    cycle: vpsFlashSaleCycle,
+  },
+  free: {
+    code: "CYBER26-DOMAIN-TE8YFREE",
+    checkoutHref: "https://support.interdata.vn/cart.php?a=add&domain=register",
+    cycle: "1 năm",
+  },
+  vps99: {
+    code: "CYBER26-VPS-CK5O1L99",
+    checkoutHref: platinumVpsStoreUrl,
+    specs: vpsFlashSaleSpecs,
+  },
+  vps70: {
+    code: "CYBER26-VPS-WU2J9A70",
+    checkoutHref: platinumVpsStoreUrl,
+    specs: platinumSpecsLimit,
+  },
+  vps60: {
+    code: "CYBER26-VPS-WK3J8Q60",
+    checkoutHref: platinumVpsStoreUrl,
+    specs: platinumSpecsLimit,
+  },
+  cloud61: {
+    checkoutHref: platinumCloudStoreUrl,
+    specs: "2 vCPU - 2GB RAM - 30GB SSD",
+  },
+  cloud51: {
+    checkoutHref: platinumCloudStoreUrl,
+    specs: "2 vCPU - 4GB RAM - 50GB SSD",
+  },
+  cloud41: {
+    checkoutHref: platinumCloudStoreUrl,
+    specs: "4 vCPU - 8GB RAM - 80GB SSD",
+  },
 };
 
 const visibleOfferIds = [
@@ -29,8 +79,8 @@ const visibleOfferIds = [
 ];
 const visibleOffers = Object.fromEntries(
   visibleOfferIds.flatMap((id) => {
-    const code = openingRoundCodes[id];
-    return code ? [[id, { code }] as const] : [];
+    const { code, ...details } = openingRoundOffers[id];
+    return code ? [[id, { ...details, code }] as const] : [];
   }),
 );
 

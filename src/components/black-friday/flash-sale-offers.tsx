@@ -18,6 +18,7 @@ import {
 import {
   blackFridayFlashSaleFreeOffers,
   blackFridayFlashSaleGroups,
+  type PublishedFlashSaleOffer,
 } from "@/data/black-friday-flash-sale";
 import { cyberMondayName } from "@/data/promotions";
 import { splitCountdown } from "@/lib/flash-sale";
@@ -46,32 +47,30 @@ function slotLabel(date: string) {
 
 function OfferAction({
   label,
-  checkoutHref,
-  code,
+  offer,
 }: {
   label: string;
-  checkoutHref: string;
-  code?: string;
+  offer?: PublishedFlashSaleOffer;
 }) {
+  if (!offer) {
+    return (
+      <div className={styles.locked}>
+        <LockKeyhole size={14} aria-hidden="true" /> Mã đang cập nhật
+      </div>
+    );
+  }
+
   return (
     <>
-      {code ? (
-        <>
-          <p className={styles.codeLabel}>Nhập mã</p>
-          <CouponCopyButton
-            code={Array.from(code).join(" ")}
-            label={label}
-            className={styles.copy}
-          />
-        </>
-      ) : (
-        <div className={styles.locked}>
-          <LockKeyhole size={14} aria-hidden="true" /> Mã đang cập nhật
-        </div>
-      )}
+      <p className={styles.codeLabel}>Nhập mã</p>
+      <CouponCopyButton
+        code={Array.from(offer.code).join(" ")}
+        label={label}
+        className={styles.copy}
+      />
       <a
         className={styles.register}
-        href={checkoutHref}
+        href={offer.checkoutHref}
         rel="nofollow"
         aria-label={`Đăng ký ngay ${label}`}
       >
@@ -88,7 +87,7 @@ export function FlashSaleOffers() {
     ? release.nextStartsAt
     : blackFridayFlashSaleUpcomingDates[0];
   const live = release?.status === "live";
-  const codes = live && remainingSeconds !== 0 ? release.offers : {};
+  const publishedOffers = live && remainingSeconds !== 0 ? release.offers : {};
   const countdownTarget = live ? nextStartsAt : startsAt;
   const values =
     remainingSeconds === null ? null : splitCountdown(remainingSeconds);
@@ -175,6 +174,7 @@ export function FlashSaleOffers() {
           </div>
           {blackFridayFlashSaleFreeOffers.map((offer) => {
             const headingId = `flash-${offer.id}-title`;
+            const publishedOffer = publishedOffers[offer.id];
             return (
               <article
                 className={styles.free}
@@ -188,7 +188,7 @@ export function FlashSaleOffers() {
                   </span>
                   <div>
                     <h4 id={headingId}>Tặng miễn phí {offer.plan}</h4>
-                    {"specs" in offer && <p>{offer.specs}</p>}
+                    {publishedOffer?.specs && <p>{publishedOffer.specs}</p>}
                     {"subtitle" in offer && <p>{offer.subtitle}</p>}
                   </div>
                 </div>
@@ -198,8 +198,7 @@ export function FlashSaleOffers() {
                 <div className={styles.freeEnd}>
                   <OfferAction
                     label={`${offer.plan} miễn phí`}
-                    checkoutHref={offer.checkoutHref}
-                    code={codes[offer.id]?.code}
+                    offer={publishedOffer}
                   />
                 </div>
               </article>
@@ -207,24 +206,25 @@ export function FlashSaleOffers() {
           })}
         </section>
 
-        {blackFridayFlashSaleGroups.map(
-          ({ id, title, checkoutHref, offers }) => {
-            const Icon = groupIcons[id];
-            const headingId = `flash-${id}-title`;
-            return (
-              <section
-                className={styles.group}
-                key={id}
-                aria-labelledby={headingId}
-              >
-                <div className={styles.groupHeading}>
-                  <span className={styles.groupIcon}>
-                    <Icon size={18} aria-hidden="true" />
-                  </span>
-                  <h3 id={headingId}>{title}</h3>
-                </div>
-                <div className={styles.grid}>
-                  {offers.map(({ id: offerId, plan, specs, discount }) => (
+        {blackFridayFlashSaleGroups.map(({ id, title, offers }) => {
+          const Icon = groupIcons[id];
+          const headingId = `flash-${id}-title`;
+          return (
+            <section
+              className={styles.group}
+              key={id}
+              aria-labelledby={headingId}
+            >
+              <div className={styles.groupHeading}>
+                <span className={styles.groupIcon}>
+                  <Icon size={18} aria-hidden="true" />
+                </span>
+                <h3 id={headingId}>{title}</h3>
+              </div>
+              <div className={styles.grid}>
+                {offers.map(({ id: offerId, plan, discount }) => {
+                  const publishedOffer = publishedOffers[offerId];
+                  return (
                     <article
                       className={styles.ticket}
                       data-service={id}
@@ -236,23 +236,27 @@ export function FlashSaleOffers() {
                           Giảm <strong>{discount}%</strong>
                         </div>
                         <h4>
-                          {plan} <span className={styles.specs}>{specs}</span>
+                          {plan}
+                          {publishedOffer?.specs && (
+                            <span className={styles.specs}>
+                              {publishedOffer.specs}
+                            </span>
+                          )}
                         </h4>
                       </div>
                       <div className={styles.ticketEnd}>
                         <OfferAction
-                          label={`${plan} ${specs} giảm ${discount}%`}
-                          checkoutHref={checkoutHref}
-                          code={codes[offerId]?.code}
+                          label={`${plan} giảm ${discount}%`}
+                          offer={publishedOffer}
                         />
                       </div>
                     </article>
-                  ))}
-                </div>
-              </section>
-            );
-          },
-        )}
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
 
         <details className={styles.flashTerms}>
           <summary>
