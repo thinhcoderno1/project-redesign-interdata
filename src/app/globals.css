@@ -263,71 +263,18 @@ article[id] {
 .utility {
   position: relative;
   z-index: 2;
-  background: linear-gradient(108deg, #251855, #41237e 56%, #54215f);
-  border-bottom: 1px solid #6c4196;
+  background: var(--brand-primary);
+  border-bottom: 1px solid var(--brand-primary);
 }
 .utility-inner {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
+  justify-content: space-between;
   gap: 24px;
   align-items: center;
   min-height: 40px;
   font-size: 14px;
   line-height: 1.5;
   color: var(--text-on-brand);
-}
-.utility-promotion {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-.utility-promotion-viewport {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 12px,
-    #000 calc(100% - 12px),
-    transparent
-  );
-}
-html:has([data-standard-homepage]) .utility-promotion-viewport {
-  display: none;
-}
-.utility-promotion-track {
-  display: flex;
-  width: max-content;
-  animation: utility-promotion-scroll 24s linear infinite;
-}
-.utility-promotion-copy {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-  padding-right: 48px;
-  white-space: nowrap;
-  font-weight: 600;
-}
-.utility-promotion-copy svg {
-  flex-shrink: 0;
-  color: #ffade1;
-}
-.utility-promotion-viewport:focus-visible {
-  outline: 2px solid var(--focus-dark);
-  outline-offset: -2px;
-}
-.utility-promotion:hover .utility-promotion-track,
-.utility-promotion:has(.utility-promotion-viewport:focus-visible)
-  .utility-promotion-track {
-  animation-play-state: paused;
-}
-@keyframes utility-promotion-scroll {
-  to {
-    transform: translateX(-50%);
-  }
 }
 .utility-links {
   display: flex;
@@ -1070,17 +1017,6 @@ th {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .utility-promotion-viewport {
-    overflow-x: auto;
-    scrollbar-width: none;
-    mask-image: none;
-  }
-  .utility-promotion-copy {
-    padding-right: 0;
-  }
-  .utility-promotion-copy[aria-hidden] {
-    display: none;
-  }
   .parallax-background[data-parallax-active="true"] {
     --parallax-travel: 0px;
     transform: none;
