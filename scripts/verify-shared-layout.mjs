@@ -53,6 +53,9 @@ export default function Page() { return <>
     await expect(page.locator("footer")).toHaveCount(1);
     await expect(page.locator("main#noi-dung")).toHaveCount(1);
     await expect(
+      page.locator("dialog").filter({ hasText: /Cyber\s+Monday/i }),
+    ).toHaveCount(0);
+    await expect(
       page.getByRole("navigation", { name: "Liên hệ nhanh và tiện ích" }),
     ).toHaveCount(1);
     expect(

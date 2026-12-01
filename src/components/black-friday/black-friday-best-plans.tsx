@@ -73,7 +73,7 @@ export function BestPlansCircuit() {
         <circle cx="924" cy="389" r="3" />
         <circle cx="888" cy="414" r="3" />
       </g>
-      <g fill="var(--bf-pink)">
+      <g fill="#ff8753">
         <circle cx="90" cy="45" r="2.5" />
         <circle cx="111" cy="290" r="2.5" />
         <circle cx="1095" cy="114" r="2.5" />
@@ -179,8 +179,8 @@ export function BlackFridayBestPlans({
             </EyebrowBadge>
             <h2 id={`${id}-title`}>
               {legacy
-                ? "BEST PLANS VPS CYBER MONDAY"
-                : `BEST PLANS VPS ${amd ? "AMD" : "PLATINUM"}`}
+                ? "BEST PLANS VPS BLACK FRIDAY"
+                : presentation.title.toUpperCase()}
             </h2>
             <p>
               {legacy

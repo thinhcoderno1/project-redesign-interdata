@@ -4,7 +4,7 @@ import type { BlackFridayCycle } from "@/lib/black-friday-pricing";
 import type { FlashSaleSchedule } from "@/lib/flash-sale";
 
 export const blackFridayPlatinumBestPlans = {
-  title: "VPS Platinum Cyber Monday",
+  title: "VPS Platinum Black Friday",
   subtitle: "Hiệu năng mạnh mẽ cho mọi dự án",
   featuredPid: 572,
   featuredLabel: "Bán chạy nhất",
@@ -27,7 +27,7 @@ export const blackFridayPlatinumBestPlans = {
 } as const;
 
 export const blackFridayAmdBestPlans = {
-  title: "VPS AMD Cyber Monday",
+  title: "VPS AMD Black Friday",
   subtitle: "Sức mạnh vượt trội cân mọi tác vụ.",
   featuredPid: 588,
   featuredLabel: "Đăng ký nhiều",
@@ -116,7 +116,7 @@ export const blackFridayFaqs: {
   action?: { label: string; href: string };
 }[] = [
   {
-    question: "Nên chọn gói VPS Cyber Monday nào?",
+    question: "Nên chọn gói VPS Black Friday nào?",
     answer:
       "Hãy đối chiếu mức dùng CPU, RAM và dung lượng lưu trữ thực tế, đồng thời chừa tài nguyên cho tăng trưởng. So sánh cấu hình của các gói đang mở bán để chọn theo nhu cầu sử dụng.",
     action: { label: "So sánh các Best Plans", href: "#best-plans" },

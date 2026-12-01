@@ -1,6 +1,6 @@
 .section {
   padding-block: 0 clamp(40px, 5vw, 72px);
-  background: var(--bf-dark);
+  background: #080e12;
 }
 
 .panel {

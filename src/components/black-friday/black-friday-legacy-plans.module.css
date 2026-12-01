@@ -108,7 +108,7 @@ article.card h3 {
   margin-top: 4px;
   padding: 4px 11px;
   border-radius: 6px;
-  background: var(--bf-badge-background);
+  background: var(--bf-promo-red-background);
   color: #fff;
   font-size: 14px;
   font-weight: 700;

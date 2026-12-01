@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { cyberMondayName } from "@/data/promotions";
+import { HomepageCampaignExpiry } from "@/components/home/homepage-campaign-expiry";
+import { blackFriday2026Banner } from "@/data/promotions";
 import { siteIdentity } from "@/data/site-identity";
 import {
   getAmdBestPlansCatalog,
@@ -12,7 +13,7 @@ import { InfoSection } from "./info-section";
 
 export function getBlackFridayMetadata(path: "/" | "/blackfriday/"): Metadata {
   const url = `${siteIdentity.origin}${path}`;
-  const title = `${cyberMondayName} – Ưu đãi VPS & Cloud Server InterData`;
+  const title = `${blackFriday2026Banner.title} – Ưu đãi VPS & Cloud Server InterData`;
   const description =
     "Khám phá các gói VPS AMD, VPS Platinum, mã giảm giá VPS và Cloud Server cùng ưu đãi gia hạn của InterData.";
 
@@ -28,9 +29,9 @@ export function getBlackFridayMetadata(path: "/" | "/blackfriday/"): Metadata {
       type: "website",
       images: [
         {
-          url: "/images/promotion/cyber-monday-2026-og.jpg",
-          width: 1200,
-          height: 630,
+          url: "/images/black-friday/og-image.png",
+          width: 1733,
+          height: 908,
           alt: title,
         },
       ],
@@ -44,7 +45,6 @@ async function getCampaignData() {
     getAmdBestPlansCatalog(),
     getBestPlansCatalog(),
   ]);
-
   return {
     amdBestPlans,
     bestPlans,
@@ -56,11 +56,14 @@ async function getCampaignData() {
 export async function BlackFridayCampaign({
   onHomepage = false,
 }: { onHomepage?: boolean } = {}) {
-  const data = await getCampaignData();
+  const { serverNow, ...plansAndCoupons } = await getCampaignData();
 
   return (
-    <BlackFridayPage {...data} onHomepage={onHomepage}>
-      <InfoSection />
-    </BlackFridayPage>
+    <>
+      {onHomepage && <HomepageCampaignExpiry serverNow={serverNow} />}
+      <BlackFridayPage {...plansAndCoupons}>
+        <InfoSection />
+      </BlackFridayPage>
+    </>
   );
 }

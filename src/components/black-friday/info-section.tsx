@@ -1,5 +1,4 @@
 import { links } from "@/data/content";
-import { cyberMondayName } from "@/data/promotions";
 import { InfoDisclosure } from "./info-disclosure";
 import styles from "./info-section.module.css";
 
@@ -13,13 +12,13 @@ export function InfoSection() {
       <div className={`container ${styles.panel}`}>
         <div className={styles.content}>
           <h2 id="black-friday-info-title">
-            Cách chọn VPS và Cloud Server dịp {cyberMondayName} tại InterData
+            Cách chọn VPS và Cloud Server dịp Black Friday 2026 tại InterData
           </h2>
           <p className={styles.intro}>
-            {cyberMondayName} tại InterData có ưu đãi VPS Platinum, mã giảm giá
-            VPS và Cloud Server, Flash Sale và ưu đãi gia hạn. Hãy chọn cấu hình
-            theo tải thực tế, so sánh tổng tiền theo chu kỳ rồi kiểm tra điều
-            kiện trước khi thanh toán.
+            Black Friday 2026 tại InterData có ưu đãi VPS Platinum, mã giảm
+            giá VPS và Cloud Server, Flash Sale và ưu đãi gia hạn. Hãy chọn cấu
+            hình theo tải thực tế, so sánh tổng tiền theo chu kỳ rồi kiểm tra
+            điều kiện trước khi thanh toán.
           </p>
           <p className={styles.preview}>
             Một website WordPress và một cửa hàng WooCommerce có thể dùng cùng
@@ -51,7 +50,7 @@ export function InfoSection() {
               </div>
 
               <div>
-                <h3>Đọc cấu hình VPS Cyber Monday như thế nào?</h3>
+                <h3>Đọc cấu hình VPS Black Friday như thế nào?</h3>
                 <p>
                   Với các gói VPS Platinum dùng Intel Xeon Platinum Gen 2 và
                   SSD NVMe U.2, hãy đối chiếu từng thông số với dữ liệu của máy
@@ -99,7 +98,7 @@ export function InfoSection() {
               </div>
 
               <div>
-                <h3>Mã giảm giá Cyber Monday và Flash Sale dùng khi nào?</h3>
+                <h3>Mã giảm giá Black Friday và Flash Sale dùng khi nào?</h3>
                 <p>
                   Hãy chọn mã giảm giá đúng loại dịch vụ và chu kỳ thanh toán.
                   Mã ONE TIME áp dụng cho lần thanh toán đầu tiên. Chương trình

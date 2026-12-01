@@ -20,7 +20,7 @@ import {
   blackFridayFlashSaleGroups,
   type PublishedFlashSaleOffer,
 } from "@/data/black-friday-flash-sale";
-import { cyberMondayName } from "@/data/promotions";
+import { blackFriday2026Banner } from "@/data/promotions";
 import { splitCountdown } from "@/lib/flash-sale";
 import { CouponCopyButton } from "./coupon-copy-button";
 import { useFlashSaleRelease } from "./use-flash-sale-release";
@@ -122,7 +122,7 @@ export function FlashSaleOffers() {
 
           <div className={styles.intro}>
             <p className={styles.eyebrow}>
-              <Zap size={15} aria-hidden="true" /> {cyberMondayName}
+              <Zap size={15} aria-hidden="true" /> {blackFriday2026Banner.title}
             </p>
             <h2 id="flash-sale-title">
               Flash <span>Sale</span>

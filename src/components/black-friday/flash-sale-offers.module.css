@@ -39,14 +39,14 @@
 }
 
 .section::before {
-  --dot-grid-ink: rgb(182 137 244 / 27%);
+  --dot-grid-ink: rgb(129 169 240 / 27%);
   content: "";
   mask-image: var(--dot-grid-edges), var(--dot-grid-ends);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .section::after {
-    --dot-grid-ink: rgb(244 146 224 / 60%);
+    --dot-grid-ink: rgb(147 205 255 / 66%);
     content: "";
     mask-image:
       radial-gradient(
@@ -99,15 +99,15 @@
   min-height: clamp(180px, 21vw, 244px);
   overflow: hidden;
   padding: 30px 40px;
-  border: 1px solid #504071;
+  border: 1px solid #354355;
   border-radius: 15px;
   background:
     radial-gradient(
       ellipse 52% 120% at 100% 45%,
-      color-mix(in srgb, var(--bf-pink) 19%, transparent),
+      color-mix(in srgb, var(--bf-orange) 12%, transparent),
       transparent 76%
     ),
-    linear-gradient(110deg, #1e1944 8%, #14122b 65%, #261637);
+    linear-gradient(110deg, #0e1927 8%, #0b121d 65%, #11141d);
 }
 
 .heroBolt {
@@ -116,7 +116,7 @@
   z-index: -1;
   width: clamp(190px, 28%, 320px);
   height: auto;
-  color: var(--bf-pink);
+  color: var(--bf-orange);
   pointer-events: none;
   opacity: 0.18;
   transform: translateY(-50%);
@@ -133,7 +133,7 @@
 }
 
 .intro .eyebrow {
-  color: var(--bf-pink-on-dark);
+  color: var(--bf-orange-on-dark);
   font-family: "Be Vietnam Pro Plan ExtraBold", "Be Vietnam Pro", sans-serif;
   font-size: clamp(0.75rem, 1vw, 0.875rem);
   font-weight: 800;
@@ -156,19 +156,19 @@
   letter-spacing: -0.078em;
   text-transform: uppercase;
   white-space: nowrap;
-  text-shadow: 0 3px 24px color-mix(in srgb, var(--bf-pink) 18%, transparent);
+  text-shadow: 0 3px 24px color-mix(in srgb, var(--bf-orange) 18%, transparent);
 }
 
 .intro h2 span {
   /* Give the italic E room to extend beyond its text advance. */
   padding-inline-end: 0.24em;
-  color: var(--bf-pink-on-dark);
+  color: var(--bf-orange-on-dark);
 }
 
 @media (forced-colors: none) {
   @supports (background-clip: text) {
     .intro h2 span {
-      background: linear-gradient(var(--bf-pink-highlight), var(--bf-pink));
+      background: linear-gradient(var(--bf-orange-highlight), var(--bf-orange));
       background-clip: text;
       color: transparent;
     }
@@ -181,14 +181,14 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  color: #dfd7ef;
+  color: #d5dfeb;
   font-size: clamp(0.875rem, 1.4vw, 1.0625rem);
   line-height: 1.5;
 }
 
 .event svg {
   flex: none;
-  color: var(--bf-pink-on-dark);
+  color: var(--bf-orange-on-dark);
 }
 
 .intro .upcoming {
@@ -198,10 +198,10 @@
 
 .upcoming time {
   padding: 2px 8px;
-  border: 1px solid var(--bf-badge-border);
+  border: 1px solid #53647c;
   border-radius: 6px;
-  background: var(--bf-badge-background);
-  color: #fff;
+  background: #182437;
+  color: #e2e9f3;
   font-weight: 700;
 }
 
@@ -210,13 +210,14 @@
   width: 100%;
   max-width: 415px;
   padding: clamp(12px, 2vw, 20px);
-  border: 1px solid #60488a;
+  border: 1px solid #ffffff29;
   border-radius: 12px;
-  background: #1d1635;
+  background: #0b111acf;
+  box-shadow: 0 14px 40px #0003;
 }
 
 .clock .clockHeading {
-  color: #f3eaff;
+  color: #e2e9f3;
   font-size: 0.9375rem;
   font-weight: 700;
   line-height: 1.4;
@@ -230,9 +231,9 @@
 
 .countdown > div {
   padding: 6px 2px 8px;
-  border: 1px solid #644d91;
+  border: 1px solid #39465a;
   border-radius: 7px;
-  background: linear-gradient(#402861, #2a1b44);
+  background: linear-gradient(#25324a, #151e2e);
   text-align: center;
 }
 
@@ -255,7 +256,7 @@
 .countdown span {
   display: block;
   margin-top: 3px;
-  color: #e0d4f2;
+  color: #bbcadc;
   font-size: 0.75rem;
 }
 
@@ -269,11 +270,11 @@
   min-height: 124px;
   overflow: hidden;
   padding: 15px 29px 15px 22px;
-  border: 1px solid #8961da;
+  border: 1px solid #448dff;
   border-radius: 12px;
   background:
-    radial-gradient(ellipse 64% 210% at 34% -54%, #8e53e8 3%, transparent 67%),
-    linear-gradient(108deg, #382679, #542ba0 56%, #341652);
+    radial-gradient(ellipse 64% 210% at 34% -54%, #408bff 3%, transparent 67%),
+    linear-gradient(108deg, #043a9d, #064dc0 56%, #082a64);
   box-shadow: 0 10px 32px #00113635;
 }
 
@@ -366,7 +367,7 @@
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: #15122b;
+  background: #0b1522;
   pointer-events: none;
 }
 
@@ -420,9 +421,9 @@
 }
 
 .ticket {
-  --ticket-cutout: #16132d;
-  --ticket-accent: var(--bf-pink);
-  --discount-color: var(--bf-pink-on-light);
+  --ticket-cutout: #0d1723;
+  --ticket-accent: var(--bf-orange);
+  --discount-color: var(--bf-orange-on-light);
   display: grid;
   grid-template-rows: 1fr auto;
   position: relative;
@@ -462,7 +463,7 @@
 }
 
 .ticket[data-service="vps"] .discount strong {
-  color: var(--bf-pink-discount);
+  color: var(--bf-orange-discount);
 }
 
 .ticket h4 {
@@ -636,14 +637,14 @@
 
 .free .locked {
   border-color: #7badff7d;
-  background: #32205e;
+  background: #092c67;
   color: #eef5ff;
 }
 
 .flashTerms {
   margin-top: 24px;
   padding-top: 12px;
-  border-top: 1px solid #504071;
+  border-top: 1px solid #354355;
 }
 
 .flashTerms summary {

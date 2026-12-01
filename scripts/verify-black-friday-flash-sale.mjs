@@ -117,10 +117,13 @@ try {
   // An advanced device clock must not reveal codes before the server opens.
   await page.clock.setFixedTime(new Date(start + 86400000));
   assert.equal((await page.goto(`${base}/blackfriday/`)).status(), 200);
-  await page
-    .getByRole("dialog", { name: "CYBER MONDAY 30.11" })
-    .getByRole("button")
-    .click();
+  await expect(
+    page.getByRole("dialog", { name: "CYBER MONDAY 30.11" }),
+  ).toBeHidden();
+  await expect(page.getByRole("img", { name: "Black Friday Sale" })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Khám phá ưu đãi" }),
+  ).toHaveAttribute("href", "#best-plans");
   assert(!codePattern.test(await page.content()));
   const section = page.locator("#flash-sale");
   await expect(section).toBeVisible();
@@ -423,7 +426,7 @@ try {
   failure = false;
   serverNow = nextStart - 10000;
   await page.goto(`${base}/`);
-  if (await page.locator("#cyber-monday-title").count()) {
+  if (await page.locator("main[data-black-friday-page]").count()) {
     await expect(section.locator("time")).toHaveAttribute(
       "datetime",
       nextStartsAt,

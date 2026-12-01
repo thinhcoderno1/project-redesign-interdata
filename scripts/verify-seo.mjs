@@ -114,7 +114,7 @@ for (const path of [
     ),
   ).pathname,
 ]) {
-  const showsCyberMonday =
+  const showsBlackFriday =
     path === "/blackfriday/" ||
     (path === "/" && isHomepageCampaignActive(Date.now()));
   const metadata = await page(path);
@@ -144,7 +144,7 @@ for (const path of [
     assert.deepEqual(
       metadata.ogImages,
       [
-        `https://interdata.vn${showsCyberMonday ? "/images/promotion/cyber-monday-2026-og.jpg" : "/images/og/interdata.png"}`,
+        `https://interdata.vn${showsBlackFriday ? "/images/black-friday/og-image.png" : "/images/og/interdata.png"}`,
       ],
       path,
     );
