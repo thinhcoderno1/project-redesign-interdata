@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { loadProjectModule } from "./load-project-typescript.mjs";
 
 expect.configure({ timeout: 20000 });
 
@@ -184,7 +185,12 @@ try {
     await postResponse.text(),
     /interdata-(?:bf26-)?plan-carousel|data-interdata-bf26-carousel/,
   );
-  await expect(page.locator("article [data-blog-promotion]")).toHaveCount(1);
+  const { blackFridayBannerVisibility } = loadProjectModule(
+    "src/data/promotions.ts",
+  );
+  await expect(page.locator("article [data-blog-promotion]")).toHaveCount(
+    blackFridayBannerVisibility.blog ? 1 : 0,
+  );
   const plansTitle = "BEST OFFERS VPS PLATINUM TIẾT KIỆM ĐẾN 80%";
   const plans = page.getByRole("region", { name: plansTitle });
   await expect(plans.getByRole("heading", { name: plansTitle })).toHaveCSS(

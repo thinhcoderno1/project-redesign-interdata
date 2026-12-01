@@ -35,7 +35,7 @@
   aspect-ratio: 2048 / 432;
   object-fit: contain;
 }
-.carousel[data-enhanced][data-active-slide="1"] .viewport {
+.carousel[data-enhanced] .viewport[data-black-friday-slide] {
   aspect-ratio: 2172 / 464;
 }
 .banner:focus-visible {

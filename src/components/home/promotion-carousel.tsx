@@ -7,7 +7,10 @@ import { BlackFridayBannerArtwork } from "@/components/shared/black-friday-banne
 import { useFlashSaleRelease } from "@/components/black-friday/use-flash-sale-release";
 import { useFlashSaleVisibility } from "@/components/black-friday/use-flash-sale-visibility";
 import { blackFridayFlashSale } from "@/data/black-friday";
-import { homepageBlackFriday2026Banner } from "@/data/promotions";
+import {
+  blackFridayBannerVisibility,
+  homepageBlackFriday2026Banner,
+} from "@/data/promotions";
 import { splitCountdown } from "@/lib/flash-sale";
 import styles from "./promotion-carousel.module.css";
 
@@ -17,7 +20,9 @@ const banners: {
   alt: string;
   href?: string;
 }[] = [
-  homepageBlackFriday2026Banner,
+  ...(blackFridayBannerVisibility.homepage
+    ? [homepageBlackFriday2026Banner]
+    : []),
   {
     title: "Ưu đãi VPS / Cloud Server",
     image: "/images/promotion/vps-cloud-warm.webp",
@@ -27,6 +32,7 @@ const banners: {
     title: "VPS Platinum Viettel IDC",
     image: "/images/promotion/vps-platinum-viettel-idc.jpg",
     alt: "VPS Platinum Viettel IDC trên nền tảng Intel Xeon Platinum",
+    href: "/vps-platinum/",
   },
   {
     title: "VPS n8n",
@@ -100,12 +106,15 @@ function BlackFridayCountdown() {
   );
 }
 
+function BlackFridayPromotionStatus() {
+  return useFlashSaleVisibility() ? <BlackFridayCountdown /> : null;
+}
+
 export function PromotionCarousel({ href }: { href: string }) {
   const root = useRef<HTMLDivElement>(null);
   const gesture = useRef<{ x: number; y: number } | null>(null);
   const suppressClick = useRef(false);
   const [active, setActive] = useState(0);
-  const flashSaleVisible = useFlashSaleVisibility();
   const enhanced = useSyncExternalStore(
     subscribeHydration,
     hydratedSnapshot,
@@ -130,6 +139,9 @@ export function PromotionCarousel({ href }: { href: string }) {
       <div className={styles.stage}>
         <div
           className={styles.viewport}
+          data-black-friday-slide={
+            banners[active] === homepageBlackFriday2026Banner || undefined
+          }
           onKeyDown={(event) => {
             if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
             event.preventDefault();
@@ -191,7 +203,7 @@ export function PromotionCarousel({ href }: { href: string }) {
                   href={banner.href ?? href}
                   data-promotion-link
                 >
-                  {index === 0 ? (
+                  {banner === homepageBlackFriday2026Banner ? (
                     <BlackFridayBannerArtwork
                       banner={homepageBlackFriday2026Banner}
                       width={2172}
@@ -207,7 +219,7 @@ export function PromotionCarousel({ href }: { href: string }) {
                       width={2048}
                       height={432}
                       sizes={imageSizes}
-                      loading={index === 1 ? "eager" : "lazy"}
+                      loading={index === 0 ? "eager" : "lazy"}
                       draggable={false}
                     />
                   )}
@@ -255,7 +267,7 @@ export function PromotionCarousel({ href }: { href: string }) {
           ))}
         </div>
       </div>
-      {flashSaleVisible && <BlackFridayCountdown />}
+      {blackFridayBannerVisibility.homepage && <BlackFridayPromotionStatus />}
     </div>
   );
 }

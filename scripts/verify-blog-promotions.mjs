@@ -68,7 +68,7 @@ await fs.mkdir(directory, { recursive: true });
 const browser = await chromium.launch({
   ...(process.platform === "win32" ? { channel: "msedge" } : {}),
 });
-try {
+async function verifyBlogPromotions() {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
     reducedMotion: "reduce",
@@ -81,13 +81,41 @@ try {
     route.fulfill({ status: 200, body: "" }),
   );
   const articlePath = "/blog/cach-va-php-tren-aapanel-directadmin-cloudpanel/";
-  for (const path of [
+  const paths = [
     "/blog/",
     "/blog/?page=2",
     "/blog/?q=VPS",
     "/blog/?category=tuyen-dung",
     articlePath,
-  ]) {
+  ];
+  if (!promotionData.blackFridayBannerVisibility.blog) {
+    const banner = page.locator("[data-blog-promotion]");
+    const image = promotionData.blackFriday2026Banner.image;
+    for (const path of paths) {
+      assert.equal((await page.goto(`${base}${path}`)).status(), 200);
+      const content = path === articlePath ? "[data-article-body]" : "#blog-title";
+      await expect(page.locator(content)).toBeVisible();
+      await expect(banner).toHaveCount(0);
+      await expect(page.locator(`main img[src*="${image}"]`)).toHaveCount(0);
+    }
+    const articleBody = page.locator("[data-article-body]");
+    await expect(articleBody).toBeVisible();
+    assert.equal(
+      await articleBody.locator("h2").count(),
+      await page.locator('aside nav[aria-label="Mục lục"] a').count(),
+    );
+    const plain = await browser.newPage({ javaScriptEnabled: false });
+    for (const path of ["/blog/", articlePath]) {
+      assert.equal((await plain.goto(`${base}${path}`)).status(), 200);
+      await expect(plain.locator("[data-blog-promotion]")).toHaveCount(0);
+    }
+    assert.deepEqual(errors, []);
+    console.log(
+      "Blog listing, filters and article omit the Black Friday banner with and without JavaScript.",
+    );
+    return;
+  }
+  for (const path of paths) {
     assert.equal((await page.goto(`${base}${path}`)).status(), 200);
     const banner = page.locator("[data-blog-promotion]");
     await expect(banner).toHaveCount(1);
@@ -228,6 +256,10 @@ try {
   console.log(
     "Passed blog-only scope, one banner/page, production randomization, no-JS markup, safe article/TOC, tracking, 6 responsive widths and WCAG A/AA.",
   );
+}
+
+try {
+  await verifyBlogPromotions();
 } finally {
   await browser.close();
 }

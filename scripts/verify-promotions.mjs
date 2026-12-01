@@ -1,18 +1,27 @@
 import { chromium, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs/promises";
+import { loadProjectModule } from "./load-project-typescript.mjs";
 
 const base = process.env.TEST_BASE_URL || "http://localhost:3100";
-const flashSaleStartsAt = "2026-11-27T11:00:00+07:00";
+const { blackFridayBannerVisibility, blackFriday2026Banner } =
+  loadProjectModule("src/data/promotions.ts");
+const { blackFridayFlashSale } = loadProjectModule("src/data/black-friday.ts");
+const flashSaleStartsAt = blackFridayFlashSale.startsAt;
+const showBlackFriday = blackFridayBannerVisibility.homepage;
 const bannerLinks = (root) =>
   root.getByRole("link").and(root.locator("[data-promotion-link]"));
 const expectedImages = [
-  "/images/promotion/black-friday-2026-studio-flash-sale-no-tagline.webp",
+  ...(showBlackFriday ? [blackFriday2026Banner.image] : []),
   "/images/promotion/vps-cloud-warm.webp",
   "/images/promotion/vps-platinum-viettel-idc.jpg",
   "/images/promotion/vps-n8n.jpg",
   "/images/promotion/vps-vibe-coding.jpg",
 ];
+const expectedHrefs = {
+  [blackFriday2026Banner.image]: "/blackfriday/",
+  "/images/promotion/vps-platinum-viettel-idc.jpg": "/vps-platinum/",
+};
 await fs.mkdir("artifacts", { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const results = [];
@@ -39,34 +48,30 @@ try {
     const root = page.locator('#uu-dai [aria-roledescription="slideshow"]');
     await expect(root).toHaveAttribute("data-enhanced", "true");
     await expect(root).toHaveAttribute("data-active-slide", "1");
-    const flashSaleLink = root.getByRole("link", {
-      name: /Flash Sale tiếp theo/,
-    });
-    await expect(flashSaleLink).toHaveAttribute(
-      "href",
-      "/blackfriday/#flash-sale",
-    );
-    await expect(flashSaleLink.locator("time")).toHaveAttribute(
-      "datetime",
-      flashSaleStartsAt,
-    );
-    await expect(root.getByRole("timer")).toContainText(
-      /^01 ngày|^00 ngày 23:/,
-    );
-    await expect(bannerLinks(root)).toHaveAttribute("href", "/blackfriday/");
-    await expect(
-      bannerLinks(root).getByText("ƯU ĐÃI LỚN NHẤT NĂM", { exact: true }),
-    ).toHaveCount(0);
-    const campaignImage = bannerLinks(root).locator("img");
-    await expect(campaignImage).toHaveAttribute(
-      "alt",
-      /99%.*Flash Sale 0đ.*VPS, Cloud Server, Hosting và Domain.*nón bảo hiểm, ly sứ trắng và S3 Storage/,
-    );
-    await expect(campaignImage).toHaveAttribute("alt", /Black Friday 2026/);
-    await expect(campaignImage).not.toHaveAttribute(
-      "alt",
-      /ƯU ĐÃI LỚN NHẤT NĂM/,
-    );
+    if (showBlackFriday) {
+      const flashSaleLink = root.getByRole("link", {
+        name: /Flash Sale tiếp theo/,
+      });
+      await expect(flashSaleLink).toHaveAttribute(
+        "href",
+        "/blackfriday/#flash-sale",
+      );
+      await expect(flashSaleLink.locator("time")).toHaveAttribute(
+        "datetime",
+        flashSaleStartsAt,
+      );
+      await expect(root.getByRole("timer")).toContainText(
+        /^01 ngày|^00 ngày 23:/,
+      );
+      await expect(bannerLinks(root).locator("img")).toHaveAttribute(
+        "alt",
+        blackFriday2026Banner.alt,
+      );
+    } else {
+      await expect(root.locator('a[href^="/blackfriday/"]')).toHaveCount(0);
+      await expect(root.locator('img[alt*="Black Friday"]')).toHaveCount(0);
+      await expect(root.getByRole("timer")).toHaveCount(0);
+    }
     await root.scrollIntoViewIfNeeded();
     const benefitsBox = await page
       .getByRole("list", { name: "Lợi ích hạ tầng InterData" })
@@ -121,7 +126,7 @@ try {
       const link = bannerLinks(root);
       await expect(link).toHaveAttribute(
         "href",
-        index === 0 ? "/blackfriday/" : "/canhme/",
+        expectedHrefs[expectedImages[index]] ?? "/canhme/",
       );
       const image = link.locator("img");
       const imageUrl = new URL(await image.getAttribute("src"), base);
@@ -135,7 +140,7 @@ try {
         .toBe(true);
       const imageBox = await image.boundingBox();
       expect(imageBox.width / imageBox.height).toBeCloseTo(
-        index === 0 ? 2172 / 464 : 2048 / 432,
+        showBlackFriday && index === 0 ? 2172 / 464 : 2048 / 432,
         2,
       );
       expect(
@@ -337,10 +342,17 @@ try {
     fallbackRoot.getByText("ƯU ĐÃI LỚN NHẤT NĂM", { exact: true }),
   ).toHaveCount(0);
   await expect(fallbackRoot.getByRole("button")).toHaveCount(0);
-  await expect(fallbackRoot.locator("time")).toHaveAttribute(
-    "datetime",
-    flashSaleStartsAt,
-  );
+  if (showBlackFriday) {
+    await expect(fallbackRoot.locator("time")).toHaveAttribute(
+      "datetime",
+      flashSaleStartsAt,
+    );
+  } else {
+    await expect(fallbackRoot.locator('a[href^="/blackfriday/"]')).toHaveCount(
+      0,
+    );
+    await expect(fallbackRoot.locator("time")).toHaveCount(0);
+  }
   for (const link of await bannerLinks(fallbackRoot).all()) {
     await link.focus();
     await expect(link).toBeInViewport();

@@ -7,6 +7,7 @@ import { getBlogCategories, getBlogListing } from "@/lib/blog-api";
 import { blogListingHref } from "@/lib/blog-links";
 import { BlogPromotion } from "@/components/blog/blog-promotion";
 import { getBlogPromotionPlacement } from "@/lib/blog-promotion";
+import { blackFridayBannerVisibility } from "@/data/promotions";
 import {
   blogSections,
   popularGuideSlugs,
@@ -150,8 +151,10 @@ export default async function BlogPage({
     page: query.page ? page : undefined,
   });
   const schemaTitle = blogListingTitle({ q, page }, selected?.name);
-  const promotionPlacement = await getBlogPromotionPlacement();
-  const promotion = (
+  const promotionPlacement = blackFridayBannerVisibility.blog
+    ? await getBlogPromotionPlacement()
+    : null;
+  const promotion = promotionPlacement && (
     <BlogPromotion
       key={`${schemaPath}-${promotionPlacement}`}
       placement={promotionPlacement}
@@ -164,7 +167,7 @@ export default async function BlogPage({
       ? 3
       : promotionPlacement === "middle"
         ? 6
-        : listing.posts.length,
+        : 0,
   );
   return (
     <main id="main-content" className={styles.page}>

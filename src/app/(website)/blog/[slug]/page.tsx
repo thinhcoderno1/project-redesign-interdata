@@ -14,6 +14,7 @@ import { getBlogCategories, getBlogListing, getBlogPost } from "@/lib/blog-api";
 import { firstBlogImage, prepareBlogContent } from "@/lib/blog-content";
 import { frameBlogContent } from "@/lib/blog-frame";
 import { BlogPromotion } from "@/components/blog/blog-promotion";
+import { blackFridayBannerVisibility } from "@/data/promotions";
 import {
   BlogBestPlans,
   BlogBestPlansLoading,
@@ -80,9 +81,13 @@ export default async function SinglePost({ params }: Props) {
     categories,
   );
   const { opening, body } = frameBlogContent(html);
-  const promotionSplit = splitBlogPromotionBody(body);
-  const promotionPlacement = await getBlogPromotionPlacement(!!promotionSplit);
-  const promotion = (
+  const promotionSplit = blackFridayBannerVisibility.blog
+    ? splitBlogPromotionBody(body)
+    : null;
+  const promotionPlacement = blackFridayBannerVisibility.blog
+    ? await getBlogPromotionPlacement(!!promotionSplit)
+    : null;
+  const promotion = promotionPlacement && (
     <BlogPromotion
       key={`${post.id}-${promotionPlacement}`}
       placement={promotionPlacement}

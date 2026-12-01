@@ -10,6 +10,8 @@ export const blackFriday2026Banner = {
 
 export const homepageBlackFriday2026Banner = blackFriday2026Banner;
 
+export const blackFridayBannerVisibility = { homepage: false, blog: false };
+
 /** Starting distribution; compare view_promotion/select_promotion by creative_slot. */
 export const blogPromotionWeights = { early: 60, middle: 30, end: 10 } as const;
 export type BlogPromotionPlacement = keyof typeof blogPromotionWeights;
