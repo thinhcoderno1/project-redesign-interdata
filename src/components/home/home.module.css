@@ -23,6 +23,7 @@
 .serviceJourney {
   position: relative;
   isolation: isolate;
+  padding-bottom: clamp(40px, 6vw, 88px);
   background:
     radial-gradient(
       ellipse 850px 650px at -8% 96%,

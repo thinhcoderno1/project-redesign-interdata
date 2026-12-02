@@ -3,6 +3,7 @@ import {
   blackFridayAmdBestPlans,
   blackFridayPlatinumBestPlans,
 } from "@/data/black-friday";
+import { vpsPremiumOriginalPrices } from "@/data/vps-pricing";
 
 export type DealProgram = {
   id?: string;
@@ -156,26 +157,7 @@ export const ORIGINAL_PRICE_BY_PID: Record<
   491: {
     quarterly: "2.088.000 \u0111",
   },
-  481: {
-    annually: "3.633.600 \u0111",
-    biennially: "6.976.800 \u0111",
-    triennially: "10.029.600 \u0111",
-  },
-  482: {
-    annually: "8.596.800 \u0111",
-    biennially: "16.358.400 \u0111",
-    triennially: "23.284.800 \u0111",
-  },
-  483: {
-    annually: "21.792.000 \u0111",
-    biennially: "34.416.000 \u0111",
-    triennially: "49.392.000 \u0111",
-  },
-  484: {
-    annually: "29.625.600 \u0111",
-    biennially: "57.292.800 \u0111",
-    triennially: "83.001.600 \u0111",
-  },
+  ...vpsPremiumOriginalPrices,
   529: {
     annually: "3.093.600 \u0111",
     biennially: "5.896.800 \u0111",

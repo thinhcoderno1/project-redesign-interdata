@@ -14,6 +14,7 @@ import {
   TicketPlus,
 } from "lucide-react";
 import { ConsultationCta } from "@/components/home/consultation-cta";
+import { CircuitGrid } from "@/components/shared/circuit-grid";
 import {
   blackFridayCouponConditions,
   blackFridayFaqs,
@@ -22,10 +23,7 @@ import {
 } from "@/data/black-friday";
 import { contactDetails } from "@/data/contact";
 import type { BestPlansCatalog } from "@/lib/black-friday-best-plans";
-import {
-  BestPlansCircuit,
-  BlackFridayBestPlans,
-} from "./black-friday-best-plans";
+import { BlackFridayBestPlans } from "./black-friday-best-plans";
 import { BuyTwoGetOne } from "./buy-two-get-one";
 import { CouponCopyButton } from "./coupon-copy-button";
 import { EyebrowBadge } from "./eyebrow-badge";
@@ -173,7 +171,7 @@ export function BlackFridayPage({
       </nav>
 
       <div className={styles.bestPlansGroup}>
-        <BestPlansCircuit />
+        <CircuitGrid />
         <BuyTwoGetOne />
         <BlackFridayBestPlans bestPlans={amdBestPlans} grouped />
         <BlackFridayBestPlans

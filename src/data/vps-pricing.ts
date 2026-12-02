@@ -18,6 +18,30 @@ export type VpsProduct = {
   pricing: { VND: Partial<Record<BillingCycle, string>> };
 };
 export type VpsPrices = Record<number, VpsProduct[] | null>;
+
+export const vpsPremiumOriginalPrices = {
+  481: {
+    annually: "3.633.600 \u0111",
+    biennially: "6.976.800 \u0111",
+    triennially: "10.029.600 \u0111",
+  },
+  482: {
+    annually: "8.596.800 \u0111",
+    biennially: "16.358.400 \u0111",
+    triennially: "23.284.800 \u0111",
+  },
+  483: {
+    annually: "21.792.000 \u0111",
+    biennially: "34.416.000 \u0111",
+    triennially: "49.392.000 \u0111",
+  },
+  484: {
+    annually: "29.625.600 \u0111",
+    biennially: "57.292.800 \u0111",
+    triennially: "83.001.600 \u0111",
+  },
+} as const;
+
 export const standardPricingGids = content.pricing.services.map(
   (service) => service.gid,
 );

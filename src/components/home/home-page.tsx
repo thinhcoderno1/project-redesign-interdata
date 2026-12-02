@@ -1,5 +1,6 @@
 import homeStyles from "./home.module.css";
 import companyJourneyStyles from "./company-journey.module.css";
+import { PromotionGroupsCta } from "@/components/black-friday/promotion-groups-cta";
 import { Consultation } from "@/components/home/consultation";
 import { ConsultationCta } from "@/components/home/consultation-cta";
 import { Icon } from "@/components/ui/icon";
@@ -30,6 +31,7 @@ export function HomePage() {
             <PromotionCarousel href={links.promotion} />
           </section>
           <InfrastructureServices />
+          <PromotionGroupsCta />
         </div>
         <section
           id="giai-phap"

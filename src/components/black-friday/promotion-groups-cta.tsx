@@ -6,7 +6,7 @@ import styles from "./promotion-groups-cta.module.css";
 export function PromotionGroupsCta() {
   return (
     <section
-      className={`container ${styles.card}`}
+      className={`container ${blackFridayStyles.promotionPalette} ${styles.card}`}
       aria-labelledby="promotion-groups-title"
     >
       <div className={styles.perspective} aria-hidden="true" />

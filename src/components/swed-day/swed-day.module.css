@@ -21,22 +21,37 @@
 }
 .hero {
   position: relative;
+  isolation: isolate;
   color: #fff;
   background:
     radial-gradient(ellipse at 78% 44%, #ff4e9d 0, transparent 45%),
     linear-gradient(115deg, #aa0047 0%, #e50765 62%, #f6197b 100%);
 }
-.hero::before {
+.hero::before,
+.hero::after,
+.flashSale::before {
   position: absolute;
   inset: 0;
+  z-index: -1;
   content: "";
+  pointer-events: none;
+}
+.hero::before {
   opacity: 0.12;
   background-image:
     linear-gradient(#fff 1px, transparent 1px),
     linear-gradient(90deg, #fff 1px, transparent 1px);
   background-size: 72px 72px;
   mask-image: linear-gradient(90deg, transparent, #000);
-  pointer-events: none;
+}
+.hero::after,
+.flashSale::before {
+  opacity: 0.72;
+  mask: url("/images/home/infrastructure-data-wave.svg") center 56% /
+    max(900px, 100%) auto no-repeat;
+}
+.hero::after {
+  background: #ffe1ee;
 }
 .heroInner {
   display: grid;
@@ -282,6 +297,8 @@
   color: var(--swed-pink);
 }
 .deals {
+  position: relative;
+  isolation: isolate;
   padding-block: 80px 68px;
 }
 .sectionHeading {
@@ -316,10 +333,6 @@
   background: var(--swed-pale);
 }
 .billingControl button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
   border: 0;
   border-radius: 8px;
   padding: 12px 28px;
@@ -329,18 +342,10 @@
   font-weight: 700;
   min-height: 44px;
 }
-.billingControl button > span {
-  font-size: var(--font-content-meta);
-  font-weight: 500;
-  color: var(--swed-muted);
-}
 .billingControl button[aria-pressed="true"] {
   background: var(--swed-pink);
   color: #fff;
   box-shadow: 0 3px 10px #ce075927;
-}
-.billingControl button[aria-pressed="true"] > span {
-  color: #fff;
 }
 .billingRow > p {
   display: flex;
@@ -409,20 +414,20 @@
   gap: 5px;
   margin-top: 20px;
 }
+.originalPrice {
+  flex-basis: 100%;
+  color: var(--swed-muted);
+  font-size: var(--font-content-ui);
+}
 .price strong {
   color: var(--swed-navy);
-  font-size: 32px;
+  font-size: clamp(28px, 9vw, 32px);
   line-height: 1.4;
   letter-spacing: -0.045em;
 }
 .price > span {
   color: var(--swed-muted);
   font-size: var(--font-content-meta);
-}
-.planCard .priceNote {
-  font-size: var(--font-content-meta);
-  color: var(--swed-muted);
-  margin-top: 6px;
 }
 .specs {
   margin-block: 21px;
@@ -518,10 +523,15 @@
   background: var(--swed-pale);
 }
 .flashSale {
+  position: relative;
+  isolation: isolate;
   padding-block: 64px 42px;
   background:
     radial-gradient(ellipse at 0% 0%, #ffe3ef, transparent 50%), #fff2f7;
   border-block: 1px solid var(--swed-border);
+}
+.flashSale::before {
+  background: var(--swed-bright);
 }
 .flashHeader {
   display: grid;
@@ -1071,6 +1081,10 @@
   }
   .flashSale {
     padding-top: 44px;
+  }
+  .flashSale::before {
+    mask-position: 38% center;
+    mask-size: auto 100%;
   }
   .flashHeader {
     grid-template-columns: 1fr;

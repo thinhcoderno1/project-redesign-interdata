@@ -23,10 +23,17 @@ import {
   TicketPercent,
   Zap,
 } from "lucide-react";
+import { CircuitGrid } from "@/components/shared/circuit-grid";
 import { MobilePricingSlider } from "@/components/shared/mobile-pricing-slider";
-import { checkoutUrl, formatVnd, productSpecs } from "@/data/vps-pricing";
+import {
+  checkoutUrl,
+  formatVnd,
+  productSpecs,
+  vpsPremiumOriginalPrices,
+} from "@/data/vps-pricing";
 import {
   swedDayOffers,
+  swedDayPlans,
   swedDayStore,
   type SwedDayCycle,
   type SwedDayProduct,
@@ -279,6 +286,7 @@ export function SwedDayPage({ products }: { products: SwedDayProduct[] }) {
         className={styles.deals}
         aria-labelledby="deals-title"
       >
+        <CircuitGrid pink />
         <div className="container">
           <div className={styles.sectionHeading}>
             <span className={styles.kicker}>
@@ -304,7 +312,7 @@ export function SwedDayPage({ products }: { products: SwedDayProduct[] }) {
                       aria-pressed={cycle === item.cycle}
                       onClick={() => setCycle(item.cycle)}
                     >
-                      {item.years} năm<span>Mã giảm thêm {item.discount}%</span>
+                      {item.years} năm
                     </button>
                   ))}
                 </div>
@@ -318,9 +326,14 @@ export function SwedDayPage({ products }: { products: SwedDayProduct[] }) {
                 aria-label="Các gói Hot Deals SWED DAY"
               >
                 {products.map((product, index) => {
+                  const salePrice = product.pricing.VND[cycle];
+                  const plan = swedDayPlans.find(
+                    ({ pid }) => pid === product.pid,
+                  );
+                  const originalPrice =
+                    plan && vpsPremiumOriginalPrices[plan.premiumPid][cycle];
                   const available =
-                    product.available !== false &&
-                    product.pricing.VND[cycle] !== undefined;
+                    product.available !== false && salePrice !== undefined;
                   return (
                     <article
                       key={product.pid}
@@ -343,16 +356,19 @@ export function SwedDayPage({ products }: { products: SwedDayProduct[] }) {
                         {product.available === false
                           ? "Tạm hết hàng"
                           : product.available
-                            ? "Sẵn sàng đăng ký"
+                            ? "Còn hàng"
                             : "Kiểm tra tình trạng khi đăng ký"}
                       </p>
                       <div className={styles.price}>
-                        <strong>{formatVnd(product.pricing.VND[cycle])}</strong>
+                        {originalPrice && salePrice !== undefined && (
+                          <del className={styles.originalPrice}>
+                            <span className="sr-only">Giá gốc </span>
+                            {originalPrice} / {offer.years} năm
+                          </del>
+                        )}
+                        <strong>{formatVnd(salePrice)}</strong>
                         <span>/ {offer.years} năm</span>
                       </div>
-                      <p className={styles.priceNote}>
-                        Giá Hot Deals · Chưa áp mã SWED DAY
-                      </p>
                       <Specs product={product} />
                       {available ? (
                         <a

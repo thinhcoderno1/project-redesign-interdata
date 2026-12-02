@@ -4,10 +4,10 @@ export const swedDayStore =
   "https://support.interdata.vn/index.php?rp=/store/swed-day-2026";
 export const swedDayGid = 94;
 export const swedDayPlans = [
-  { pid: 508, slug: "swed-1" },
-  { pid: 509, slug: "swed-2" },
-  { pid: 510, slug: "swed-3" },
-  { pid: 511, slug: "swed-4" },
+  { pid: 508, slug: "swed-1", premiumPid: 481 },
+  { pid: 509, slug: "swed-2", premiumPid: 482 },
+  { pid: 510, slug: "swed-3", premiumPid: 483 },
+  { pid: 511, slug: "swed-4", premiumPid: 484 },
 ] as const;
 
 export const swedDayOffers = [

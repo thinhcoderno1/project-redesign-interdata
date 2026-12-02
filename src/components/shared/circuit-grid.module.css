@@ -1,0 +1,55 @@
+.grid {
+  --circuit-line: #6191ef25;
+  --circuit-dot: #567fb267;
+  --circuit-node: #ff8753;
+  --circuit-opacity: 0.36;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: var(--circuit-opacity);
+  color: #7daaff;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 47px,
+      var(--circuit-line) 47px 48px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 47px,
+      var(--circuit-line) 47px 48px
+    ),
+    radial-gradient(
+      circle at 1px 1px,
+      var(--circuit-dot) 1px,
+      transparent 1.75px
+    );
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 30%, transparent 27%, #000 92%);
+}
+
+.grid > g:first-child > * {
+  vector-effect: non-scaling-stroke;
+}
+
+.nodes {
+  fill: var(--circuit-node);
+}
+
+@media (max-width: 600px) {
+  .grid {
+    --circuit-opacity: 0.32;
+    mask-image: linear-gradient(90deg, #000, transparent 30% 70%, #000);
+  }
+}
+
+.pink {
+  --circuit-line: #f5268350;
+  --circuit-dot: #f526837a;
+  --circuit-node: #f83994;
+  --circuit-opacity: 0.64;
+  color: #f52683;
+}
