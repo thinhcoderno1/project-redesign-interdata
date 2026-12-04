@@ -2,7 +2,11 @@ import type { PricingPeriod } from "@/lib/canh-me-pricing";
 import { blackFridayPlatinumBestPlans } from "@/data/black-friday";
 import { vpsPremiumOriginalPrices } from "@/data/vps-pricing";
 
-export const showBuyTwoGetOne = true;
+const buyTwoGetOneStartsAt = Date.parse("2026-12-07T00:00:00+07:00");
+
+export function shouldShowBuyTwoGetOne(now = Date.now()) {
+  return now >= buyTwoGetOneStartsAt;
+}
 
 export type DealHighlight = {
   label: string;

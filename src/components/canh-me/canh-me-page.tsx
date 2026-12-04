@@ -8,7 +8,12 @@ import HotDeals from "./HotDeals";
 import InfoSection from "./InfoSection";
 import { CanhMeEyebrow } from "./eyebrow";
 import { CanhMeSectionNav } from "./section-nav";
-import { faqs, getDealProgramId, showBuyTwoGetOne, visibleDeals } from "./data";
+import {
+  faqs,
+  getDealProgramId,
+  shouldShowBuyTwoGetOne,
+  visibleDeals,
+} from "./data";
 import type { CanhMeProduct } from "@/lib/canh-me-pricing";
 import styles from "./canh-me.module.css";
 import theme from "./canh-me-theme.module.css";
@@ -20,6 +25,8 @@ export function CanhMePage({
 }: {
   pricingByGid: Record<number, CanhMeProduct[]>;
 }) {
+  const showBuyTwoGetOne = shouldShowBuyTwoGetOne();
+
   return (
     <main id="main-content" className={`${styles.page} ${theme.theme} cm-page`}>
       <Hero />

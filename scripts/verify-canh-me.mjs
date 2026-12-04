@@ -4,7 +4,7 @@ import { chromium, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { loadProjectModule } from "./load-project-typescript.mjs";
 
-const { showBuyTwoGetOne } = loadProjectModule(
+const { shouldShowBuyTwoGetOne } = loadProjectModule(
   "src/components/canh-me/data.ts",
 );
 
@@ -67,7 +67,7 @@ try {
   );
   const bundle = page.locator("#mua-2-tang-1");
   const bundleLink = page.locator('nav a[href="#mua-2-tang-1"]');
-  if (showBuyTwoGetOne) {
+  if (shouldShowBuyTwoGetOne()) {
     await bundleLink.click();
     await expect(page).toHaveURL(/#mua-2-tang-1$/);
     await expect(bundle.locator("h2")).toHaveText(

@@ -1,6 +1,7 @@
 import { defaultSocialImage } from "@/lib/social-image";
 import { withPageSchema } from "@/components/seo/page-schema";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { CanhMePage } from "@/components/canh-me/canh-me-page";
 import {
   blackFridayPlatinumDeal,
@@ -25,6 +26,8 @@ export const metadata: Metadata = {
 };
 
 async function Page() {
+  await connection();
+
   const platinumGid = blackFridayPlatinumDeal.gid;
   const groupIds = visibleDeals.map(({ gid }) => gid);
   const [pricingByGid, platinumProducts] = await Promise.all([
