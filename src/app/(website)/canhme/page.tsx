@@ -5,10 +5,15 @@ import { connection } from "next/server";
 import { CanhMePage } from "@/components/canh-me/canh-me-page";
 import {
   blackFridayPlatinumDeal,
+  canhMeAmdGid,
   visibleDeals,
 } from "@/components/canh-me/data";
 import { fetchAllGroupPricing } from "@/lib/canh-me-pricing";
-import { getBlackFridayProducts } from "@/lib/black-friday-pricing";
+import {
+  createAmdReferencePriceLookup,
+  getBlackFridayProducts,
+} from "@/lib/black-friday-pricing";
+import { getAmdProducts } from "@/lib/vps-amd-pricing";
 
 export const revalidate = 60;
 export const metadata: Metadata = {
@@ -30,13 +35,27 @@ async function Page() {
 
   const platinumGid = blackFridayPlatinumDeal.gid;
   const groupIds = visibleDeals.map(({ gid }) => gid);
-  const [pricingByGid, platinumProducts] = await Promise.all([
-    fetchAllGroupPricing(groupIds.filter((gid) => gid !== platinumGid)),
-    getBlackFridayProducts().catch(() => []),
-  ]);
+  const [pricingByGid, platinumProducts, amdReferencePlans] = await Promise.all(
+    [
+      fetchAllGroupPricing(groupIds.filter((gid) => gid !== platinumGid)),
+      getBlackFridayProducts().catch(() => []),
+      getAmdProducts().catch(() => []),
+    ],
+  );
+  const getAmdReferencePrices =
+    createAmdReferencePriceLookup(amdReferencePlans);
+  const amdProducts = (pricingByGid[canhMeAmdGid] ?? []).map((product) => ({
+    ...product,
+    amdReferencePrices: getAmdReferencePrices(product),
+  }));
+
   return (
     <CanhMePage
-      pricingByGid={{ ...pricingByGid, [platinumGid]: platinumProducts }}
+      pricingByGid={{
+        ...pricingByGid,
+        [platinumGid]: platinumProducts,
+        [canhMeAmdGid]: amdProducts,
+      }}
     />
   );
 }

@@ -33,19 +33,34 @@ const groups = [
   { gid: 87, periods: ["annually", "biennially", "triennially"], selected: 0 },
   { gid: 96, periods: Object.keys(months), selected: 4 },
 ];
-const pricing = await Promise.all(
-  groups.map(async (group) => {
-    const response = await fetch(
-      `https://support.interdata.vn/packages.php?gid=${group.gid}&module`,
-      { signal: AbortSignal.timeout(20000) },
-    );
-    assert(response.ok);
-    const products = (await response.json()).products;
-    return products.filter(
-      (product) => group.gid !== 96 || product.pid !== 518,
-    );
-  }),
-);
+async function fetchProducts(gid) {
+  const response = await fetch(
+    `https://support.interdata.vn/packages.php?gid=${gid}&module`,
+    { signal: AbortSignal.timeout(20000) },
+  );
+  assert(response.ok);
+  const { products } = await response.json();
+  return products.filter((product) => gid !== 96 || product.pid !== 518);
+}
+
+const [pricing, amdReferenceProducts] = await Promise.all([
+  Promise.all(groups.map(({ gid }) => fetchProducts(gid))),
+  fetchProducts(67),
+]);
+// Each entry gives the Gen 3 PID and monthly cost of the additional resources.
+const amdReferencePlans = {
+  594: [371, 60_000],
+  595: [372, 220_000],
+  596: [375, 100_000],
+  597: [376, 400_000],
+  598: [377, 520_000],
+  599: [378, 1_560_000],
+};
+const amdPeriodSuffixes = {
+  annually: "/năm",
+  biennially: "/2 năm",
+  triennially: "/3 năm",
+};
 try {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
@@ -166,7 +181,7 @@ try {
   await expect(amdGrid).toHaveAttribute("id", "canhme-amd-pricing");
   await expect(amdGrid.locator("article")).toHaveCount(6);
   await expect(amdGrid.getByText(/\d+ vCPU AMD 2\.9GHz Base/)).toHaveCount(6);
-  await expect(amdGrid.locator(".cm-original-price")).toHaveCount(0);
+  await expect(amdGrid.locator("del.cm-original-price")).toHaveCount(6);
   const featuredAmd = amdGrid.locator(".cm-deal-card.is-featured");
   await expect(featuredAmd.getByRole("heading")).toHaveText("AMD Boost");
   await expect(featuredAmd.locator(".cm-featured-label")).toHaveText(
@@ -219,6 +234,23 @@ try {
         await expect(card.locator(".cm-price")).toContainText(
           `${shown.toLocaleString("vi-VN")}đ`,
         );
+        if (group.gid === 108) {
+          const [pid, monthlyUpgrade] = amdReferencePlans[product.pid];
+          const basePlan = amdReferenceProducts.find(
+            (plan) => plan.pid === pid,
+          );
+          const reference =
+            Number(basePlan.pricing.VND[cycle]) +
+            monthlyUpgrade * months[cycle];
+          const originalPrice = card.locator("del.cm-original-price");
+          await expect(originalPrice).toContainText(
+            `${reference.toLocaleString("vi-VN")}đ ${amdPeriodSuffixes[cycle]}`,
+          );
+          await expect(originalPrice).toHaveCSS(
+            "text-decoration-line",
+            "line-through",
+          );
+        }
         const checkout = new URL(await card.locator("a").getAttribute("href"));
         assert.equal(checkout.hostname, "support.interdata.vn");
         if (group.gid === 108 || group.gid === 105) {
@@ -380,6 +412,9 @@ try {
   await expect(firstStaticAmdCard.locator(".cm-price")).toContainText(
     `${Number(pricing[0][0].pricing.VND.annually).toLocaleString("vi-VN")}\u0111`,
   );
+  await expect(
+    firstStaticAmdCard.locator("del.cm-original-price"),
+  ).toContainText("/năm");
   const staticFaq = staticPage.locator("#cau-hoi-thuong-gap details").first();
   await staticFaq.locator("summary").click();
   await expect(staticFaq).toHaveAttribute("open", "");

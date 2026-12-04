@@ -21,7 +21,7 @@ const referenceTerms = {
 
 export type BlackFridayCycle = (typeof cycles)[number];
 type Resources = { cpu: number; ram: number; nvme: number };
-type ReferencePrice = { amount: number; source: "portal" | "estimate" };
+export type ReferencePrice = { amount: number; source: "portal" | "estimate" };
 
 export type BlackFridayProduct = Omit<VpsProduct, "description"> & {
   resources: Resources | null;
@@ -35,8 +35,8 @@ export type BlackFridayProduct = Omit<VpsProduct, "description"> & {
 
 function readResources(specs: string): Resources | null {
   const cpu = specs.match(/^(\d+(?:\.\d+)?)\s+v(?:Core|CPU)\b/im);
-  const ram = specs.match(/^(\d+(?:\.\d+)?)\s+GB\s+RAM\b/im);
-  const nvme = specs.match(/^(\d+(?:\.\d+)?)\s+GB\s+(?:SSD\s+)?NVMe\b/im);
+  const ram = specs.match(/^(\d+(?:\.\d+)?)\s*GB\s+RAM\b/im);
+  const nvme = specs.match(/^(\d+(?:\.\d+)?)\s*GB\s+(?:SSD\s+)?NVMe\b/im);
   return cpu && ram && nvme
     ? { cpu: Number(cpu[1]), ram: Number(ram[1]), nvme: Number(nvme[1]) }
     : null;
@@ -117,11 +117,11 @@ function getReferencePrices(
 }
 
 function getAmdReferencePrices(
-  product: BlackFridayProduct,
+  product: VpsProduct,
   amdPlans: { product: VpsProduct; resources: Resources | null }[],
 ) {
   const prices: BlackFridayProduct["referencePrices"] = {};
-  const target = product.resources;
+  const target = readResources(productSpecs(product, true).join("\n"));
   if (!target) return prices;
 
   // Monthly upgrade rates supplied for this campaign. Never subtract resources.
@@ -160,6 +160,14 @@ function getAmdReferencePrices(
       };
   }
   return prices;
+}
+
+export function createAmdReferencePriceLookup(amd: VpsProduct[]) {
+  const amdPlans = amd.map((product) => ({
+    product,
+    resources: readResources(productSpecs(product).join("\n")),
+  }));
+  return (product: VpsProduct) => getAmdReferencePrices(product, amdPlans);
 }
 
 async function loadCampaignProducts(
@@ -267,15 +275,11 @@ export async function getBlackFridayAmdProducts(): Promise<
     loadCampaignProducts(amdGroupId, amdStorefront, plans),
     getAmdProducts().catch(() => []),
   ]);
-  const amdPlans = amd.map((product) => ({
-    product,
-    resources: readResources(productSpecs(product).join("\n")),
+  const lookupReferencePrices = createAmdReferencePriceLookup(amd);
+  return products.map((item) => ({
+    ...presentCampaignProduct(item),
+    referencePrices: lookupReferencePrices(item),
   }));
-  return products.map((item) => {
-    const product = presentCampaignProduct(item);
-    product.referencePrices = getAmdReferencePrices(product, amdPlans);
-    return product;
-  });
 }
 
 /** Best Plans checkout uses the campaign catalog. Viettel is a separate price reference. */

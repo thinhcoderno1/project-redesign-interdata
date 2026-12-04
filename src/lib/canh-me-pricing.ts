@@ -1,10 +1,17 @@
 import { decodeHTML } from "entities";
 import type { BillingCycle, VpsProduct } from "@/data/vps-pricing";
-import type { BlackFridayProduct } from "./black-friday-pricing";
+import type {
+  BlackFridayProduct,
+  ReferencePrice,
+} from "./black-friday-pricing";
 
 export type PricingPeriod = BillingCycle;
 export type ApiProduct = VpsProduct;
-export type CanhMeProduct = ApiProduct | BlackFridayProduct;
+export type CanhMeProduct =
+  | (ApiProduct & {
+      amdReferencePrices?: Partial<Record<PricingPeriod, ReferencePrice>>;
+    })
+  | BlackFridayProduct;
 export const PERIOD_SUFFIX: Record<PricingPeriod, string> = {
   monthly: "/tháng",
   quarterly: "/3 tháng",

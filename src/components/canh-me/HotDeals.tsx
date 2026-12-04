@@ -218,13 +218,21 @@ function getDealCardDetails(
       ? formatMonthlyEquivalentVNDPrice(rawPrice, period)
       : formatVNDPrice(rawPrice)
     : "";
-  const originalPrice = ORIGINAL_PRICE_BY_PID[product.pid]?.[period];
+  const amdReferencePrice = product.amdReferencePrices?.[period];
+  const originalPrice = amdReferencePrice
+    ? formatVnd(amdReferencePrice.amount)
+    : ORIGINAL_PRICE_BY_PID[product.pid]?.[period];
   return {
     specs: parseDescriptionSpecs(product.description),
     price,
     originalPrice: monthlyEquivalent
       ? formatOriginalMonthlyEquivalentVNDPrice(originalPrice, period)
       : originalPrice,
+    originalPriceLabel:
+      amdReferencePrice &&
+      (amdReferencePrice.source === "estimate"
+        ? "Giá gốc ước tính theo VPS AMD Gen 3 và chênh lệch tài nguyên"
+        : "Giá gốc VPS AMD Gen 3"),
     billingSummary:
       price && monthlyEquivalent && rawPrice
         ? `Thanh toán ${formatVNDPrice(rawPrice)} / ${PERIOD_LABEL[period]}`

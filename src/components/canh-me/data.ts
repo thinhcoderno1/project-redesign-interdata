@@ -199,8 +199,10 @@ export const blackFridayPlatinumDeal: DealProgram = {
   featuredLabel: blackFridayPlatinumBestPlans.featuredLabel,
 };
 
+export const canhMeAmdGid = 108;
+
 const GID_ORDER = [
-  108,
+  canhMeAmdGid,
   blackFridayPlatinumDeal.gid,
   100,
   87,
@@ -229,7 +231,7 @@ const deals: DealProgram[] = [
   blackFridayPlatinumDeal,
   {
     id: "canhme-amd",
-    gid: 108,
+    gid: canhMeAmdGid,
     eyebrow: "VPS AMD GEN 2 HYPER SPEED",
     navigationLabel: "VPS AMD Hyper Speed",
     vpsCard: "amd",
