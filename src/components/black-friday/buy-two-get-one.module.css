@@ -72,7 +72,7 @@
 }
 .root .description {
   margin: 8px 0 0;
-  color: var(--bf-muted, #cbd0d8);
+  color: var(--buy-two-description-color, var(--bf-muted, #cbd0d8));
   font-size: 16px;
   line-height: 1.65;
 }
@@ -219,6 +219,23 @@
   width: 20px;
   height: 20px;
 }
+.root .offer:has(> .offerActions) {
+  display: flex;
+  flex-direction: column;
+}
+.root .offerActions {
+  margin-top: auto;
+  padding: 0 20px 16px;
+}
+.root .plansLink {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 10px;
+  gap: 8px;
+  font-size: clamp(12px, 1.4cqi, 14px);
+  font-weight: 700;
+  text-align: center;
+}
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .root .offer {
     transition: transform 220ms ease;
@@ -277,6 +294,9 @@
   }
   .root .reward {
     padding: 8px 10px;
+  }
+  .root .offerActions {
+    padding-inline: 16px;
   }
 }
 @container (max-width: 359px) {

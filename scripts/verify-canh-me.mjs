@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { loadProjectModule } from "./load-project-typescript.mjs";
+
+const { showBuyTwoGetOne } = loadProjectModule(
+  "src/components/canh-me/data.ts",
+);
 
 const base = process.env.TEST_BASE_URL || "http://localhost:3100";
 const directory = "artifacts/canh-me";
@@ -60,23 +65,38 @@ try {
     "/canhme/",
   );
   const bundle = page.locator("#mua-2-tang-1");
-  await page.locator('nav a[href="#mua-2-tang-1"]').click();
-  await expect(page).toHaveURL(/#mua-2-tang-1$/);
-  await expect(bundle).toContainText(
-    "Giảm 35% TRỌN ĐỜI cho các dịch vụ VPS / Cloud Server.",
-  );
-  for (const service of ["VPS", "CLOUD SERVER"]) {
-    const ticket = bundle.getByRole("article", { name: service, exact: true });
-    await expect(
-      ticket.getByText(`02 ${service}`, { exact: true }),
-    ).toBeVisible();
-    await expect(
-      ticket.getByText("-35% TRỌN ĐỜI / DỊCH VỤ", { exact: true }),
-    ).toBeVisible();
-    await expect(ticket.getByText("từ 1 năm", { exact: true })).toBeVisible();
-    await expect(ticket).toContainText(`01 ${service} Chu kỳ 1 năm`, {
-      useInnerText: true,
-    });
+  const bundleLink = page.locator('nav a[href="#mua-2-tang-1"]');
+  if (showBuyTwoGetOne) {
+    await bundleLink.click();
+    await expect(page).toHaveURL(/#mua-2-tang-1$/);
+    await expect(bundle).toContainText(
+      "Giảm 35% ĐỊNH KỲ cho các dịch vụ VPS / Cloud Server.",
+    );
+    for (const [service, href] of [
+      ["VPS", "/thue-vps/"],
+      ["CLOUD SERVER", "/cloud-server/"],
+    ]) {
+      const ticket = bundle.getByRole("article", {
+        name: service,
+        exact: true,
+      });
+      await expect(
+        ticket.getByText(`02 ${service}`, { exact: true }),
+      ).toBeVisible();
+      await expect(
+        ticket.getByText("-35% ĐỊNH KỲ / DỊCH VỤ", { exact: true }),
+      ).toBeVisible();
+      await expect(ticket.getByText("từ 1 năm", { exact: true })).toBeVisible();
+      await expect(ticket).toContainText(`01 ${service} Chu kỳ 1 năm`, {
+        useInnerText: true,
+      });
+      await expect(
+        ticket.getByRole("link", { name: `XEM PLANS ${service}`, exact: true }),
+      ).toHaveAttribute("href", href);
+    }
+  } else {
+    await expect(bundle).toHaveCount(0);
+    await expect(bundleLink).toHaveCount(0);
   }
   const programs = page.locator(".cm-deal-program");
   await expect(programs).toHaveCount(groups.length);

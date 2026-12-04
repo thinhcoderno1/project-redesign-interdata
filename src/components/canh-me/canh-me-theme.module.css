@@ -22,7 +22,8 @@
   overflow: clip;
 }
 .bundlePalette {
-  --buy-two-heading-accent: var(--canh-me-promo-red-light);
+  --buy-two-heading-accent: var(--text-on-brand);
+  --buy-two-description-color: var(--text-on-brand);
   --buy-two-vps-accent: var(--canh-me-promo-red);
   --buy-two-vps-ink: var(--canh-me-promo-red-deep);
   --buy-two-vps-tint: var(--error-surface);

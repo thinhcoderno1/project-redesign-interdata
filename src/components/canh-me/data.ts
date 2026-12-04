@@ -1,6 +1,8 @@
 import type { PricingPeriod } from "@/lib/canh-me-pricing";
 import { vpsPremiumOriginalPrices } from "@/data/vps-pricing";
 
+export const showBuyTwoGetOne = false;
+
 export type DealHighlight = {
   label: string;
   icon:

@@ -1,4 +1,5 @@
 import { ArrowRight, Cloud, Gift, Server } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { EyebrowBadge } from "./eyebrow-badge";
 import styles from "./buy-two-get-one.module.css";
@@ -24,11 +25,13 @@ export function BuyTwoGetOne({
   description = "Áp dụng cho mọi gói VPS và CLOUD SERVER.",
   minimumPurchaseYears = 2,
   discountLabel,
+  planLinks,
   className,
 }: {
   description?: ReactNode;
   minimumPurchaseYears?: number;
   discountLabel?: string;
+  planLinks?: Record<(typeof offers)[number]["id"], string>;
   className?: string;
 }) {
   return (
@@ -98,6 +101,17 @@ export function BuyTwoGetOne({
                       </span>
                     </p>
                   </div>
+                  {planLinks && (
+                    <div className={styles.offerActions}>
+                      <Link
+                        href={planLinks[id]}
+                        className={`button primary ${styles.plansLink}`}
+                      >
+                        XEM PLANS {service}
+                        <ArrowRight size={16} aria-hidden="true" />
+                      </Link>
+                    </div>
+                  )}
                 </article>
               ),
             )}
