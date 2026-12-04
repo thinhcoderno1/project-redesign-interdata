@@ -19,22 +19,23 @@
     transparent 1.5px
   );
   background-size: 20px 20px;
-  opacity: 0.28;
+  opacity: var(--buy-two-pattern-opacity, 0.28);
   mask-image:
     linear-gradient(110deg, #000, transparent 42%, transparent 65%, #000),
     linear-gradient(#000, transparent 95%);
   mask-composite: intersect;
 }
 .root::after {
+  --ring-color: var(--buy-two-ring-color, #75aaff40);
   width: 300px;
   height: 300px;
   top: -110px;
   left: -185px;
-  border: 1px solid #75aaff40;
+  border: 1px solid var(--ring-color);
   border-radius: 50%;
   box-shadow:
-    0 0 0 24px #75aaff10,
-    0 0 0 48px #75aaff0c;
+    0 0 0 24px color-mix(in srgb, var(--ring-color) 25%, transparent),
+    0 0 0 48px color-mix(in srgb, var(--ring-color) 18.75%, transparent);
   mask-image: linear-gradient(#000, transparent);
 }
 .root .section {
@@ -44,7 +45,7 @@
   );
   color-scheme: dark;
   color: #fff;
-  padding: 28px clamp(20px, 6.2cqi, 96px) 20px;
+  padding: var(--buy-two-top-padding, 28px) clamp(20px, 6.2cqi, 96px) 20px;
 }
 .root .layout {
   max-width: 1248px;
@@ -65,16 +66,19 @@
   line-height: 1.25;
   letter-spacing: -0.045em;
   text-transform: uppercase;
+  text-wrap: balance;
 }
 .root h2 span {
   color: var(--offer-heading-accent);
   white-space: nowrap;
 }
 .root .description {
-  margin: 8px 0 0;
+  max-width: 72ch;
+  margin: 8px auto 0;
   color: var(--buy-two-description-color, var(--bf-muted, #cbd0d8));
   font-size: 16px;
   line-height: 1.65;
+  text-wrap: balance;
 }
 .root .description strong {
   color: var(--offer-heading-accent);
@@ -209,6 +213,14 @@
 .root .reward .amount {
   color: var(--offer-ink);
 }
+.root .giftRenewalNote {
+  display: block;
+  margin-top: 6px;
+  color: var(--offer-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
 .root .plus {
   display: flex;
   align-items: center;
@@ -224,8 +236,28 @@
   flex-direction: column;
 }
 .root .offerActions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
   margin-top: auto;
   padding: 0 20px 16px;
+}
+.root .copyCoupon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  height: 100%;
+  padding: 6px 10px;
+  border: 1px dashed var(--offer-ink);
+  border-radius: 8px;
+  background: var(--offer-tint);
+  color: var(--offer-ink);
+  font-size: clamp(12px, 1.5cqi, 14px);
+  font-weight: 800;
+  text-align: start;
+  overflow-wrap: anywhere;
 }
 .root .plansLink {
   width: 100%;
@@ -268,8 +300,12 @@
     --ticket-seam: 59px;
   }
   .root .section {
-    padding: 24px 18px 16px;
-    padding-inline-end: calc(72px + env(safe-area-inset-right, 0px));
+    padding-block: var(--buy-two-top-padding, 24px) 16px;
+    padding-inline-start: var(--buy-two-mobile-gutter, 18px);
+    padding-inline-end: var(
+      --buy-two-mobile-gutter,
+      calc(72px + env(safe-area-inset-right, 0px))
+    );
   }
   .root .intro {
     margin-bottom: 18px;
@@ -296,7 +332,26 @@
     padding: 8px 10px;
   }
   .root .offerActions {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: 8px;
     padding-inline: 16px;
+  }
+}
+@container (max-width: 479px) {
+  .root .copyCoupon {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 5px 4px;
+    font-size: clamp(11px, 3cqi, 12px);
+    text-align: center;
+  }
+  .root .plansLink {
+    padding-inline: 4px;
+    font-size: clamp(11px, 3cqi, 12px);
+  }
+  .root .plansLink svg {
+    display: none;
   }
 }
 @container (max-width: 359px) {

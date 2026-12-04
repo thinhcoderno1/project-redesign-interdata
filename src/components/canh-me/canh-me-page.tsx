@@ -1,3 +1,4 @@
+import { Gift } from "lucide-react";
 import { BuyTwoGetOne } from "@/components/black-friday/buy-two-get-one";
 import { FaqSection } from "@/components/black-friday/faq-section";
 import { PromotionGroupsCta } from "@/components/black-friday/promotion-groups-cta";
@@ -5,13 +6,14 @@ import { links } from "@/data/content";
 import Hero from "./Hero";
 import HotDeals from "./HotDeals";
 import InfoSection from "./InfoSection";
+import { CanhMeEyebrow } from "./eyebrow";
 import { CanhMeSectionNav } from "./section-nav";
 import { faqs, getDealProgramId, showBuyTwoGetOne, visibleDeals } from "./data";
 import type { CanhMeProduct } from "@/lib/canh-me-pricing";
 import styles from "./canh-me.module.css";
 import theme from "./canh-me-theme.module.css";
 
-const bundleDiscount = "35% ĐỊNH KỲ";
+const bundleDiscount = "35%";
 
 export function CanhMePage({
   pricingByGid,
@@ -34,16 +36,17 @@ export function CanhMePage({
       />
       {showBuyTwoGetOne && (
         <BuyTwoGetOne
+          eyebrow={<CanhMeEyebrow icon={Gift}>ƯU ĐÃI GẤP BỘI</CanhMeEyebrow>}
+          heading={`MUA 2 TẶNG 1 - GIẢM THÊM ${bundleDiscount} ĐỊNH KỲ`}
           minimumPurchaseYears={1}
-          discountLabel={`-${bundleDiscount} / DỊCH VỤ`}
-          planLinks={{ vps: links.vps, cloud: links.cloud }}
-          className={theme.bundlePalette}
-          description={
-            <>
-              Giảm <strong>{bundleDiscount}</strong> cho các dịch vụ VPS / Cloud
-              Server.
-            </>
-          }
+          discountLabel={`-${bundleDiscount} ĐỊNH KỲ / DỊCH VỤ`}
+          giftRenewalNote={`Gia hạn giảm ${bundleDiscount} định kỳ`}
+          registration={{
+            vps: { href: links.vps, code: "DOUBLEDEAL35-VPS" },
+            cloud: { href: links.cloud, code: "DOUBLEDEAL35-CLOUD" },
+          }}
+          className={theme.bundleOffer}
+          description="THÊM TÀI NGUYÊN - GIẢM CHI PHÍ"
         />
       )}
       <HotDeals deals={visibleDeals} pricingByGid={pricingByGid} />

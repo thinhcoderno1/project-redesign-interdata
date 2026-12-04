@@ -2,7 +2,7 @@ import type { PricingPeriod } from "@/lib/canh-me-pricing";
 import { blackFridayPlatinumBestPlans } from "@/data/black-friday";
 import { vpsPremiumOriginalPrices } from "@/data/vps-pricing";
 
-export const showBuyTwoGetOne = false;
+export const showBuyTwoGetOne = true;
 
 export type DealHighlight = {
   label: string;

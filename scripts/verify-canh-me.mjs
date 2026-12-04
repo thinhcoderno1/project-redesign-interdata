@@ -70,12 +70,15 @@ try {
   if (showBuyTwoGetOne) {
     await bundleLink.click();
     await expect(page).toHaveURL(/#mua-2-tang-1$/);
-    await expect(bundle).toContainText(
-      "Giảm 35% ĐỊNH KỲ cho các dịch vụ VPS / Cloud Server.",
+    await expect(bundle.locator("h2")).toHaveText(
+      "MUA 2 TẶNG 1 - GIẢM THÊM 35% ĐỊNH KỲ",
     );
-    for (const [service, href] of [
-      ["VPS", "/thue-vps/"],
-      ["CLOUD SERVER", "/cloud-server/"],
+    await expect(bundle.locator("h2 + p")).toHaveText(
+      "THÊM TÀI NGUYÊN - GIẢM CHI PHÍ",
+    );
+    for (const [service, href, code] of [
+      ["VPS", "/thue-vps/", "DOUBLEDEAL35-VPS"],
+      ["CLOUD SERVER", "/cloud-server/", "DOUBLEDEAL35-CLOUD"],
     ]) {
       const ticket = bundle.getByRole("article", {
         name: service,
@@ -91,6 +94,15 @@ try {
       await expect(ticket).toContainText(`01 ${service} Chu kỳ 1 năm`, {
         useInnerText: true,
       });
+      await expect(
+        ticket.getByText("Gia hạn giảm 35% định kỳ", { exact: true }),
+      ).toBeVisible();
+      await expect(
+        ticket.getByRole("button", {
+          name: `Sao chép mã ${service}: ${code}`,
+          exact: true,
+        }),
+      ).toHaveText(code);
       await expect(
         ticket.getByRole("link", { name: `XEM PLANS ${service}`, exact: true }),
       ).toHaveAttribute("href", href);

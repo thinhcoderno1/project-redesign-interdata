@@ -21,13 +21,45 @@
     #070d1a;
   overflow: clip;
 }
-.bundlePalette {
+.bundleOffer {
+  --buy-two-top-padding: clamp(40px, 4vw, 56px);
+  --buy-two-mobile-gutter: max(
+    12px,
+    env(safe-area-inset-left, 0px),
+    env(safe-area-inset-right, 0px)
+  );
   --buy-two-heading-accent: var(--text-on-brand);
   --buy-two-description-color: var(--text-on-brand);
   --buy-two-vps-accent: var(--canh-me-promo-red);
   --buy-two-vps-ink: var(--canh-me-promo-red-deep);
   --buy-two-vps-tint: var(--error-surface);
 }
+
+.theme .bundleOffer::before {
+  background:
+    radial-gradient(
+      ellipse min(58vw, 760px) 280px at 5% 84px,
+      #2169ff36,
+      transparent 80%
+    ),
+    radial-gradient(
+      ellipse min(54vw, 700px) 400px at 98% 38%,
+      #3873db39,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse min(48vw, 610px) 300px at 2% 88%,
+      #167ec92b,
+      transparent 80%
+    );
+  mask: linear-gradient(transparent, #000 56px calc(100% - 56px), transparent);
+  opacity: 1;
+}
+
+.theme .bundleOffer::after {
+  content: none;
+}
+
 .theme.theme :global(.cm-section) {
   width: min(1248px, calc(100% - 96px));
   margin-inline: auto;
@@ -119,6 +151,10 @@
 }
 
 @media (max-width: 639px) {
+  .theme:has(.bundleOffer) ~ :global([data-floating-contact]) {
+    flex-direction: row;
+  }
+
   .theme :global(.cm-hotdeals)::after {
     mask-size:
       900px auto,
