@@ -43,11 +43,24 @@
   min-width: 0;
 }
 
-.grid.balancedGrid .header h3 {
-  /* Keep space for the artwork while giving longer server names one line. */
+.grid .card .compactTitle {
+  /* Keep space for the artwork while giving longer plan names one line. */
   flex-shrink: 0;
   max-width: calc(100% - 54px);
   font-size: min(var(--canh-me-plan-name-size), 7.75cqi);
+}
+
+@container (max-width: 235px) {
+  .card :global([data-plan-spec="cpu"]) {
+    font-size: 13px;
+    letter-spacing: -0.035em;
+  }
+}
+
+@media (max-width: 360px) {
+  .card ul:has(> :global([data-plan-spec="cpu"])) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .card .recommendation {

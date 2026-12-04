@@ -1,7 +1,8 @@
 "use client";
 
 import { MobilePricingSlider } from "@/components/shared/mobile-pricing-slider";
-import { checkoutUrl } from "@/data/vps-pricing";
+import { checkoutUrl, formatVnd } from "@/data/vps-pricing";
+import { blackFridayPlatinumBestPlans } from "@/data/black-friday";
 import {
   CalendarDays,
   ChevronDown,
@@ -24,12 +25,18 @@ import {
 import Image from "next/image";
 import { useState } from "react";
 import {
+  blackFridayPlatinumDeal,
   getDealProgramId,
   ORIGINAL_PRICE_BY_PID,
   type DealHighlight,
   type DealProgram,
 } from "./data";
-import type { ApiProduct, PricingPeriod } from "@/lib/canh-me-pricing";
+import type { BlackFridayProduct } from "@/lib/black-friday-pricing";
+import type {
+  ApiProduct,
+  CanhMeProduct,
+  PricingPeriod,
+} from "@/lib/canh-me-pricing";
 import {
   formatVNDPrice,
   parseDescriptionSpecs,
@@ -44,6 +51,12 @@ import introStyles from "./program-intro.module.css";
 import vpsStyles from "./vps-deal-card.module.css";
 import blackFridayStyles from "@/components/black-friday/black-friday.module.css";
 import promotionStyles from "@/components/black-friday/promotion-groups-cta.module.css";
+
+const vpsGridLayouts = {
+  amd: vpsStyles.amdGrid,
+  platinum: "",
+  server: vpsStyles.balancedGrid,
+};
 
 function getCollapsedSpecCount(specs: string[]) {
   const networkPortIndex = specs.findIndex(
@@ -101,7 +114,8 @@ function ProgramDescription({ description }: Pick<DealProgram, "description">) {
         })}
       </ul>
       <p className={`${introStyles.description} ${introStyles.useCases}`}>
-        <strong>Tối ưu cho</strong> {description.useCases}
+        <strong>{description.useCasesLead ?? "Tối ưu cho"}</strong>{" "}
+        {description.useCases}
       </p>
       {description.details && (
         <p className={introStyles.description}>{description.details}</p>
@@ -176,11 +190,28 @@ function formatOriginalMonthlyEquivalentVNDPrice(
 }
 
 function getDealCardDetails(
-  product: ApiProduct,
+  product: CanhMeProduct,
   program: DealProgram,
   period: PricingPeriod,
 ) {
   const rawPrice = product.pricing.VND[period];
+  if ("referencePrices" in product) {
+    const cycle = blackFridayPlatinumBestPlans.cycles.find(
+      ({ key }) => key === period,
+    )?.key;
+    const referencePrice = cycle && product.referencePrices[cycle];
+    return {
+      specs: [],
+      price: rawPrice === undefined ? "" : formatVnd(rawPrice),
+      originalPrice: referencePrice && formatVnd(referencePrice.amount),
+      originalPriceLabel:
+        referencePrice &&
+        (referencePrice.source === "estimate"
+          ? "Giá tham chiếu ước tính theo bảng tài nguyên VPS Platinum Viettel"
+          : "Giá tham chiếu VPS Platinum Viettel"),
+      href: rawPrice === undefined ? "/lien-he/" : checkoutUrl(product, period),
+    };
+  }
   const monthlyEquivalent = program.showMonthlyEquivalentPrice;
   const price = rawPrice
     ? monthlyEquivalent
@@ -212,6 +243,7 @@ function DealCard({
   featuredLabel = "Gói được lựa chọn nhiều",
   price,
   originalPrice,
+  originalPriceLabel,
   period,
   billingSummary,
   isExpanded,
@@ -225,12 +257,14 @@ function DealCard({
   featuredLabel?: string;
   price: string;
   originalPrice?: string;
+  originalPriceLabel?: string;
   period: string;
   billingSummary?: string;
   isExpanded: boolean;
   onToggle: () => void;
   vpsCard?: {
     variant: VpsPlanStyle;
+    campaignProduct?: BlackFridayProduct;
     reserveReferencePrice: boolean;
   };
 }) {
@@ -247,6 +281,7 @@ function DealCard({
         featuredLabel={featured ? featuredLabel : undefined}
         price={price}
         originalPrice={originalPrice}
+        originalPriceLabel={originalPriceLabel}
         period={period}
         billingSummary={billingSummary}
         href={href}
@@ -318,7 +353,7 @@ export default function HotDeals({
   pricingByGid,
 }: {
   deals: DealProgram[];
-  pricingByGid: Record<number, ApiProduct[]>;
+  pricingByGid: Record<number, CanhMeProduct[]>;
 }) {
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>(
     {},
@@ -351,6 +386,8 @@ export default function HotDeals({
       </div>
       {deals.map((program) => {
         const programId = getDealProgramId(program);
+        const isBlackFridayPlatinum =
+          program.gid === blackFridayPlatinumDeal.gid;
         const programKey = program.id
           ? `${program.id}-pricing`
           : `canhme-pricing-${program.gid}`;
@@ -384,7 +421,7 @@ export default function HotDeals({
           Boolean(details.originalPrice && details.price),
         );
         const gridStyle = program.vpsCard
-          ? `${blackFridayStyles.planGrid} ${blackFridayStyles.promotionPalette} ${vpsStyles.grid} ${program.vpsCard === "server" ? vpsStyles.balancedGrid : vpsStyles.amdGrid}`
+          ? `${blackFridayStyles.planGrid} ${blackFridayStyles.promotionPalette} ${vpsStyles.grid} ${vpsGridLayouts[program.vpsCard]}`
           : "cm-standard-grid";
 
         return (
@@ -429,18 +466,20 @@ export default function HotDeals({
                 </p>
               </div>
             </div>
-            <div className={introStyles.controls}>
-              <button
-                aria-controls={programKey}
-                aria-expanded={!isProgramCollapsed}
-                className={`cm-program-pricing-toggle ${introStyles.toggle}`}
-                onClick={() => toggleProgram(programKey)}
-                type="button"
-              >
-                {isProgramCollapsed ? "Chi tiết" : "Thu gọn"}
-                <ChevronDown size={16} aria-hidden="true" />
-              </button>
-            </div>
+            {!isBlackFridayPlatinum && (
+              <div className={introStyles.controls}>
+                <button
+                  aria-controls={programKey}
+                  aria-expanded={!isProgramCollapsed}
+                  className={`cm-program-pricing-toggle ${introStyles.toggle}`}
+                  onClick={() => toggleProgram(programKey)}
+                  type="button"
+                >
+                  {isProgramCollapsed ? "Chi tiết" : "Thu gọn"}
+                  <ChevronDown size={16} aria-hidden="true" />
+                </button>
+              </div>
+            )}
             {isProgramCollapsed ? null : (
               <>
                 {availablePeriods.length > 1 ? (
@@ -455,18 +494,37 @@ export default function HotDeals({
                       role="group"
                       aria-label={`Chu kỳ thanh toán ${program.eyebrow}`}
                     >
-                      {availablePeriods.map((item) => (
-                        <button
-                          key={item}
-                          onClick={() => selectPeriod(programKey, item)}
-                          type="button"
-                          aria-label={PERIOD_LABEL[item]}
-                          aria-pressed={item === period}
-                          aria-controls={programKey}
-                        >
-                          {PERIOD_LABEL[item]}
-                        </button>
-                      ))}
+                      {availablePeriods.map((item) => {
+                        const discount =
+                          isBlackFridayPlatinum &&
+                          blackFridayPlatinumBestPlans.cycles.find(
+                            ({ key }) => key === item,
+                          )?.badgeDiscount;
+                        const discountId = `${programKey}-${item}-discount`;
+                        return (
+                          <button
+                            key={item}
+                            onClick={() => selectPeriod(programKey, item)}
+                            type="button"
+                            aria-label={PERIOD_LABEL[item]}
+                            aria-pressed={item === period}
+                            aria-controls={programKey}
+                            aria-describedby={discount ? discountId : undefined}
+                          >
+                            {PERIOD_LABEL[item]}
+                            {discount && (
+                              <span
+                                className={blackFridayStyles.cycleSavingsTag}
+                              >
+                                <span className="sr-only" id={discountId}>
+                                  Giảm {discount}%
+                                </span>
+                                <span aria-hidden="true">-{discount}%</span>
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 ) : null}
@@ -501,6 +559,10 @@ export default function HotDeals({
                           program.vpsCard
                             ? {
                                 variant: program.vpsCard,
+                                campaignProduct:
+                                  "referencePrices" in product
+                                    ? product
+                                    : undefined,
                                 reserveReferencePrice,
                               }
                             : undefined

@@ -13,7 +13,13 @@ import {
   Network,
   ShieldCheck,
 } from "lucide-react";
-import { blackFridayAmdBestPlans } from "@/data/black-friday";
+import {
+  blackFridayAmdBestPlans,
+  blackFridayPlatinumBestPlans,
+} from "@/data/black-friday";
+import { PlanGifts } from "@/components/black-friday/plan-gifts";
+import { PlatinumPlanSpecs } from "@/components/black-friday/platinum-plan-specs";
+import type { BlackFridayProduct } from "@/lib/black-friday-pricing";
 import cardStyles from "@/components/black-friday/black-friday.module.css";
 import specStyles from "@/components/black-friday/platinum-plan-specs.module.css";
 import { serverImage } from "./assets";
@@ -22,6 +28,7 @@ import styles from "./vps-deal-card.module.css";
 
 const cardImages = {
   amd: blackFridayAmdBestPlans.chip,
+  platinum: blackFridayPlatinumBestPlans.chip,
   server: serverImage,
 };
 
@@ -42,9 +49,11 @@ export function VpsDealCard({
   variant,
   name,
   specs,
+  campaignProduct,
   featuredLabel,
   price,
   originalPrice,
+  originalPriceLabel,
   reserveReferencePrice,
   period,
   billingSummary,
@@ -55,9 +64,11 @@ export function VpsDealCard({
   variant: VpsPlanStyle;
   name: string;
   specs: string[];
+  campaignProduct?: BlackFridayProduct;
   featuredLabel?: string;
   price: string;
   originalPrice?: string;
+  originalPriceLabel?: string;
   reserveReferencePrice: boolean;
   period: string;
   billingSummary?: string;
@@ -78,7 +89,9 @@ export function VpsDealCard({
         </span>
       )}
       <div className={`${cardStyles.planHeader} ${styles.header}`}>
-        <h3>{name}</h3>
+        <h3 className={variant === "amd" ? undefined : styles.compactTitle}>
+          {name}
+        </h3>
         <span className={cardStyles.planChip}>
           <Image
             {...cardImages[variant]}
@@ -90,7 +103,10 @@ export function VpsDealCard({
       {reserveReferencePrice && (
         <div className={cardStyles.originalPrice}>
           {originalPrice && price && (
-            <del className="cm-original-price">
+            <del className="cm-original-price" title={originalPriceLabel}>
+              {originalPriceLabel && (
+                <span className="sr-only">{originalPriceLabel} </span>
+              )}
               {originalPrice} {period}
             </del>
           )}
@@ -105,18 +121,29 @@ export function VpsDealCard({
           {billingSummary}
         </p>
       )}
-      <ul className={specStyles.specs} aria-label="Cấu hình" role="list">
-        {specs.map((spec, index) => {
-          const Icon =
-            specIcons.find(([pattern]) => pattern.test(spec))?.[1] ?? Check;
-          return (
-            <li key={`${index}:${spec}`}>
-              <Icon size={16} aria-hidden="true" />
-              <span>{spec}</span>
-            </li>
-          );
-        })}
-      </ul>
+      {campaignProduct ? (
+        <PlatinumPlanSpecs
+          product={campaignProduct}
+          cpuLabel="Intel Platinum Gen 2"
+        />
+      ) : (
+        <ul className={specStyles.specs} aria-label="Cấu hình" role="list">
+          {specs.map((spec, index) => {
+            const Icon =
+              specIcons.find(([pattern]) => pattern.test(spec))?.[1] ?? Check;
+            return (
+              <li key={`${index}:${spec}`}>
+                <Icon size={16} aria-hidden="true" />
+                <span>{spec}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {campaignProduct?.pricing.VND.triennially !== undefined &&
+        campaignProduct.gifts.length > 0 && (
+          <PlanGifts gifts={campaignProduct.gifts} />
+        )}
       {onToggle && (
         <button
           className={`cm-deal-toggle ${styles.details}`}

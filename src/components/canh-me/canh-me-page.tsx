@@ -7,7 +7,7 @@ import HotDeals from "./HotDeals";
 import InfoSection from "./InfoSection";
 import { CanhMeSectionNav } from "./section-nav";
 import { faqs, getDealProgramId, showBuyTwoGetOne, visibleDeals } from "./data";
-import type { ApiProduct } from "@/lib/canh-me-pricing";
+import type { CanhMeProduct } from "@/lib/canh-me-pricing";
 import styles from "./canh-me.module.css";
 import theme from "./canh-me-theme.module.css";
 
@@ -16,7 +16,7 @@ const bundleDiscount = "35% ĐỊNH KỲ";
 export function CanhMePage({
   pricingByGid,
 }: {
-  pricingByGid: Record<number, ApiProduct[]>;
+  pricingByGid: Record<number, CanhMeProduct[]>;
 }) {
   return (
     <main id="main-content" className={`${styles.page} ${theme.theme} cm-page`}>

@@ -2,8 +2,12 @@ import { defaultSocialImage } from "@/lib/social-image";
 import { withPageSchema } from "@/components/seo/page-schema";
 import type { Metadata } from "next";
 import { CanhMePage } from "@/components/canh-me/canh-me-page";
-import { visibleDeals } from "@/components/canh-me/data";
+import {
+  blackFridayPlatinumDeal,
+  visibleDeals,
+} from "@/components/canh-me/data";
 import { fetchAllGroupPricing } from "@/lib/canh-me-pricing";
+import { getBlackFridayProducts } from "@/lib/black-friday-pricing";
 
 export const revalidate = 60;
 export const metadata: Metadata = {
@@ -21,10 +25,17 @@ export const metadata: Metadata = {
 };
 
 async function Page() {
-  const pricingByGid = await fetchAllGroupPricing(
-    visibleDeals.map(({ gid }) => gid),
+  const platinumGid = blackFridayPlatinumDeal.gid;
+  const groupIds = visibleDeals.map(({ gid }) => gid);
+  const [pricingByGid, platinumProducts] = await Promise.all([
+    fetchAllGroupPricing(groupIds.filter((gid) => gid !== platinumGid)),
+    getBlackFridayProducts().catch(() => []),
+  ]);
+  return (
+    <CanhMePage
+      pricingByGid={{ ...pricingByGid, [platinumGid]: platinumProducts }}
+    />
   );
-  return <CanhMePage pricingByGid={pricingByGid} />;
 }
 
 export default withPageSchema(Page, { path: "/canhme/", metadata });

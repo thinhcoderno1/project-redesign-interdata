@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
   Activity,
   ArrowRight,
-  BadgeCheck,
   Cpu,
   Crown,
   Gift,
@@ -25,31 +24,13 @@ import type { BestPlansCatalog } from "@/lib/black-friday-best-plans";
 import type { BlackFridayCycle } from "@/lib/black-friday-pricing";
 import { EyebrowBadge } from "./eyebrow-badge";
 import { LegacyBestPlanCard } from "./legacy-best-plan-card";
+import { PlanGifts } from "./plan-gifts";
 import { PlatinumPlanSpecs } from "./platinum-plan-specs";
 import { useBestPlansRelease } from "./use-best-plans-release";
 import styles from "./black-friday.module.css";
 import legacyStyles from "./black-friday-legacy-plans.module.css";
 
 const bestPlanCycles = blackFridayPlatinumBestPlans.cycles;
-
-function PlanGifts({ gifts }: { gifts: readonly string[] }) {
-  return (
-    <div className={styles.planGifts}>
-      <p className={styles.giftTitle}>
-        <Gift size={17} aria-hidden="true" />
-        Quà Tặng Chu Kỳ 3 Năm
-      </p>
-      <ul className={styles.giftList} role="list">
-        {gifts.map((gift) => (
-          <li key={gift}>
-            <BadgeCheck size={16} aria-hidden="true" />
-            <span>{gift}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 export function BlackFridayBestPlans({
   bestPlans,

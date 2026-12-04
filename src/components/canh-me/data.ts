@@ -1,4 +1,5 @@
 import type { PricingPeriod } from "@/lib/canh-me-pricing";
+import { blackFridayPlatinumBestPlans } from "@/data/black-friday";
 import { vpsPremiumOriginalPrices } from "@/data/vps-pricing";
 
 export const showBuyTwoGetOne = false;
@@ -24,6 +25,7 @@ export type DealHighlight = {
 
 type ProgramDescription = {
   highlights: DealHighlight[];
+  useCasesLead?: string;
   useCases: string;
   details?: string;
 };
@@ -33,7 +35,7 @@ export type DealProgram = {
   gid: number;
   eyebrow: string;
   navigationLabel?: string;
-  vpsCard?: "amd" | "server";
+  vpsCard?: "amd" | "platinum" | "server";
   title: string;
   description: string | ProgramDescription;
   note?: string;
@@ -170,7 +172,41 @@ export const ORIGINAL_PRICE_BY_PID: Record<
   },
 };
 
-const GID_ORDER = [108, 100, 87, 97, 95, 93, 89, 96, 92] as const;
+export const blackFridayPlatinumDeal: DealProgram = {
+  id: "canhme-platinum-clone",
+  gid: 105,
+  eyebrow: `${blackFridayPlatinumBestPlans.title} 2026`,
+  navigationLabel: "VPS Platinum Black Friday",
+  vpsCard: "platinum",
+  title: blackFridayPlatinumBestPlans.subtitle,
+  description: {
+    highlights: [
+      { label: blackFridayPlatinumBestPlans.cpu, icon: "processor" },
+      { label: blackFridayPlatinumBestPlans.storage, icon: "storage" },
+      { label: "Network 1Gbps", icon: "network" },
+      { label: "Firewall 120Gbps", icon: "firewall" },
+    ],
+    useCasesLead: "Đáp ứng đa dạng nhu cầu",
+    useCases:
+      "triển khai Website, Web Server, Tools, Software, CRM và các ứng dụng khác.",
+  },
+  pricingPeriods: blackFridayPlatinumBestPlans.cycles.map(({ key }) => key),
+  featuredPid: blackFridayPlatinumBestPlans.featuredPid,
+  featuredLabel: blackFridayPlatinumBestPlans.featuredLabel,
+};
+
+const GID_ORDER = [
+  108,
+  blackFridayPlatinumDeal.gid,
+  100,
+  87,
+  97,
+  95,
+  93,
+  89,
+  96,
+  92,
+] as const;
 
 export type PressItem = {
   tag: string;
@@ -186,6 +222,7 @@ export type PressArticle = {
 };
 
 const deals: DealProgram[] = [
+  blackFridayPlatinumDeal,
   {
     id: "canhme-amd",
     gid: 108,
