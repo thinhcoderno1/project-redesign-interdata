@@ -20,19 +20,11 @@ const months = {
 };
 const groups = [
   {
-    gid: 107,
-    firstPid: 586,
-    periods: ["annually", "biennially", "triennially"],
-    selected: 0,
-  },
-  {
-    gid: 105,
-    firstPid: 570,
+    gid: 108,
     periods: ["annually", "biennially", "triennially"],
     selected: 0,
   },
   { gid: 87, periods: ["annually", "biennially", "triennially"], selected: 0 },
-  { gid: 89, periods: ["quarterly"], selected: 0 },
   { gid: 96, periods: Object.keys(months), selected: 4 },
 ];
 const pricing = await Promise.all(
@@ -43,11 +35,6 @@ const pricing = await Promise.all(
     );
     assert(response.ok);
     const products = (await response.json()).products;
-    if (group.firstPid !== undefined) {
-      return products
-        .filter(({ pid }) => pid >= group.firstPid && pid < group.firstPid + 8)
-        .sort((a, b) => a.pid - b.pid);
-    }
     return products.filter(
       (product) => group.gid !== 96 || product.pid !== 518,
     );
@@ -72,91 +59,74 @@ try {
     "href",
     "/canhme/",
   );
+  const bundle = page.locator("#mua-2-tang-1");
+  await page.locator('nav a[href="#mua-2-tang-1"]').click();
+  await expect(page).toHaveURL(/#mua-2-tang-1$/);
+  await expect(bundle).toContainText(
+    "Giảm 35% TRỌN ĐỜI cho các dịch vụ VPS / Cloud Server.",
+  );
+  for (const service of ["VPS", "CLOUD SERVER"]) {
+    const ticket = bundle.getByRole("article", { name: service, exact: true });
+    await expect(
+      ticket.getByText(`02 ${service}`, { exact: true }),
+    ).toBeVisible();
+    await expect(
+      ticket.getByText("-35% TRỌN ĐỜI / DỊCH VỤ", { exact: true }),
+    ).toBeVisible();
+    await expect(ticket.getByText("từ 1 năm", { exact: true })).toBeVisible();
+    await expect(ticket).toContainText(`01 ${service} Chu kỳ 1 năm`, {
+      useInnerText: true,
+    });
+  }
   const programs = page.locator(".cm-deal-program");
-  await expect(programs).toHaveCount(5);
+  await expect(programs).toHaveCount(groups.length);
+  await expect(
+    page.locator('#canhme-deal-89, a[href="#canhme-deal-89"]'),
+  ).toHaveCount(0);
   const amd = programs.nth(0);
-  const platinum = programs.nth(1);
-  const premium = programs.nth(2);
+  const premium = programs.nth(1);
   await expect(amd).toHaveAttribute("id", "canhme-amd");
   await expect(amd.locator(".cm-program-eyebrow")).toHaveText(
-    "VPS AMD Black Friday 2026",
+    "VPS AMD GEN 2 HYPER SPEED",
   );
+  await expect(page.locator('nav a[href="#canhme-amd"]')).toHaveText(
+    "VPS AMD Hyper Speed",
+  );
+  await expect(
+    page.locator('#canhme-platinum-clone, a[href="#canhme-platinum-clone"]'),
+  ).toHaveCount(0);
+  await expect(
+    programs.getByRole("heading", { name: /Black Friday/i }),
+  ).toHaveCount(0);
+  const amdIntro = amd.locator(".cm-program-intro");
+  await expect(
+    amdIntro.getByText("HIỆU NĂNG BỨT PHÁ - TỐI ƯU CHI PHÍ", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    amdIntro.getByRole("list", { name: "Điểm nổi bật" }).getByRole("listitem"),
+  ).toHaveText([
+    "AMD 2.9GHz Base",
+    "NVMe U.2 Gen 4",
+    "Firewall 40Gbps",
+    "Uptime 99.9%",
+  ]);
   const amdGrid = amd.locator(".cm-deal-grid");
   await expect(amdGrid).toHaveAttribute("id", "canhme-amd-pricing");
-  await expect(amdGrid).toHaveClass(/cm-deal-grid-platinum/);
-  await expect(amdGrid.locator("article")).toHaveCount(8);
-  await expect(amdGrid.getByText(/\d+ vCore AMD EPYC Gen 2$/)).toHaveCount(8);
+  await expect(amdGrid.locator("article")).toHaveCount(6);
+  await expect(amdGrid.getByText(/\d+ vCPU AMD 2\.9GHz Base/)).toHaveCount(6);
   await expect(amdGrid.locator(".cm-original-price")).toHaveCount(0);
-  await expect(amdGrid.locator(".cm-deal-card.is-featured h3")).toHaveText(
-    "BF26 AMD E3",
+  const featuredAmd = amdGrid.locator(".cm-deal-card.is-featured");
+  await expect(featuredAmd.getByRole("heading")).toHaveText("AMD Boost");
+  await expect(featuredAmd.locator(".cm-featured-label")).toHaveText(
+    "Đăng ký nhiều",
   );
+  const amdPeriods = amd.locator(".cm-period-tabs button");
+  await expect(amdPeriods).toHaveCount(3);
+  await amdPeriods.nth(1).click();
   await expect(
-    amdGrid.getByRole("list", { name: "Quà tặng chu kỳ 3 năm" }),
-  ).toHaveCount(7);
-  await expect(
-    amd.locator(".cm-program-pricing-toggle, .cm-deal-toggle"),
-  ).toHaveCount(0);
-  await expect(platinum).toHaveAttribute("id", "canhme-platinum-clone");
-  await expect(platinum.locator(".cm-program-eyebrow")).toHaveText(
-    "VPS Platinum Black Friday 2026",
-  );
-  await expect(premium.locator(".cm-program-eyebrow")).toHaveText(
-    "VPS Hiệu Năng Cao Cho Developer & Business",
-  );
-  await expect(platinum.locator(".cm-deal-grid")).toHaveAttribute(
-    "id",
-    "canhme-platinum-clone-pricing",
-  );
-  await expect(
-    platinum.locator(".cm-program-pricing-toggle, .cm-deal-toggle"),
-  ).toHaveCount(0);
-  await expect(platinum.locator(".cm-deal-card")).toHaveCount(8);
-  const platinumCpuSpecs = platinum.getByText(
-    /\d+(?:\.\d+)? vCore Intel Platinum Gen 2$/,
-  );
-  await expect(platinumCpuSpecs).toHaveCount(8);
-  await expect(platinum.locator(".cm-deal-card.is-featured h3")).toHaveText(
-    "BF26 PLATINUM P3",
-  );
-  await expect(platinum.locator(".cm-featured-label")).toHaveText(
-    "Bán chạy nhất",
-  );
-  await expect(platinum.locator(".cm-period-tabs button")).toHaveText([
-    "1 năm",
-    "2 năm",
-    "3 năm",
-  ]);
-  await amd.getByRole("button", { name: "2 năm", exact: true }).click();
-  await expect(amdGrid.locator("article a").first()).toHaveAttribute(
-    "href",
-    `${pricing[0][0].product_url}&billingcycle=biennially`,
-  );
-  await expect(
-    platinum.getByRole("button", { name: "1 năm", exact: true }),
+    premium.locator(".cm-period-tabs button").first(),
   ).toHaveAttribute("aria-pressed", "true");
-  await amd.getByRole("button", { name: "1 năm", exact: true }).click();
-  await platinum.getByRole("button", { name: "2 năm", exact: true }).click();
-  await expect(
-    premium.getByRole("button", { name: "1 năm", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await platinum.getByRole("button", { name: "1 năm", exact: true }).click();
-  const giftPlan = platinum.locator(".cm-deal-card").filter({
-    has: page.getByRole("heading", { name: "BF26 PLATINUM P4", exact: true }),
-  });
-  const giftList = giftPlan.getByRole("list", {
-    name: "Quà tặng chu kỳ 3 năm",
-  });
-  await expect(giftList).toBeVisible();
-  const gifts = await giftList.getByRole("listitem").all();
-  assert(gifts.length > 1);
-  for (const gift of gifts) {
-    await expect(gift.locator("svg.lucide-gift")).toBeVisible();
-  }
-  await expect(giftPlan.getByText(/Firewall Anti DDoS 120Gbps/)).toBeVisible();
-  await expect(giftPlan.locator(".cm-original-price")).toHaveAttribute(
-    "title",
-    /Giá tham chiếu.*VPS Platinum Viettel/,
-  );
+  await amdPeriods.first().click();
   await expect(
     page.getByRole("heading", {
       name: "INTER PLATINUM SERIES 2026",
@@ -169,7 +139,6 @@ try {
   for (const [index, group] of groups.entries()) {
     const groupPricing = pricing[index];
     const program = programs.nth(index);
-    const isBlackFriday = group.firstPid !== undefined;
     await expect(program.locator(".cm-deal-card")).toHaveCount(
       groupPricing.length,
     );
@@ -182,16 +151,10 @@ try {
         await program.locator(".cm-period-tabs button").nth(cycleIndex).click();
       for (const [productIndex, product] of groupPricing.entries()) {
         const card = program.locator(".cm-deal-card").nth(productIndex);
-        const name = isBlackFriday
-          ? product.name.replace(/^BF26-\s*/i, "BF26 ").toUpperCase()
-          : product.name;
-        await expect(card.locator("h3")).toHaveText(name);
+        await expect(card.locator("h3")).toHaveText(product.name);
         const value = product.pricing.VND[cycle];
         const total = Number(value);
-        if (
-          isBlackFriday &&
-          (!value?.trim() || !Number.isFinite(total) || total < 0)
-        ) {
+        if (!Number.isFinite(total) || total <= 0) {
           await expect(card.locator("a")).toHaveAttribute("href", "/lien-he/");
           continue;
         }
@@ -202,7 +165,7 @@ try {
         );
         const checkout = new URL(await card.locator("a").getAttribute("href"));
         assert.equal(checkout.hostname, "support.interdata.vn");
-        if (isBlackFriday) {
+        if (group.gid === 108) {
           const portal = new URL(product.product_url);
           assert.equal(checkout.pathname, portal.pathname);
           assert.equal(
@@ -226,45 +189,36 @@ try {
       await disclosure.click();
       await expect(disclosure).toHaveAttribute("aria-expanded", "false");
     }
-    if (!isBlackFriday) {
-      await program.locator(".cm-program-pricing-toggle").click();
-      await expect(program.locator(".cm-deal-grid")).toHaveCount(0);
-      await expect(platinum.locator(".cm-deal-grid")).toBeVisible();
-      await program.locator(".cm-program-pricing-toggle").click();
-      await expect(program.locator(".cm-deal-grid")).toHaveCount(1);
-    }
+    const otherProgram = programs.nth(index === 0 ? 1 : 0);
+    await program.locator(".cm-program-pricing-toggle").click();
+    await expect(program.locator(".cm-deal-grid")).toHaveCount(0);
+    await expect(otherProgram.locator(".cm-deal-grid")).toBeVisible();
+    await program.locator(".cm-program-pricing-toggle").click();
+    await expect(program.locator(".cm-deal-grid")).toHaveCount(1);
   }
-  await expect(page.locator(".cm-faq-item")).toHaveCount(16);
-  await page.locator(".cm-faq-item summary").first().click();
-  await expect(page.locator(".cm-faq-item").first()).toHaveAttribute(
-    "open",
-    "",
-  );
-  await page.locator(".cm-info-toggle").click();
-  await expect(page.locator(".cm-info-body")).toBeVisible();
-  await page.locator(".testimonial-details summary").first().click();
-  await expect(page.locator(".testimonial-details").first()).toHaveAttribute(
-    "open",
-    "",
-  );
-  await page
-    .getByRole("button", { name: "Slide phản hồi tiếp theo", exact: true })
-    .click();
-  await expect(
-    page.locator(".testimonial-pagination .testimonial-dot").nth(1),
-  ).toHaveAttribute("data-active", "true");
-  await page
-    .getByRole("button", { name: "Slide phản hồi trước", exact: true })
-    .click();
-  await expect(
-    page.locator(".testimonial-pagination .testimonial-dot").first(),
-  ).toHaveAttribute("data-active", "true");
-  await expect(page.locator(".testimonial-card")).toHaveCount(8);
-  assert.equal(
-    await page.locator(".testimonial-stars").first().locator("svg").count(),
-    5,
-  );
-  await expect(page.locator(".press-card")).toHaveCount(22);
+  await expect(page.locator("main #khach-hang, main #bao-chi")).toHaveCount(0);
+  const faq = page.locator("#cau-hoi-thuong-gap");
+  await expect(faq.locator("details")).toHaveCount(10);
+  const faqColumns = await faq.locator("div:has(> details)").all();
+  assert.equal(faqColumns.length, 2);
+  for (const column of faqColumns) {
+    await expect(column.locator("details")).toHaveCount(5);
+  }
+  const faqItem = faq.locator("details").first();
+  await faqItem.locator("summary").press("Enter");
+  await expect(faqItem).toHaveAttribute("open", "");
+  await expect(faqItem.locator("p")).toHaveCount(2);
+  await expect(faqItem.locator("p").last()).toBeVisible();
+
+  const info = page.locator("#thong-tin-uu-dai details");
+  const infoToggle = info.locator("summary");
+  await infoToggle.press("Enter");
+  await expect(info).toHaveAttribute("open", "");
+  await expect(info.locator("h3")).toHaveCount(4);
+  await expect(info.locator("h3").first()).toBeFocused();
+  await info.getByRole("button", { name: "Thu gọn" }).click();
+  await expect(info).not.toHaveAttribute("open", "");
+  await expect(infoToggle).toBeFocused();
   for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.evaluate(() => document.fonts.ready);
@@ -275,53 +229,49 @@ try {
       `Overflow at ${width}`,
     );
     const clipped = await page
-      .locator(".cm-program-copy,.cm-program-countdown,.cm-deal-body,.cm-price")
+      .locator(
+        ".cm-program-copy,.cm-program-countdown,.cm-deal-body,.cm-price,.cm-deal-card h3",
+      )
       .evaluateAll((elements) =>
         elements
           .filter((el) => el.scrollWidth > el.clientWidth + 1)
           .map((el) => el.className),
       );
     assert.deepEqual(clipped, [], `Clipped content at ${width}`);
-    const cardSizes = await platinum
-      .locator(".cm-deal-card")
-      .evaluateAll((cards) =>
-        cards.map((card) => {
-          const box = card.getBoundingClientRect();
-          const checkout = card.querySelector("a").getBoundingClientRect();
-          return {
-            width: box.width,
-            height: box.height,
-            bottom: box.bottom - checkout.bottom,
-          };
-        }),
+    const wrappedTitles = await page
+      .locator(".cm-deal-card h3")
+      .evaluateAll((headings) =>
+        headings
+          .filter(
+            (heading) => getComputedStyle(heading).whiteSpace !== "nowrap",
+          )
+          .map((heading) => heading.textContent),
       );
+    assert.deepEqual(wrappedTitles, [], `Plan names can wrap at ${width}`);
+    const cardSizes = await amd.locator(".cm-deal-card").evaluateAll((cards) =>
+      cards.map((card) => {
+        const box = card.getBoundingClientRect();
+        const checkout = card.querySelector("a").getBoundingClientRect();
+        return {
+          width: box.width,
+          height: box.height,
+          bottom: box.bottom - checkout.bottom,
+        };
+      }),
+    );
     for (const dimension of ["width", "height", "bottom"]) {
       const sizes = cardSizes.map((card) => card[dimension]);
       assert(
         Math.max(...sizes) - Math.min(...sizes) <= 1,
-        `Platinum card ${dimension} differs at ${width}`,
+        `AMD card ${dimension} differs at ${width}`,
       );
     }
-    const wrappedCpuSpecs = await platinumCpuSpecs.evaluateAll((rows) => {
-      const range = document.createRange();
-      return rows
-        .filter((row) => {
-          range.selectNodeContents(row.lastChild);
-          return range.getClientRects().length !== 1;
-        })
-        .map((row) => row.textContent);
-    });
-    assert.deepEqual(
-      wrappedCpuSpecs,
-      [],
-      `Platinum CPU specs wrap at ${width}`,
-    );
-    const platinumTabRows = await platinum
+    const amdTabRows = await amd
       .locator(".cm-period-tabs button")
       .evaluateAll(
         (buttons) => new Set(buttons.map((button) => button.offsetTop)).size,
       );
-    assert.equal(platinumTabRows, 1, `Platinum billing tabs wrap at ${width}`);
+    assert.equal(amdTabRows, 1, `AMD billing tabs wrap at ${width}`);
     await page.screenshot({
       path: `${directory}/${width}.png`,
       fullPage: true,
@@ -334,7 +284,9 @@ try {
       await image.decode();
     }
     document
-      .querySelectorAll(".cm-faq-item")
+      .querySelectorAll(
+        "#cau-hoi-thuong-gap details, #thong-tin-uu-dai details",
+      )
       .forEach((item) => (item.open = true));
   });
   const axe = await new AxeBuilder({ page })
@@ -361,22 +313,24 @@ try {
   await expect(staticPage.locator(".cm-deal-card")).toHaveCount(
     pricing.flat().length,
   );
-  await expect(
-    staticPage
-      .locator("#canhme-amd-pricing")
-      .getByRole("list", {
-        name: "Quà tặng chu kỳ 3 năm",
-      })
-      .first(),
-  ).toBeVisible();
-  await staticPage.locator(".cm-faq-item summary").first().click();
-  await expect(staticPage.locator(".cm-faq-item").first()).toHaveAttribute(
-    "open",
-    "",
+  const firstStaticAmdCard = staticPage
+    .locator("#canhme-amd-pricing article")
+    .first();
+  await expect(firstStaticAmdCard.getByRole("heading")).toHaveText(
+    pricing[0][0].name,
   );
+  await expect(firstStaticAmdCard.locator(".cm-price")).toContainText(
+    `${Number(pricing[0][0].pricing.VND.annually).toLocaleString("vi-VN")}\u0111`,
+  );
+  const staticFaq = staticPage.locator("#cau-hoi-thuong-gap details").first();
+  await staticFaq.locator("summary").click();
+  await expect(staticFaq).toHaveAttribute("open", "");
+  const staticInfo = staticPage.locator("#thong-tin-uu-dai details");
+  await staticInfo.locator("summary").click();
+  await expect(staticInfo.locator("h3").last()).toBeVisible();
   assert.deepEqual(errors, []);
   console.log(
-    "Canh Me: Black Friday AMD followed by Platinum, independent billing cycles, live prices and checkout, disclosures, images, 7 viewport widths, Axe and no-JavaScript pricing/FAQ passed.",
+    "Canh Me: AMD Hyper Speed, independent billing cycles, live prices and checkout, disclosures, images, 7 viewport widths, Axe and no-JavaScript pricing/FAQ passed.",
   );
 } finally {
   await browser.close();

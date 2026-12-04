@@ -1,19 +1,41 @@
 import type { PricingPeriod } from "@/lib/canh-me-pricing";
-import {
-  blackFridayAmdBestPlans,
-  blackFridayPlatinumBestPlans,
-} from "@/data/black-friday";
 import { vpsPremiumOriginalPrices } from "@/data/vps-pricing";
+
+export type DealHighlight = {
+  label: string;
+  icon:
+    | "access"
+    | "antiDdos"
+    | "automation"
+    | "bandwidth"
+    | "billingCycle"
+    | "firewall"
+    | "ipv4"
+    | "network"
+    | "processor"
+    | "resources"
+    | "storage"
+    | "support"
+    | "unlimitedBandwidth"
+    | "uptime";
+};
+
+type ProgramDescription = {
+  highlights: DealHighlight[];
+  useCases: string;
+  details?: string;
+};
 
 export type DealProgram = {
   id?: string;
   gid: number;
   eyebrow: string;
+  navigationLabel?: string;
+  vpsCard?: "amd" | "server";
   title: string;
-  description: string;
-  note: string;
-  blackFriday?: { cpu: string };
-  iconVariant?: "cloud" | "vps";
+  description: string | ProgramDescription;
+  note?: string;
+  checkoutWithProductUrl?: boolean;
   hidden?: boolean;
   pricingPeriod?:
     | "monthly"
@@ -24,7 +46,6 @@ export type DealProgram = {
     | "triennially";
   pricingPeriods?: PricingPeriod[];
   defaultPricingPeriod?: PricingPeriod;
-  showCountdown?: boolean;
   showMonthlyEquivalentPrice?: boolean;
   hiddenProductPids?: number[];
   featuredPid?: number;
@@ -33,37 +54,9 @@ export type DealProgram = {
   gridColumns?: 2 | 3 | 4;
 };
 
-export const blackFridayDeal: DealProgram = {
-  gid: 105,
-  eyebrow: `${blackFridayPlatinumBestPlans.title} 2026`,
-  title: blackFridayPlatinumBestPlans.subtitle,
-  description:
-    "VPS Platinum sử dụng CPU Intel Platinum Gen 2 và SSD NVMe U.2 Gen 4, đi kèm Firewall 120Gbps và Network lên đến 1Gbps. Phù hợp để chạy website, web app, database, Docker, automation, tools, phần mềm, CRM và nhiều ứng dụng khác. Cùng nhiều quà tặng hấp dẫn như S3 storage, nón bảo hiểm & ly sứ.",
-  note: "Có thể kết thúc sớm hơn dự kiến, do số lượng ưu đãi có hạn",
-  blackFriday: { cpu: "Intel Platinum Gen 2" },
-  iconVariant: "vps",
-  pricingPeriods: blackFridayPlatinumBestPlans.cycles.map(({ key }) => key),
-  showCountdown: false,
-  featuredPid: blackFridayPlatinumBestPlans.featuredPid,
-  featuredLabel: "Bán chạy nhất",
-};
-
-export const blackFridayAmdDeal: DealProgram = {
-  ...blackFridayDeal,
-  id: "canhme-amd",
-  gid: 107,
-  eyebrow: `${blackFridayAmdBestPlans.title} 2026`,
-  title: "SỨC MẠNH VƯỢT TRỘI - CÂN MỌI TÁC VỤ",
-  description: `VPS AMD dùng CPU ${blackFridayAmdBestPlans.cpu} và ${blackFridayAmdBestPlans.storage}, phù hợp khi cần chạy nhiều container, tự động hóa công việc hoặc xử lý dữ liệu song song. Dịch vụ có đường truyền lên đến 1 Gbps và Firewall 120 Gbps. Quà tặng hấp dẫn gồm S3 Storage, nón bảo hiểm và ly sứ.`,
-  blackFriday: { cpu: blackFridayAmdBestPlans.cpu },
-  featuredPid: blackFridayAmdBestPlans.featuredPid,
-  featuredLabel: blackFridayAmdBestPlans.featuredLabel,
-};
-
-export const blackFridayDealClone: DealProgram = {
-  ...blackFridayDeal,
-  id: "canhme-platinum-clone",
-};
+export function getDealProgramId({ id, gid }: DealProgram) {
+  return id ?? `canhme-deal-${gid}`;
+}
 
 export const ORIGINAL_PRICE_BY_PID: Record<
   number,
@@ -175,7 +168,7 @@ export const ORIGINAL_PRICE_BY_PID: Record<
   },
 };
 
-export const GID_ORDER = [100, 87, 97, 95, 93, 89, 96, 92] as const;
+const GID_ORDER = [108, 100, 87, 97, 95, 93, 89, 96, 92] as const;
 
 export type PressItem = {
   tag: string;
@@ -190,7 +183,30 @@ export type PressArticle = {
   title: string;
 };
 
-export const deals: DealProgram[] = [
+const deals: DealProgram[] = [
+  {
+    id: "canhme-amd",
+    gid: 108,
+    eyebrow: "VPS AMD GEN 2 HYPER SPEED",
+    navigationLabel: "VPS AMD Hyper Speed",
+    vpsCard: "amd",
+    pricingPeriods: ["annually", "biennially", "triennially"],
+    checkoutWithProductUrl: true,
+    featuredPid: 595,
+    featuredLabel: "Đăng ký nhiều",
+    title: "HIỆU NĂNG BỨT PHÁ - TỐI ƯU CHI PHÍ",
+    note: "Có thể kết thúc sớm, do số lượng ưu đãi có hạn",
+    description: {
+      highlights: [
+        { label: "AMD 2.9GHz Base", icon: "processor" },
+        { label: "NVMe U.2 Gen 4", icon: "storage" },
+        { label: "Firewall 40Gbps", icon: "firewall" },
+        { label: "Uptime 99.9%", icon: "uptime" },
+      ],
+      useCases:
+        "Website, Web App, Database, Docker, Automation đa workflow, ứng dụng doanh nghiệp,... và các tác vụ yêu cầu hiệu năng xử lý cao.",
+    },
+  },
   {
     gid: 93,
     hidden: true,
@@ -200,8 +216,6 @@ export const deals: DealProgram[] = [
     title: "AMD EPYC HIỆU NĂNG CAO - TIẾT KIỆM ĐẾN 81%",
     description:
       "Sở hữu ngay hạ tầng AMD EPYC hiệu năng cao, tiết kiệm đến 81% chi phí. Đăng ký từ 2 năm trở lên được tặng 1 năm sử dụng và 500GB S3 Storage. Trang bị SSD NVMe U.2 Gen4 tốc độ cao, phù hợp cho website traffic lớn, ứng dụng doanh nghiệp và hệ thống cần tài nguyên ổn định.",
-    note: "Có thể kết thúc sớm hơn dự kiến, do số lượng ưu đãi có hạn",
-    iconVariant: "cloud",
   },
   // {
   //   gid: 91,
@@ -212,8 +226,6 @@ export const deals: DealProgram[] = [
   //   title: 'DEDICATED SERVER CẤU HÌNH CAO – TẶNG SERVER KHI ĐĂNG KÝ 3 NĂM',
   //   description:
   //     'Tối ưu hiệu năng với Dedicated Server cấu hình cao, băng thông lớn, Anti DDoS và hạ tầng Datacenter đạt chuẩn. Toàn bộ tài nguyên dành riêng cho doanh nghiệp của bạn.',
-  //   note: 'Chương trình có thể kết thúc sớm do số lượng ưu đãi có hạn.',
-  //   iconVariant: 'cloud',
   // },
   {
     gid: 96,
@@ -232,11 +244,19 @@ export const deals: DealProgram[] = [
     featuredPid: 519,
     gridColumns: 3,
     eyebrow: "INTER DEDI POWER SERIES 2026",
+    navigationLabel: "Dedicated Server",
+    vpsCard: "server",
     title: "DEDICATED SERVER CẤU HÌNH CAO – TẶNG SERVER KHI ĐĂNG KÝ 3 NĂM",
-    description:
-      "Tối ưu hiệu năng với Dedicated Server cấu hình cao, băng thông lớn, Anti DDoS và hạ tầng Datacenter đạt chuẩn. Toàn bộ tài nguyên dành riêng cho doanh nghiệp của bạn.",
-    note: "Chương trình có thể kết thúc sớm do số lượng ưu đãi có hạn.",
-    iconVariant: "cloud",
+    description: {
+      highlights: [
+        { label: "Tài nguyên riêng", icon: "resources" },
+        { label: "Băng thông lớn", icon: "bandwidth" },
+        { label: "Anti-DDoS", icon: "antiDdos" },
+      ],
+      useCases: "ứng dụng doanh nghiệp và hệ thống cần máy chủ riêng.",
+      details:
+        "Máy chủ cấu hình cao đặt tại datacenter đạt chuẩn, toàn bộ tài nguyên dành riêng cho doanh nghiệp.",
+    },
   },
   {
     gid: 92,
@@ -246,8 +266,6 @@ export const deals: DealProgram[] = [
     title: "Hạ tầng mạnh mẽ - vận hành tự tin",
     description:
       "Tăng tốc website, app và hệ thống trực tuyến với giải pháp VPS AMD dùng CPU AMD 7H12 mạnh mẽ, SSD NVMe U.2 siêu tốc độ, cùng dung lượng băng thông không giới hạn. Cấu hình đa dạng từ cơ bản đến doanh nghiệp với mức chi phí tối ưu, phù hợp cho nhu cầu vận hành liên tục, xử lý đa tác vụ và mở rộng tài nguyên linh hoạt khi cần.",
-    note: "Ưu đãi áp dụng từ 25/05 đến 31/05/2026. Sau thời gian này, giá sẽ được điều chỉnh tăng 20%.",
-    iconVariant: "vps",
   },
   {
     gid: 95,
@@ -258,19 +276,28 @@ export const deals: DealProgram[] = [
     title: " CLOUD SERVER HIỆU NĂNG CAO - TIẾT KIỆM ĐẾN 80%",
     description:
       "Nâng tầm hạ tầng doanh nghiệp với Cloud Server thế hệ mới - tiết kiệm lên đến 80% chi phí và bảo đảm an toàn dữ liệu tuyệt đối trên hệ thống CEPH Storage cao cấp.",
-    note: "Có thể kết thúc sớm hơn dự kiến, do số lượng ưu đãi có hạn",
-    iconVariant: "cloud",
   },
   {
     gid: 89,
+    hidden: true,
     pricingPeriod: "quarterly",
     pricingPeriods: ["quarterly"],
+    gridColumns: 2,
     eyebrow: "VPS/Cloud Server - Best Value Plans",
+    navigationLabel: "Best Value Plans",
+    vpsCard: "server",
     title: "Hiệu năng vượt trội - tiết kiệm đến 60%",
-    description:
-      "Giải pháp VPS / Cloud Server cân bằng giữa hiệu năng và chi phí, phù hợp cho doanh nghiệp và cá nhân triển khai hệ thống linh hoạt. Dễ dàng vận hành các ứng dụng như Docker, n8n, OpenClaw, SQL, PHP hay .NET. Hạ tầng ổn định, tốc độ cao, hỗ trợ 24/7 giúp yên tâm mở rộng dự án và tối ưu hiệu suất lâu dài.",
-    note: "Chương trình có thể kết thúc sớm, do số lượng ưu đãi có hạn.",
-    iconVariant: "cloud",
+    description: {
+      highlights: [
+        { label: "Docker & n8n", icon: "automation" },
+        { label: "Hỗ trợ 24/7", icon: "support" },
+        { label: "Chu kỳ 3 tháng", icon: "billingCycle" },
+      ],
+      useCases:
+        "web app PHP, .NET, cơ sở dữ liệu SQL và quy trình tự động hóa.",
+      details:
+        "Chọn cấu hình theo ngân sách để đưa ứng dụng lên mạng hoặc chạy các công cụ như OpenClaw.",
+    },
   },
   {
     gid: 100,
@@ -282,19 +309,25 @@ export const deals: DealProgram[] = [
     title: "VPS PLATINUM HIỆU SUẤT CAO - SIÊU TIẾT KIỆM",
     description:
       "Bứt phá hiệu suất với INTER PLATINUM SERIES 2026 với nền tảng hạ tầng CPU Intel Platinum, SSD NVMe U.2 tốc độ cao và đường truyền 300 Mbps. Cấu hình mạnh, tài nguyên lớn, băng thông không giới hạn, giữ nguyên giá khi gia hạn, đáp ứng hiệu năng từ website, ứng dụng đến các hệ thống doanh nghiệp.",
-    note: "Chương trình có thể kết thúc sớm, do số lượng ưu đãi có hạn.",
-    iconVariant: "vps",
   },
   {
     gid: 87,
     pricingPeriods: ["annually", "biennially", "triennially"],
     featuredIndex: 1,
     eyebrow: "VPS Hiệu Năng Cao Cho Developer & Business",
+    navigationLabel: "VPS Premium",
+    vpsCard: "server",
     title: "Hiệu năng vượt trội - tối ưu chi phí",
-    description:
-      "Các gói VPS Premium chạy trên CPU Intel Xeon Scalable mạnh mẽ ổn định, SSD NVMe U.2 tốc độ cao, IPv4 riêng, băng thông không giới hạn và full root access. Hỗ trợ Linux & Windows, tự động khởi tạo ngay sau khi thanh toán, phù hợp cho developer, startup và doanh nghiệp cần triển khai web server, phần mềm doanh nghiệp hoặc tools tùy chỉnh.",
-    note: "Chương trình có thể kết thúc sớm, do số lượng ưu đãi có hạn.",
-    iconVariant: "vps",
+    description: {
+      highlights: [
+        { label: "Toàn quyền quản trị", icon: "access" },
+        { label: "IPv4 riêng", icon: "ipv4" },
+        { label: "Băng thông không giới hạn", icon: "unlimitedBandwidth" },
+      ],
+      useCases: "web server, phần mềm nội bộ và công cụ tùy chỉnh.",
+      details:
+        "Dùng Intel Xeon Scalable và SSD NVMe U.2. VPS tự khởi tạo sau thanh toán, hỗ trợ Linux và Windows.",
+    },
   },
   {
     gid: 97,
@@ -305,10 +338,12 @@ export const deals: DealProgram[] = [
     title: "CLOUD SERVER HIỆU NĂNG CAO - TIẾT KIỆM ĐẾN 81%",
     description:
       "Tăng cường hiệu suất website, ứng dụng và hệ thống với Cloud Server hiệu năng cao, lưu trữ NVMe U.2 cùng đường truyền ổn định 300–400 Mbps. An toàn dữ liệu nhờ cơ chế lưu trữ phân tán, HA sẵn sàng cao giúp uptime 99.99%. Gia hạn không tăng giá — tối ưu chi phí, an tâm vận hành dài hạn.",
-    note: "Chương trình có thể kết thúc sớm, do số lượng ưu đãi có hạn.",
-    iconVariant: "cloud",
   },
 ];
+
+export const visibleDeals = GID_ORDER.flatMap((gid) =>
+  deals.filter((deal) => deal.gid === gid && !deal.hidden),
+);
 
 export const press: PressItem[] = [
   {
@@ -421,67 +456,53 @@ export const PRESS: PressArticle[] = [
 
 export const faqs = [
   [
-    "VPS là gì?",
-    "VPS là máy chủ ảo được chia tài nguyên riêng từ một máy chủ vật lý. Người dùng có CPU, RAM, ổ cứng và hệ điều hành riêng, có thể cài đặt website, ứng dụng, database hoặc phần mềm theo nhu cầu.",
+    "Nên chọn cấu hình VPS nào cho WordPress, WooCommerce hoặc Docker?",
+    "Với website giới thiệu, hãy chọn gói đủ RAM và dung lượng cho mã nguồn, cơ sở dữ liệu và tệp tải lên. Với WooCommerce hoặc nhiều ứng dụng chạy bằng Docker, cần tính thêm CPU và RAM cho các tác vụ chạy cùng lúc, như xử lý đơn hàng, truy vấn cơ sở dữ liệu hoặc chạy tác vụ nền.\n\n" +
+      "Nếu đang chuyển từ máy chủ khác, hãy dựa vào mức dùng CPU và RAM vào giờ cao điểm, dung lượng đã sử dụng và tốc độ tăng dữ liệu. Chừa thêm tài nguyên cho thời điểm đông người truy cập và các lần cập nhật.",
   ],
   [
-    "Cloud Server là gì?",
-    "Cloud Server là máy chủ ảo chạy trên nền tảng điện toán đám mây. Dịch vụ này phù hợp khi bạn cần hạ tầng ổn định, dễ mở rộng tài nguyên và hạn chế rủi ro phụ thuộc vào một máy chủ đơn lẻ.",
+    "Khi nào nên thuê máy chủ riêng thay vì VPS?",
+    "Hãy cân nhắc máy chủ riêng khi cần tài nguyên phần cứng dành riêng cho cơ sở dữ liệu lớn, hệ thống ERP hoặc ứng dụng chạy tải cao trong thời gian dài. Với website và ứng dụng nhỏ có mức sử dụng ổn định, VPS thường dễ bắt đầu với ngân sách thấp hơn.\n\n" +
+      "Trước khi quyết định, hãy so sánh tổng chi phí theo cùng chu kỳ và kiểm tra các hạng mục bạn cần, như dung lượng lưu trữ, cổng mạng, sao lưu và phạm vi hỗ trợ vận hành.",
   ],
   [
-    "VPS và Cloud Server khác nhau như thế nào?",
-    "VPS thường phù hợp với nhu cầu cố định và chi phí tối ưu. Cloud Server phù hợp hơn khi hệ thống cần mở rộng linh hoạt, vận hành ổn định hơn và có yêu cầu cao về khả năng sẵn sàng.",
+    "Giá trên thẻ là giá mỗi tháng hay tổng tiền phải trả?",
+    "Với các gói VPS trên Canh Me, số tiền ghi kèm “/năm”, “/2 năm” hoặc “/3 năm” là tổng giá của chu kỳ đã chọn. Ví dụ, nếu thẻ hiển thị 2.400.000 đồng/2 năm, số tiền cho chu kỳ 24 tháng là 2.400.000 đồng.\n\n" +
+      "Với máy chủ riêng, giá chính trên thẻ là mức quy đổi theo tháng. Hãy xem dòng “Thanh toán” bên dưới để biết số tiền của cả chu kỳ, rồi đối chiếu với tổng tiền ở trang đặt hàng.",
   ],
   [
-    "Nên thuê VPS hay Cloud Server cho website doanh nghiệp?",
-    "Nếu website có lưu lượng vừa phải, cấu hình ổn định và cần tiết kiệm chi phí, VPS là lựa chọn hợp lý. Nếu website bán hàng, hệ thống nội bộ hoặc ứng dụng có lượng truy cập biến động, Cloud Server sẽ phù hợp hơn.",
+    "Nên đăng ký 1 năm, 2 năm hay 3 năm?",
+    "Chu kỳ 1 năm phù hợp khi bạn muốn đánh giá lại cấu hình sau năm đầu hoặc cần giữ ngân sách linh hoạt. Nếu nhu cầu đã ổn định, hãy so sánh thêm giá 2 và 3 năm để xem mức tiết kiệm có phù hợp với khoản tiền cần trả trước hay không.\n\n" +
+      "Để so sánh công bằng, hãy chia tổng giá từng chu kỳ cho 12, 24 hoặc 36 tháng. Sau đó kiểm tra giá gia hạn và chi phí nâng cấp nếu dự kiến cần thêm tài nguyên trong thời gian sử dụng.",
   ],
   [
-    "Thuê VPS cần quan tâm thông số nào nhất?",
-    "Nên xem trước CPU, RAM, dung lượng SSD/NVMe, băng thông, Network Port, vị trí máy chủ, hệ điều hành hỗ trợ và chính sách backup. Với website nhiều truy cập, RAM, tốc độ ổ cứng và Network Port là các yếu tố rất quan trọng.",
+    "Nếu giá trên Canh Me khác giá ở trang đặt hàng thì sao?",
+    "Trước khi thanh toán, hãy đối chiếu tên gói, chu kỳ, cấu hình, dịch vụ bổ sung đã chọn và mã ưu đãi nếu có. Kiểm tra tổng tiền trên đơn và xem ưu đãi còn hiệu lực hay đã hết số lượng.\n\n" +
+      "Nếu vẫn có chênh lệch, hãy gửi tên gói, chu kỳ, ảnh giá trên Canh Me và mã đơn hàng nếu đã tạo để InterData kiểm tra. Chỉ thanh toán sau khi bạn đã xác nhận được số tiền và quyền lợi áp dụng.",
   ],
   [
-    "Bao nhiêu RAM là đủ để chạy website WordPress?",
-    "Website WordPress cơ bản có thể bắt đầu từ 2GB RAM. Website có WooCommerce, nhiều plugin hoặc lượng truy cập cao nên dùng từ 4GB RAM trở lên để giảm lỗi quá tải và cải thiện tốc độ phản hồi.",
+    "Có thể dùng ưu đãi cho dịch vụ đang dùng hoặc kết hợp thêm mã giảm giá không?",
+    "Hãy xem điều kiện của từng chương trình để biết ưu đãi dành cho đăng ký mới, gia hạn hay cả hai. Nếu muốn áp dụng cho dịch vụ đang dùng, hãy gửi mã dịch vụ và tên chương trình để InterData kiểm tra trước khi tạo đơn mới.\n\n" +
+      "Nếu có thêm mã giảm giá, hãy kiểm tra chương trình có cho phép kết hợp hay không. Khi nhập mã ở trang đặt hàng, hãy xác nhận khoản giảm thực tế đã hiển thị trên đơn trước khi thanh toán.",
   ],
   [
-    "Network Port ảnh hưởng gì đến tốc độ VPS?",
-    "Network Port là giới hạn tốc độ kết nối mạng của máy chủ. Port cao giúp truyền dữ liệu tốt hơn khi website có nhiều người truy cập, tải file lớn hoặc chạy ứng dụng cần băng thông ổn định.",
+    "Giá gia hạn có bằng giá đăng ký ban đầu không?",
+    "Giá gia hạn phụ thuộc vào gói và điều kiện ưu đãi. Nếu gói ghi “Gia hạn không đổi giá”, hãy kiểm tra điều kiện đó áp dụng cho cấu hình và chu kỳ nào, đặc biệt khi bạn dự định đổi kỳ thanh toán hoặc nâng cấu hình.\n\n" +
+      "Nếu trang đặt hàng chưa nêu rõ, hãy nhờ InterData xác nhận số tiền cho kỳ gia hạn tiếp theo trước khi mua. Khi so sánh hai gói, nên tính cả chi phí kỳ đầu và kỳ gia hạn.",
   ],
   [
-    "Ổ cứng NVMe khác gì SSD thông thường?",
-    "NVMe có tốc độ đọc ghi và độ trễ tốt hơn SSD SATA thông thường. Với website, database hoặc ứng dụng cần xử lý nhiều truy vấn, NVMe giúp giảm thời gian tải và cải thiện hiệu năng tổng thể.",
+    "Sau khi thanh toán, khi nào tôi nhận được thông tin máy chủ?",
+    "Với VPS được khởi tạo tự động, InterData gửi thông tin quản trị qua email sau khi hệ thống xác nhận thanh toán thành công. Nếu thuê máy chủ riêng hoặc đặt cấu hình cần kiểm tra trước khi bàn giao, hãy xác nhận thời gian dự kiến khi đặt hàng.\n\n" +
+      "Nếu đã thanh toán mà chưa thấy thông tin, hãy kiểm tra trạng thái hóa đơn trong tài khoản và thư mục thư rác. Khi liên hệ hỗ trợ, hãy cung cấp mã hóa đơn hoặc mã đơn hàng để InterData tra cứu.",
   ],
   [
-    "VPS có dùng được cho website nhiều traffic không?",
-    "Có, nhưng cần chọn đúng cấu hình. Website nhiều traffic nên ưu tiên CPU mạnh, RAM đủ lớn, ổ NVMe, Network Port cao và có cấu hình cache phù hợp để tránh nghẽn tài nguyên vào giờ cao điểm.",
+    "Cần chuẩn bị gì nếu muốn chuyển website sang gói mới?",
+    "Trước khi mua, hãy kiểm tra phiên bản phần mềm, dung lượng dữ liệu và các dịch vụ đang chạy, như cơ sở dữ liệu, email hoặc tác vụ theo lịch. Nếu cần hỗ trợ chuyển dữ liệu, hãy hỏi trước về phạm vi hỗ trợ, chi phí và thời gian dự kiến.\n\n" +
+      "Hãy sao lưu và thử khôi phục trên máy chủ mới trước khi đổi DNS. Với website bán hàng, nên chọn khung giờ ít giao dịch và kiểm tra đơn hàng, thanh toán, email sau khi chuyển. Giữ máy chủ cũ cho đến khi xác nhận hệ thống mới hoạt động ổn định.",
   ],
   [
-    "Có được toàn quyền quản trị VPS hoặc Cloud Server không?",
-    "Có. Khách hàng thường được cấp quyền root với Linux hoặc Administrator với Windows để chủ động cài đặt phần mềm, cấu hình bảo mật, quản lý dữ liệu và triển khai ứng dụng.",
-  ],
-  [
-    "InterData hỗ trợ những hệ điều hành nào?",
-    "InterData hỗ trợ các hệ điều hành phổ biến như Ubuntu, Debian, AlmaLinux, CentOS/Rocky Linux tùy thời điểm, cùng Windows Server cho những nhu cầu cần môi trường Windows.",
-  ],
-  [
-    "Sau khi thanh toán bao lâu thì dịch vụ được kích hoạt?",
-    "Thông thường dịch vụ được kích hoạt sau khi hệ thống ghi nhận thanh toán thành công. Một số cấu hình đặc biệt hoặc chương trình ưu đãi có thể cần thêm thời gian kiểm tra trước khi bàn giao.",
-  ],
-  [
-    "Có thể nâng cấp CPU, RAM hoặc dung lượng sau này không?",
-    "Có. Khi nhu cầu tăng, khách hàng có thể nâng cấp tài nguyên theo chính sách của từng dòng dịch vụ. Nên trao đổi trước với kỹ thuật nếu hệ thống đang chạy production để hạn chế gián đoạn.",
-  ],
-  [
-    "Dữ liệu trên VPS có được sao lưu tự động không?",
-    "Backup phụ thuộc vào gói dịch vụ và cấu hình khách hàng chọn. Với dữ liệu quan trọng, nên chủ động thiết lập backup định kỳ, lưu bản sao ngoài máy chủ chính và kiểm tra khả năng khôi phục.",
-  ],
-  [
-    "InterData có hỗ trợ kỹ thuật 24/7 không?",
-    "Có. InterData hỗ trợ kỹ thuật 24/7 qua các kênh chăm sóc khách hàng chính thức. Đội kỹ thuật có thể hỗ trợ các vấn đề liên quan đến hạ tầng, kết nối, vận hành và xử lý sự cố dịch vụ.",
-  ],
-  [
-    "Làm sao chọn được gói VPS hoặc Cloud Server phù hợp?",
-    "Hãy bắt đầu từ nhu cầu thực tế: loại website hoặc ứng dụng, lượng truy cập, dung lượng dữ liệu, phần mềm cần chạy, ngân sách và mức độ quan trọng của uptime. Nếu chưa chắc cấu hình, nên chọn gói vừa đủ và giữ khả năng nâng cấp.",
+    "Sau khi mua có thể nâng cấp CPU, RAM hoặc dung lượng ổ đĩa không?",
+    "Khả năng nâng cấp tùy dòng dịch vụ và cấu hình đang dùng. Nếu dự kiến tăng lưu lượng hoặc triển khai thêm ứng dụng, hãy hỏi trước giới hạn nâng cấp của gói và chi phí phát sinh trong chu kỳ hiện tại.\n\n" +
+      "Với hệ thống đang phục vụ khách hàng, hãy xác nhận có cần khởi động lại hoặc chuyển máy không, thời gian gián đoạn dự kiến và giá ưu đãi có còn áp dụng sau khi nâng cấp hay không.",
   ],
 ] as const;

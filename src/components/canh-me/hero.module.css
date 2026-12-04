@@ -1,0 +1,360 @@
+.hero {
+  --hero-amber: #ffbc42;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: #f8fbff;
+  background:
+    radial-gradient(ellipse at 77% 52%, #102d51, transparent 60%), #081426;
+  border-bottom: 1px solid #29486c;
+}
+
+.hero::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  background:
+    linear-gradient(#70b6ff1a 1px, transparent 1px),
+    linear-gradient(90deg, #70b6ff1a 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 28% 100%, #000 7%, transparent 71%);
+}
+
+.inner {
+  display: grid;
+  grid-template:
+    "intro artwork" auto
+    "actions artwork" auto
+    / minmax(0, 11fr) minmax(0, 13fr);
+  align-content: center;
+  column-gap: clamp(12px, 2vw, 28px);
+  min-height: clamp(420px, 38vw, 570px);
+  padding-block: 24px;
+}
+
+.intro {
+  grid-area: intro;
+  align-self: end;
+  padding-top: 24px;
+}
+
+.eyebrow {
+  margin-bottom: 14px;
+}
+
+.intro h1 {
+  margin: 0;
+  font-family:
+    "Be Vietnam Pro Canh Me ExtraBold", "Be Vietnam Pro", Arial, sans-serif;
+  font-size: clamp(58px, 7.35vw, 108px);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.065em;
+  text-transform: uppercase;
+}
+
+.subtitle {
+  display: block;
+  margin-top: 14px;
+  color: #e7f3ff;
+  font-family: "Be Vietnam Pro", Arial, sans-serif;
+  font-size: clamp(20px, 2.1vw, 30px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: normal;
+  text-transform: none;
+  text-wrap: balance;
+}
+
+.description {
+  max-width: 36ch;
+  margin: 10px 0 0;
+  color: #b7c8dc;
+  font-size: clamp(14px, 1.25vw, 16px);
+  line-height: 1.6;
+}
+
+.actions {
+  grid-area: actions;
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-block: 25px 24px;
+}
+
+.actions a {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 15px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.actions svg {
+  flex-shrink: 0;
+}
+
+.primary {
+  color: #201406;
+  background: var(--hero-amber);
+}
+
+.primary:hover {
+  background: #ffd076;
+}
+
+.actions .secondary {
+  color: #e7f3ff;
+  border-color: #48617b;
+}
+
+.secondary:hover {
+  background: #173150;
+}
+
+.visual {
+  position: relative;
+  grid-area: artwork;
+  align-self: center;
+  min-width: 0;
+}
+
+.artwork {
+  display: block;
+  width: 100%;
+  height: auto;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 13% 87%, transparent),
+    linear-gradient(0deg, transparent, #000 13% 91%, transparent);
+  mask-composite: intersect;
+}
+
+.vouchers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ticket {
+  mask-image:
+    radial-gradient(circle var(--notch) at left center, transparent 90%, #000),
+    radial-gradient(circle var(--notch) at right center, transparent 90%, #000);
+  mask-composite: intersect;
+}
+
+.ticket::after {
+  border-left: 1px dashed currentColor;
+  content: "";
+  opacity: 0.48;
+}
+
+.voucher {
+  --notch: clamp(4px, 0.65vw, 8px);
+  position: absolute;
+  display: grid;
+  width: var(--size);
+  aspect-ratio: 1.85;
+  align-items: center;
+  grid-template-columns: 70% 30%;
+  justify-items: center;
+  rotate: var(--tilt);
+  border: 1px solid #fff5;
+  border-radius: 10%;
+  background: linear-gradient(135deg, var(--light), var(--dark));
+  color: var(--ink, #31180a);
+  filter: blur(var(--blur));
+  opacity: var(--alpha);
+}
+
+.voucher::after {
+  justify-self: start;
+  height: 72%;
+}
+
+.voucher svg {
+  width: 38%;
+  height: auto;
+  stroke-width: 2.2;
+}
+
+.upperLeft {
+  --size: clamp(36px, 6.2vw, 78px);
+  --tilt: -24deg;
+  --drift: 8px;
+  --blur: 0.8px;
+  --alpha: 0.78;
+  --light: #ffe99b;
+  --dark: #f89729;
+  --duration: 4.8s;
+  --delay: -0.8s;
+  left: 11%;
+  top: 19%;
+}
+
+.right {
+  --size: clamp(32px, 5.5vw, 68px);
+  --tilt: 22deg;
+  --drift: -7px;
+  --blur: 1.6px;
+  --alpha: 0.64;
+  --light: #aedfff;
+  --dark: #438cff;
+  --ink: #102c58;
+  --duration: 5.5s;
+  --delay: -2.5s;
+  right: 4%;
+  top: 44%;
+}
+
+.foreground {
+  --size: clamp(52px, 9vw, 112px);
+  --tilt: -32deg;
+  --drift: 11px;
+  --blur: 2.2px;
+  --alpha: 0.83;
+  --light: #ffd58f;
+  --dark: #ff753c;
+  --duration: 3.9s;
+  --delay: -1.7s;
+  left: 4%;
+  bottom: 21%;
+}
+
+.lowerRight {
+  --size: clamp(38px, 6vw, 80px);
+  --tilt: 16deg;
+  --drift: -9px;
+  --blur: 1.2px;
+  --alpha: 0.73;
+  --light: #ffb575;
+  --dark: #f65245;
+  --duration: 4.6s;
+  --delay: -3.2s;
+  right: 7%;
+  bottom: 30%;
+}
+
+.nearBase {
+  --size: clamp(52px, 8vw, 104px);
+  --tilt: -18deg;
+  --drift: -10px;
+  --blur: 1.9px;
+  --alpha: 0.82;
+  --light: #ffe9a3;
+  --dark: #ff9a40;
+  --duration: 4.2s;
+  --delay: -1.2s;
+  right: 1%;
+  bottom: 11%;
+}
+
+.savings {
+  --notch: clamp(5px, 0.65vw, 9px);
+  position: absolute;
+  top: 8%;
+  right: 3%;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 8px 26px 8px 15px;
+  border: 1px solid #ff9da4;
+  border-radius: 8px;
+  background: linear-gradient(
+    150deg,
+    var(--canh-me-promo-red),
+    var(--canh-me-promo-red-deep)
+  );
+  color: #fff;
+  text-align: center;
+}
+
+.savings::after {
+  position: absolute;
+  inset: 5px 16px 5px auto;
+}
+
+.savings span {
+  font-size: clamp(9px, 1.05vw, 13px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+}
+
+.savings strong {
+  font-size: clamp(24px, 3.3vw, 46px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .voucher {
+    animation: voucherFloat var(--duration) ease-in-out var(--delay) infinite
+      alternate;
+  }
+
+  @keyframes voucherFloat {
+    from {
+      translate: 0 4px;
+    }
+
+    to {
+      translate: var(--drift) -12px;
+      rotate: calc(var(--tilt) + 12deg);
+    }
+  }
+}
+
+@media (max-width: 739px) {
+  .inner {
+    grid-template-areas: "intro" "actions" "artwork";
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-block: 36px 10px;
+  }
+
+  .intro {
+    padding-top: 0;
+  }
+
+  .intro h1 {
+    font-size: clamp(52px, 12vw, 80px);
+  }
+
+  .actions {
+    padding-block: 16px 0;
+  }
+
+  .visual {
+    justify-self: center;
+    width: min(100%, 500px);
+  }
+
+  .savings {
+    right: 0;
+    padding: 6px 19px 6px 10px;
+  }
+
+  .savings::after {
+    right: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .actions {
+    gap: 8px;
+  }
+
+  .actions a {
+    gap: 6px;
+    padding-inline: 11px;
+  }
+}

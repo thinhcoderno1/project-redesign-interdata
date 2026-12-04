@@ -4,7 +4,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
-  CircleHelp,
   Cloud,
   Gift,
   RefreshCw,
@@ -27,6 +26,7 @@ import { BlackFridayBestPlans } from "./black-friday-best-plans";
 import { BuyTwoGetOne } from "./buy-two-get-one";
 import { CouponCopyButton } from "./coupon-copy-button";
 import { EyebrowBadge } from "./eyebrow-badge";
+import { FaqSection } from "./faq-section";
 import { FlashSaleOffers } from "./flash-sale-offers";
 import { PromotionGroupsCta } from "./promotion-groups-cta";
 import { useFlashSaleVisibility } from "./use-flash-sale-visibility";
@@ -354,53 +354,12 @@ export function BlackFridayPage({
           secondaryAction={{ label: "Xem lại Best Plans", href: "#best-plans" }}
         />
       </div>
-      <section
+      <FaqSection
         id="black-friday-faq"
-        className={styles.faqSection}
-        aria-labelledby="black-friday-faq-title"
-      >
-        <div className="container">
-          <div className={styles.faqPanel}>
-            <div className={`${styles.sectionHeading} ${styles.faqHeading}`}>
-              <EyebrowBadge icon={CircleHelp} className={styles.sectionEyebrow}>
-                HỖ TRỢ KHÁCH HÀNG
-              </EyebrowBadge>
-              <h2 id="black-friday-faq-title">
-                Câu hỏi thường gặp<span className={styles.faqTitleDot}>.</span>
-              </h2>
-              <p>Giải đáp về ưu đãi Black Friday và gia hạn dịch vụ.</p>
-            </div>
-            <div className={styles.faqList}>
-              {[blackFridayFaqs.slice(0, 4), blackFridayFaqs.slice(4)].map(
-                (column, index) => (
-                  <div className={styles.faqColumn} key={index}>
-                    {column.map((item) => (
-                      <details className={styles.faqItem} key={item.question}>
-                        <summary>
-                          <h3>{item.question}</h3>
-                          <span
-                            className={styles.faqToggle}
-                            aria-hidden="true"
-                          />
-                        </summary>
-                        <div className={styles.faqAnswer}>
-                          <p>{item.answer}</p>
-                          {item.action && (
-                            <a href={item.action.href}>
-                              {item.action.label}
-                              <ArrowRight size={16} aria-hidden="true" />
-                            </a>
-                          )}
-                        </div>
-                      </details>
-                    ))}
-                  </div>
-                ),
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
+        headingId="black-friday-faq-title"
+        description="Giải đáp về ưu đãi Black Friday và gia hạn dịch vụ."
+        items={blackFridayFaqs}
+      />
       {children}
     </main>
   );

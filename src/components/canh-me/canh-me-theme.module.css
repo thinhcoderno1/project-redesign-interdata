@@ -7,6 +7,10 @@
 }
 
 .theme {
+  --canh-me-eyebrow-background: var(--brand-primary);
+  --canh-me-promo-red: #cf2638;
+  --canh-me-promo-red-deep: #a91029;
+  --canh-me-promo-red-light: #ed6271;
   color: #f8fbff;
   background:
     radial-gradient(
@@ -17,72 +21,124 @@
     #070d1a;
   overflow: clip;
 }
-.theme.theme :global(.cm-hero-inner) {
-  width: min(1248px, calc(100% - 96px));
-  margin-inline: auto;
+.bundlePalette {
+  --buy-two-heading-accent: var(--canh-me-promo-red-light);
+  --buy-two-vps-accent: var(--canh-me-promo-red);
+  --buy-two-vps-ink: var(--canh-me-promo-red-deep);
+  --buy-two-vps-tint: var(--error-surface);
 }
 .theme.theme :global(.cm-section) {
   width: min(1248px, calc(100% - 96px));
   margin-inline: auto;
 }
-.theme.theme :global(.cm-section.cm-hotdeals) {
+.theme.theme :global(.cm-section.cm-hotdeals),
+.theme.theme :global(.cm-zalo-section) {
   width: min(1344px, calc(100% - 48px));
+  margin-inline: auto;
 }
-.theme.theme :global(.cm-hero h1) {
-  font-family:
-    "Be Vietnam Pro Canh Me ExtraBold", "Be Vietnam Pro", Arial, sans-serif;
-  font-size: clamp(32px, 3.35vw, 51px);
-  font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: -0.045em;
+.theme :global(.cm-zalo-section > .container) {
+  width: 100%;
 }
-.theme.theme :global(.cm-hero-copy p) {
-  font-size: 17px;
+.theme .closingFaq,
+.theme .closingInfo {
+  --canh-me-focus-color: var(--brand-primary);
+  background-color: transparent;
 }
-.theme.theme :global(.cm-hero-badge) {
-  border-radius: 6px;
-  border-width: 1px;
-  border-style: solid;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.5;
-  letter-spacing: 0.04em;
-  padding: 5px 10px;
+.theme .closingFaq {
+  --closing-glow-y: 380px;
 }
-.theme.theme :global(.cm-pill) {
-  border-radius: 6px;
-  border-width: 1px;
-  border-style: solid;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.5;
-  letter-spacing: 0.04em;
-  padding: 5px 10px;
+.theme :global(.cm-hotdeals) {
+  --offers-background-fade: linear-gradient(
+    transparent,
+    #000 110px calc(100% - 120px),
+    transparent
+  );
+  position: relative;
+  isolation: isolate;
 }
-.theme.theme :global(.cm-program-eyebrow) {
-  border-radius: 6px;
-  border-width: 1px;
-  border-style: solid;
-  font-size: clamp(0.9375rem, 0.8125rem + 0.625vw, 1.25rem);
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: 0.025em;
-  text-wrap: balance;
-  padding: 5px 10px;
+.theme :global(.cm-hotdeals)::before,
+.theme :global(.cm-hotdeals)::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(50% - 50vw);
+  z-index: -1;
+  pointer-events: none;
+}
+.theme :global(.cm-hotdeals)::before {
+  background:
+    radial-gradient(
+      ellipse min(59vw, 850px) 445px at 7% 220px,
+      #2169ff38,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse min(45vw, 620px) 295px at 91% 320px,
+      #6150ed31,
+      transparent 80%
+    ),
+    radial-gradient(
+      ellipse min(38vw, 520px) 510px at 93% 19%,
+      #6150ed32,
+      transparent 80%
+    ),
+    radial-gradient(
+      ellipse min(50vw, 720px) 360px at 12% 40%,
+      #277afe33,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse min(45vw, 590px) 580px at 88% 58%,
+      #284dee3b,
+      transparent 82%
+    ),
+    radial-gradient(
+      ellipse min(43vw, 530px) 320px at 14% 74%,
+      #764ae32b,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse min(58vw, 800px) 430px at 92% 91%,
+      #1686e832,
+      transparent 80%
+    );
+  mask-image: var(--offers-background-fade);
+}
+.theme :global(.cm-hotdeals)::after {
+  background: linear-gradient(115deg, #5d88ff, #79baff 52%, #9b84ff);
+  mask-image:
+    url("/images/home/infrastructure-data-wave.svg"),
+    var(--offers-background-fade);
+  mask-size:
+    max(1600px, 100%) auto,
+    100% 100%;
+  mask-position: center top;
+  mask-repeat: repeat-y, no-repeat;
+  mask-composite: intersect;
+}
+
+@media (max-width: 639px) {
+  .theme :global(.cm-hotdeals)::after {
+    mask-size:
+      900px auto,
+      100% 100%;
+  }
+}
+
+.communityPattern {
+  --grid-size: clamp(24px, 2.8vw, 40px);
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image:
+    linear-gradient(90deg, #a9d8ff38 1px, transparent 1px),
+    linear-gradient(#a9d8ff38 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  background-position: center;
+  mask-image: radial-gradient(ellipse farthest-side, transparent 20%, #000);
+  pointer-events: none;
 }
 .theme.theme :global(.cm-section-heading h2) {
-  font-size: clamp(28px, 3.1vw, 40px);
-  font-weight: 800;
-  line-height: 1.3;
-  letter-spacing: -0.04em;
-}
-.theme.theme :global(.cm-zalo-content h2) {
-  font-size: clamp(28px, 3.1vw, 40px);
-  font-weight: 800;
-  line-height: 1.3;
-  letter-spacing: -0.04em;
-}
-.theme.theme :global(.cm-info-card h2) {
   font-size: clamp(28px, 3.1vw, 40px);
   font-weight: 800;
   line-height: 1.3;
@@ -91,59 +147,7 @@
 .theme.theme :global(.cm-section-heading p) {
   font-size: 17px;
 }
-.theme.theme :global(.cm-program-intro) {
-  border-radius: 20px;
-  border-width: 1px;
-  border-style: solid;
-}
-.theme.theme :global(.cm-zalo-card) {
-  border-radius: 20px;
-  border-width: 1px;
-  border-style: solid;
-}
-.theme.theme :global(.cm-info-card) {
-  border-radius: 20px;
-  border-width: 1px;
-  border-style: solid;
-}
-.theme.theme :global(.cm-program-subheadline) {
-  font-size: clamp(21px, 2.2vw, 28px);
-  line-height: 1.4;
-}
-.theme.theme :global(.cm-program-copy) {
-  min-width: 0;
-}
-.theme.theme :global(.cm-program-countdown) {
-  max-width: 100%;
-  min-width: 0;
-}
-.theme.theme :global(.cm-program-copy > p:not(.cm-program-subheadline)) {
-  font-size: 16px;
-  line-height: 1.8;
-}
-.theme.theme :global(.cm-zalo-content p) {
-  font-size: 16px;
-  line-height: 1.8;
-}
-.theme.theme :global(.cm-info-sapo) {
-  font-size: 16px;
-  line-height: 1.8;
-}
-.theme.theme :global(.cm-info-body p) {
-  font-size: 16px;
-  line-height: 1.8;
-}
-.theme.theme :global(.cm-program-icon) {
-  filter: none;
-}
-.theme.theme :global(.cm-period-tabs button) {
-  border-radius: 8px;
-  min-height: 44px;
-  border-width: 1px;
-  border-style: solid;
-  font-weight: 600;
-}
-.theme.theme :global(.cm-deal-grid .cm-deal-card:nth-child(n)) {
+.theme.theme :global(.cm-standard-grid .cm-standard-card:nth-child(n)) {
   border-radius: 16px;
   border-width: 1px;
   border-style: solid;
@@ -152,19 +156,22 @@
 @media (max-width: 639px) {
   .theme
     :global(
-      .cm-deal-grid[data-pricing-slider] > .cm-deal-card:not(.is-featured)
+      .cm-standard-grid[data-pricing-slider]
+        > .cm-standard-card:not(.is-featured)
     ) {
     margin-top: 0;
   }
   .theme
-    :global(.cm-deal-grid[data-pricing-slider] > .cm-deal-card.is-featured) {
+    :global(
+      .cm-standard-grid[data-pricing-slider] > .cm-standard-card.is-featured
+    ) {
     transform: none;
   }
 }
-.theme.theme :global(.cm-deal-grid .cm-deal-card h3) {
+.theme.theme :global(.cm-standard-grid .cm-standard-card h3) {
   font-weight: 800;
 }
-.theme.theme :global(.cm-deal-grid .cm-price) {
+.theme.theme :global(.cm-standard-grid .cm-standard-price) {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -172,87 +179,19 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.theme.theme :global(.cm-price-summary) {
+.theme.theme :global(.cm-standard-card .cm-price-summary) {
   color: #b8c4d6;
   font-size: 12px;
   line-height: 1.5;
   margin-bottom: 14px;
 }
-.theme.theme :global(.cm-hero-actions a) {
+.theme.theme :global(.cm-standard-grid .cm-standard-card a) {
   border-radius: 8px;
   border-width: 1px;
   border-style: solid;
   min-height: 48px;
   font-weight: 700;
   transition: background-color 0.2s ease;
-}
-.theme.theme :global(.cm-deal-grid .cm-deal-card a) {
-  border-radius: 8px;
-  border-width: 1px;
-  border-style: solid;
-  min-height: 48px;
-  font-weight: 700;
-  transition: background-color 0.2s ease;
-}
-.theme.theme :global(.cm-zalo-button) {
-  border-radius: 8px;
-  border-width: 1px;
-  border-style: solid;
-  min-height: 48px;
-  font-weight: 700;
-  transition: background-color 0.2s ease;
-}
-.theme.theme :global(.cm-info-toggle) {
-  border-radius: 8px;
-  border-width: 1px;
-  border-style: solid;
-  min-height: 48px;
-  font-weight: 700;
-  transition: background-color 0.2s ease;
-}
-.theme.theme :global(.cm-faq-item) {
-  background: rgba(16, 37, 68, 0.82);
-  border: 1px solid rgba(255, 106, 0, 0.2);
-  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.22);
-  border-radius: 12px;
-}
-.theme :global(.cm-faq-grid) {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 16px;
-}
-.theme.theme :global(.cm-faq + .cm-info-section) {
-  padding-top: clamp(32px, 4vw, 56px);
-}
-.theme.theme :global(.cm-faq-item summary) {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 20px;
-  min-height: 72px;
-  color: #f8fbff;
-  font-weight: 700;
-  font-size: 16px;
-  line-height: 1.6;
-  cursor: pointer;
-  list-style: none;
-}
-.theme.theme :global(.cm-faq-item summary::-webkit-details-marker) {
-  display: none;
-}
-.theme.theme :global(.cm-faq-item summary span) {
-  color: #ffb000;
-  font-size: 24px;
-}
-.theme.theme :global(.cm-faq-item[open] summary span) {
-  transform: rotate(45deg);
-}
-.theme.theme :global(.cm-faq-item p) {
-  color: #aab8cc;
-  padding: 0 20px 20px;
-  line-height: 1.8;
 }
 .theme.theme :global(.cm-pricing-unavailable) {
   padding: 24px;
@@ -261,45 +200,22 @@
   color: #b8c4d6;
 }
 @media (max-width: 959px) {
-  .theme.theme :global(.cm-hero-inner) {
-    width: calc(100% - 48px);
-  }
   .theme.theme :global(.cm-section) {
     width: calc(100% - 48px);
   }
 }
+@media (max-width: 800px) {
+  .theme .closingFaq :global(details > :is(summary, div)) {
+    padding-inline-end: clamp(24px, 7vw, 34px);
+  }
+}
 @media (max-width: 600px) {
-  .theme :global(.cm-faq-grid) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .theme.theme :global(.cm-program-intro) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .theme.theme :global(.cm-program-countdown) {
-    border-radius: 12px;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .theme.theme :global(.cm-program-countdown-label) {
-    width: 100%;
-  }
-  .theme.theme :global(.cm-program-countdown-time) {
-    min-width: 0;
-  }
-  .theme.theme :global(.cm-hero-inner) {
-    width: calc(100% - 40px);
-  }
   .theme.theme :global(.cm-section) {
     width: calc(100% - 40px);
   }
-  .theme.theme :global(.cm-section.cm-hotdeals) {
+  .theme.theme :global(.cm-section.cm-hotdeals),
+  .theme.theme :global(.cm-zalo-section) {
     width: calc(100% - 24px);
-  }
-  .theme.theme :global(.cm-hero h1) {
-    font-size: clamp(28px, 7.5vw, 40px);
-  }
-  .theme.theme :global(.cm-hero-copy p) {
-    font-size: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -310,6 +226,6 @@
   }
 }
 .theme.theme :global(:is(a, button, summary, [tabindex]):focus-visible) {
-  outline: 3px solid #ffb000;
+  outline: 3px solid var(--canh-me-focus-color, #ffb000);
   outline-offset: 4px;
 }

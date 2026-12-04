@@ -1,17 +1,22 @@
 /* eslint-disable @next/next/no-img-element */
+import { Newspaper } from "lucide-react";
 import { PRESS } from "./data";
 import { withAssetPrefix } from "./assets";
+import { CanhMeEyebrow } from "./eyebrow";
+import styles from "./canh-me-proof.module.css";
 
 export default function PressSection() {
   const loopCards = [...PRESS, ...PRESS];
 
   return (
     <section
+      id="bao-chi"
       className="id-press-section"
       aria-labelledby="canhme-press-title"
       style={{ background: "#fff", padding: "60px 0" }}
     >
       <div
+        className={styles.pressHeading}
         style={{
           maxWidth: 1200,
           margin: "0 auto",
@@ -19,7 +24,9 @@ export default function PressSection() {
           marginBottom: 40,
         }}
       >
-        <div className="id-section-badge">INTERDATA</div>
+        <CanhMeEyebrow icon={Newspaper} className={styles.eyebrowSpacing}>
+          INTERDATA
+        </CanhMeEyebrow>
         <h2
           id="canhme-press-title"
           className="id-section-title"

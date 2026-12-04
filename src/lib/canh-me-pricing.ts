@@ -36,7 +36,7 @@ export function formatVNDPrice(value: string) {
 export async function fetchAllGroupPricing(
   gids: readonly number[],
 ): Promise<Record<number, ApiProduct[]>> {
-  const allowed = [100, 87, 97, 95, 93, 89, 96, 92];
+  const allowed = [108, 100, 87, 97, 95, 93, 89, 96, 92];
   const entries = await Promise.all(
     gids.map(async (gid) => {
       if (!allowed.includes(gid)) return [gid, []] as const;

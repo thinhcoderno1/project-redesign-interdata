@@ -9,10 +9,12 @@ export function SuccessStories({
   controlsOnCards = true,
   centerHeadings = true,
   withBadgeIcons = false,
+  eyebrowClassName = "eyebrow",
 }: {
   controlsOnCards?: boolean;
   centerHeadings?: boolean;
   withBadgeIcons?: boolean;
+  eyebrowClassName?: string;
 }) {
   return (
     <div className={`${homeStyles.home} ${styles.stories}`}>
@@ -26,7 +28,7 @@ export function SuccessStories({
             className={`section-heading${centerHeadings ? ` ${styles.centeredHeading}` : ""}`}
           >
             <div>
-              <span className="eyebrow">
+              <span className={eyebrowClassName}>
                 {withBadgeIcons && (
                   <MessageSquareQuote size={16} aria-hidden="true" />
                 )}

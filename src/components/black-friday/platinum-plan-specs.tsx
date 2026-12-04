@@ -87,9 +87,11 @@ function VipBadge() {
 export function PlatinumPlanSpecs({
   product,
   className = styles.specs,
+  cpuLabel,
 }: {
   product: BlackFridayProduct;
   className?: string;
+  cpuLabel?: string;
 }) {
   const { resources } = product;
   const networkSpecs = [
@@ -106,6 +108,7 @@ export function PlatinumPlanSpecs({
             <Icon size={17} aria-hidden="true" />
             <span>
               {resources[key]} {unit}
+              {key === "cpu" && cpuLabel ? ` ${cpuLabel}` : ""}
             </span>
           </li>
         ))}

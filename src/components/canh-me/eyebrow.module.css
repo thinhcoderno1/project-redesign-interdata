@@ -1,0 +1,21 @@
+.eyebrow {
+  display: inline-flex;
+  min-height: 35px;
+  max-width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--canh-me-eyebrow-background);
+  color: var(--text-on-brand);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.eyebrow > svg {
+  flex-shrink: 0;
+}

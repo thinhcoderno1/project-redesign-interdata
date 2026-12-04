@@ -1,4 +1,5 @@
 import { ArrowRight, Cloud, Gift, Server } from "lucide-react";
+import type { ReactNode } from "react";
 import { EyebrowBadge } from "./eyebrow-badge";
 import styles from "./buy-two-get-one.module.css";
 
@@ -19,9 +20,19 @@ const offers = [
   },
 ] as const;
 
-export function BuyTwoGetOne() {
+export function BuyTwoGetOne({
+  description = "Áp dụng cho mọi gói VPS và CLOUD SERVER.",
+  minimumPurchaseYears = 2,
+  discountLabel,
+  className,
+}: {
+  description?: ReactNode;
+  minimumPurchaseYears?: number;
+  discountLabel?: string;
+  className?: string;
+}) {
   return (
-    <div className={styles.root}>
+    <div className={className ? `${styles.root} ${className}` : styles.root}>
       <section
         id="mua-2-tang-1"
         className={styles.section}
@@ -35,9 +46,7 @@ export function BuyTwoGetOne() {
             <h2 id="buy-two-get-one-title">
               Mua 2 <span>tặng 1</span>
             </h2>
-            <p className={styles.description}>
-              Áp dụng cho mọi gói VPS và CLOUD SERVER.
-            </p>
+            <p className={styles.description}>{description}</p>
           </div>
 
           <div className={styles.offers}>
@@ -59,9 +68,23 @@ export function BuyTwoGetOne() {
                   <div className={styles.equation}>
                     <p className={styles.term}>
                       <span className={styles.label}>Đăng ký</span>{" "}
-                      <strong className={styles.amount}>{purchaseLabel}</strong>
+                      <span
+                        className={
+                          discountLabel ? styles.discountedPurchase : undefined
+                        }
+                      >
+                        <strong className={styles.amount}>
+                          {purchaseLabel}
+                        </strong>
+                        {discountLabel && (
+                          <span className={styles.discount}>
+                            {discountLabel}
+                          </span>
+                        )}
+                      </span>
                       <span className={styles.cycle}>
-                        Chu kỳ <strong>từ 2 năm</strong> / dịch vụ
+                        Chu kỳ <strong>từ {minimumPurchaseYears} năm</strong> /
+                        dịch vụ
                       </span>
                     </p>
                     <span className={styles.plus} aria-hidden="true">

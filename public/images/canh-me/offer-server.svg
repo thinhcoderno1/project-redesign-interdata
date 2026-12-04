@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="tile" x1="18" y1="15" x2="143" y2="149" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#082446"/>
+      <stop offset=".55" stop-color="#0b4ca9"/>
+      <stop offset="1" stop-color="#008ce4"/>
+    </linearGradient>
+    <radialGradient id="tile-light" cx="40" cy="38" r="72" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a9e4ff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#a9e4ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="40" y1="31" x2="119" y2="128" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d4edff" stop-opacity=".31"/>
+      <stop offset=".56" stop-color="#b6daff" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#8ac6ff" stop-opacity=".29"/>
+    </linearGradient>
+    <linearGradient id="glass-edge" x2="0%" y2="100%">
+      <stop stop-color="#cbedff" stop-opacity=".76"/>
+      <stop offset="1" stop-color="#a1d9ff" stop-opacity=".42"/>
+    </linearGradient>
+    <linearGradient id="tray" x2="0%" y2="100%">
+      <stop stop-color="#fff"/>
+      <stop offset=".46" stop-color="#f3f8ff"/>
+      <stop offset="1" stop-color="#c9def5"/>
+    </linearGradient>
+    <g id="tray-lights">
+      <circle cx="9" cy="8.5" r="3.5"/>
+      <circle cx="19" cy="8.5" r="3.5" fill="#ffbc27"/>
+      <path d="M27 2v13" stroke="#8ba7c7" stroke-opacity=".7" stroke-width="2"/>
+    </g>
+  </defs>
+
+  <rect x="7" y="7" width="146" height="146" rx="30" fill="url(#tile)"/>
+  <rect x="7" y="7" width="146" height="146" rx="30" fill="url(#tile-light)" stroke="#fff" stroke-width="3"/>
+
+  <rect x="39" y="30" width="82" height="100" rx="16" fill="url(#glass)" stroke="url(#glass-edge)"/>
+  <path d="M53 32h51M41 47v64" stroke="#e4f5ff" stroke-opacity=".28" stroke-linecap="round"/>
+  <circle cx="111" cy="110" r="14" fill="#80caff" fill-opacity=".12" stroke="#a3daff" stroke-opacity=".34"/>
+
+  <g fill="url(#tray)" stroke="#eef9ff" stroke-width=".8">
+    <rect x="48" y="51" width="60" height="17" rx="5.5"/>
+    <rect x="53" y="74" width="62" height="17" rx="5.5"/>
+    <rect x="58" y="97" width="72" height="17" rx="5.5"/>
+  </g>
+  <g stroke="#8ba7c7" stroke-opacity=".42" stroke-linecap="round">
+    <path d="M103 55v9m7 14v9m14 14v9"/>
+  </g>
+  <use href="#tray-lights" x="48" y="51" fill="#2dcf8d"/>
+  <use href="#tray-lights" x="53" y="74" fill="#fc625e"/>
+  <use href="#tray-lights" x="58" y="97" fill="#2dcf8d"/>
+</svg>

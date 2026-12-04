@@ -494,9 +494,9 @@
 .billingTabs button:hover {
   background: var(--brand-subtle);
 }
-.billingTabs button[aria-selected="true"] {
+.billingTabs button:is([aria-selected="true"], [aria-pressed="true"]) {
   color: #fff;
-  background: var(--bf-blue);
+  background: var(--bf-blue, #0060ff);
 }
 .cycleSavingsTag {
   position: absolute;
@@ -555,9 +555,10 @@
   width: min(1408px, calc(100% - 32px));
 }
 .planGrid {
+  --plan-grid-gap: clamp(10px, 1vw, 20px);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(10px, 1vw, 20px);
+  gap: var(--plan-grid-gap);
   align-items: stretch;
 }
 @media (min-width: 768px) {
@@ -1268,12 +1269,13 @@
 }
 .faqHeading h2 {
   color: var(--brand-primary);
+  font-size: var(--bf-heading-size, clamp(28px, 3.1vw, 40px));
   font-weight: 800;
   line-height: 1.25;
   text-wrap: balance;
 }
 .faqTitleDot {
-  color: var(--bf-orange);
+  color: var(--bf-orange, #ff6018);
 }
 .faqHeading p {
   margin-top: 12px;
@@ -1364,6 +1366,9 @@
 }
 .faqAnswer p {
   color: #53647f;
+}
+.faqAnswer p + p {
+  margin-top: 10px;
 }
 .faqAnswer a {
   display: inline-flex;
