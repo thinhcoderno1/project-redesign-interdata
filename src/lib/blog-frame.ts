@@ -152,6 +152,21 @@ export function frameBlogContent(html: string) {
     if (!node.attribs["data-article-button"])
       delete node.attribs["data-article-button"];
   }
+
+  const tables = DomUtils.findAll(
+    (node) => node.name === "table",
+    document.children,
+  );
+  for (const [index, table] of tables.entries()) {
+    const wrapper = parseDocument(
+      '<div data-article-table-scroll="" role="region" tabindex="0"></div>',
+    ).children[0];
+    if (wrapper.type !== "tag") continue;
+    wrapper.attribs["aria-label"] = `Bảng dữ liệu ${index + 1}`;
+    DomUtils.prepend(table, wrapper);
+    DomUtils.appendChild(wrapper, table);
+  }
+
   const split = document.children.findIndex(
     (node) => node.type === "tag" && containsHeading(node),
   );

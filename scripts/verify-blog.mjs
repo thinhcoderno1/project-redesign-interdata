@@ -413,6 +413,44 @@ try {
     if ([390, 1440].includes(width))
       await page.screenshot({ path: `artifacts/blog/post-${width}.png` });
   }
+
+  await page.goto(`${baseUrl}/blog/ra-mat-vps-amd-gen-2-hyper-speed/`, {
+    waitUntil: "domcontentloaded",
+  });
+  const pricingTable = page.getByRole("table").filter({ hasText: "Giá/năm" });
+  await expect(pricingTable).toBeVisible();
+  const tableRegions = page.locator("article [data-article-table-scroll]");
+  assert.ok(
+    await tableRegions.evaluateAll((regions) =>
+      regions.every((region) => {
+        const article = region.closest("article").getBoundingClientRect();
+        const table = region.querySelector("table").getBoundingClientRect();
+        return (
+          table.left === article.left && Math.abs(table.width - article.width) <= 1
+        );
+      }),
+    ),
+    "Blog tables fill the article column on desktop",
+  );
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const pricingTableRegion = tableRegions.filter({ has: pricingTable });
+  assert.ok(
+    await pricingTableRegion.evaluate(
+      (region) => region.scrollWidth > region.clientWidth,
+    ),
+    "A wide pricing table scrolls inside its container on mobile",
+  );
+  await pricingTableRegion.press("ArrowRight");
+  await expect
+    .poll(() => pricingTableRegion.evaluate((region) => region.scrollLeft))
+    .toBeGreaterThan(0);
+  assert.equal(
+    await overflow(),
+    false,
+    "A wide blog table keeps the page width fixed",
+  );
+
   const missing = await page.goto(`${baseUrl}/blog/no-such-post-9927/`, {
     waitUntil: "domcontentloaded",
   });

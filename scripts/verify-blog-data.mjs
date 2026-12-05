@@ -409,7 +409,7 @@ assert.match(frame.body, /data-article-cta-copy/);
 assert.match(frame.body, /data-article-section="faq"/);
 assert.match(frame.body, /data-article-section="conclusion"/);
 assert.match(frame.body, /data-article-disclaimer/);
-assert.match(frame.body, /<table>/);
+assert.match(frame.body, /<div data-article-table-scroll\b[^>]*><table>/);
 assert.match(frame.body, /chmod 600 file/);
 assert.ok(!frame.body.includes("<!--") && !frame.opening.includes("<!--"));
 assert.ok(!frame.body.includes("data-article-panel"));

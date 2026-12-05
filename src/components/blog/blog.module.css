@@ -870,13 +870,15 @@
   color: inherit;
   padding: 0;
 }
-.articleContent table {
-  display: block;
+.articleContent [data-article-table-scroll] {
   max-width: 100%;
   overflow-x: auto;
+  margin-block: 24px;
+}
+.articleContent table {
+  width: 100%;
   border-collapse: collapse;
   border-spacing: 0;
-  margin-block: 24px;
   font-size: 14px;
   line-height: 1.8;
 }
