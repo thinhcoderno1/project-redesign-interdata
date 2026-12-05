@@ -70,6 +70,21 @@ try {
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal((await page.goto(`${base}/canhme/`)).status(), 200);
   await expect(page.locator("h1")).toHaveCount(1);
+  const hero = page.locator('section[aria-labelledby="canhme-title"]');
+  await expect(hero.getByRole("link")).toHaveCount(1);
+  const trialLink = hero.getByRole("link", {
+    name: "Dùng thử miễn phí",
+    exact: true,
+  });
+  const trialUrl = new URL(await trialLink.getAttribute("href"));
+  assert.equal(
+    `${trialUrl.origin}${trialUrl.pathname}`,
+    "https://m.me/interdata.com.vn",
+  );
+  assert.equal(
+    trialUrl.searchParams.get("text"),
+    "Tôi cần hỗ trợ đăng ký dùng thử!",
+  );
   await expect(page.locator(".site-header")).toHaveCount(1);
   await expect(page.locator("footer")).toHaveCount(1);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(

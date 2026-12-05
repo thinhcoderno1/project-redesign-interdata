@@ -67,46 +67,6 @@
   margin-top: 20px;
 }
 
-.trial {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  min-height: 56px;
-  padding: 6px 6px 6px 22px;
-  border-radius: 999px;
-  background: var(--brand-primary);
-  color: var(--text-on-brand);
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.35;
-  box-shadow: 0 6px 24px rgb(0 67 236 / 28%);
-  transition:
-    background-color 0.2s,
-    box-shadow 0.2s;
-}
-
-.trial:hover {
-  background: var(--brand-hover);
-  box-shadow: 0 8px 28px rgb(0 67 236 / 36%);
-}
-
-.trialIcon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--surface-canvas);
-  color: var(--brand-primary);
-}
-
-.trialIcon svg {
-  width: 22px;
-  height: 22px;
-}
-
 .explore {
   display: inline-flex;
   align-items: center;
@@ -403,23 +363,6 @@
     flex-direction: column;
   }
 
-  .trial {
-    min-height: 52px;
-    gap: 12px;
-    padding: 6px 6px 6px 20px;
-    font-size: var(--font-content-ui);
-  }
-
-  .trialIcon {
-    width: 38px;
-    height: 38px;
-  }
-
-  .trialIcon svg {
-    width: 22px;
-    height: 22px;
-  }
-
   .panels {
     position: relative;
     bottom: auto;
@@ -529,9 +472,5 @@
   .networkDetail span::after {
     animation: none;
     opacity: 0.35;
-  }
-
-  .trial {
-    transition: none;
   }
 }

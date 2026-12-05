@@ -1,5 +1,4 @@
 .hero {
-  --hero-amber: #ffbc42;
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -68,56 +67,11 @@
   text-wrap: balance;
 }
 
-.description {
-  max-width: 36ch;
-  margin: 10px 0 0;
-  color: #b7c8dc;
-  font-size: clamp(14px, 1.25vw, 16px);
-  line-height: 1.6;
-}
-
 .actions {
   grid-area: actions;
   align-self: start;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
   padding-block: 25px 24px;
-}
-
-.actions a {
-  display: inline-flex;
-  min-height: 46px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding-inline: 15px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.actions svg {
-  flex-shrink: 0;
-}
-
-.primary {
-  color: #201406;
-  background: var(--hero-amber);
-}
-
-.primary:hover {
-  background: #ffd076;
-}
-
-.actions .secondary {
-  color: #e7f3ff;
-  border-color: #48617b;
-}
-
-.secondary:hover {
-  background: #173150;
 }
 
 .visual {
@@ -345,16 +299,5 @@
 
   .savings::after {
     right: 12px;
-  }
-}
-
-@media (max-width: 360px) {
-  .actions {
-    gap: 8px;
-  }
-
-  .actions a {
-    gap: 6px;
-    padding-inline: 11px;
   }
 }

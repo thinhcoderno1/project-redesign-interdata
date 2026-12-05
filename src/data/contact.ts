@@ -7,6 +7,7 @@ export const contactDetails = {
   hours: "Thứ 2 – Thứ 7: 9:00 – 18:00",
   zalo: "https://zalo.me/2009180325727970604",
   facebook: "https://www.facebook.com/interdata.com.vn",
+  messenger: "https://m.me/interdata.com.vn",
 } as const;
 
 export const contactOffices = [

@@ -7,6 +7,7 @@ import {
   ShipWheel,
   X,
 } from "lucide-react";
+import { FreeTrialLink } from "@/components/ui/free-trial-link";
 import { Icon } from "@/components/ui/icon";
 import { links } from "@/data/content";
 import { HeroHeading } from "./hero-heading";
@@ -63,12 +64,7 @@ export function HomeHero() {
             Cloud, máy chủ và giải pháp hạ tầng cho doanh nghiệp.
           </p>
           <div className={styles.actions}>
-            <a href={links.trial} className={styles.trial}>
-              Dùng thử miễn phí
-              <span className={styles.trialIcon}>
-                <Icon name="external" />
-              </span>
-            </a>
+            <FreeTrialLink href={links.trial} />
             <a href="#ha-tang" className={styles.explore}>
               Khám phá hạ tầng <Icon name="arrow" />
             </a>

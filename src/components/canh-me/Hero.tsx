@@ -1,9 +1,14 @@
-import { ArrowDown, ArrowUpRight, Gift, Percent } from "lucide-react";
+import { Gift, Percent } from "lucide-react";
 import Image from "next/image";
 
+import { FreeTrialLink } from "@/components/ui/free-trial-link";
+import { contactDetails } from "@/data/contact";
 import { withAssetPrefix } from "./assets";
 import { CanhMeEyebrow } from "./eyebrow";
 import styles from "./hero.module.css";
+
+const trialMessage = "Tôi cần hỗ trợ đăng ký dùng thử!";
+const trialHref = `${contactDetails.messenger}?text=${encodeURIComponent(trialMessage)}`;
 
 export default function Hero() {
   return (
@@ -19,21 +24,10 @@ export default function Hero() {
               Ưu đãi VPS &amp; Cloud Server
             </span>
           </h1>
-          <p className={styles.description}>
-            So sánh cấu hình và giá theo chu kỳ để chọn gói phù hợp.
-          </p>
         </div>
 
         <div className={styles.actions}>
-          <a className={styles.primary} href="#hotdeals">
-            Xem ưu đãi <ArrowDown size={17} aria-hidden="true" />
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://www.facebook.com/interdata.com.vn"
-          >
-            Liên hệ tư vấn <ArrowUpRight size={17} aria-hidden="true" />
-          </a>
+          <FreeTrialLink href={trialHref} />
         </div>
 
         <div className={styles.visual}>
