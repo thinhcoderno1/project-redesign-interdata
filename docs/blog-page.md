@@ -37,7 +37,7 @@ The data check covers repeated and nested carousels, the legacy carousel, standa
 
 ## Best Plans carousel
 
-Single posts render the VPS AMD Gen 2 Hyper Speed catalog directly below the post header. The carousel shares its Portal product data, specifications, and checkout links with Canh Me. Cards list specifications in one column and show the 1-year total and checkout link. When available, the Canh Me reference price appears struck through above the checkout price. The carousel displays three cards from 1024px, two from 640px, and one on narrower screens. The track supports native swipe and keyboard navigation. If the catalog is unavailable, the section links to the AMD offers on Canh Me.
+Single posts render the VPS AMD Gen 2 Hyper Speed catalog directly below the post header. The carousel shares its Portal product data, specifications, and checkout links with Canh Me. Cards list specifications in one column and show the 1-year total and checkout link. When available, the Canh Me reference price appears struck through above the checkout price. The carousel displays three cards from 1024px, two from 640px, and one on narrower screens. On mobile, the panel spans the article container and the navigation buttons sit below the card. The track supports native swipe and keyboard navigation. If the catalog is unavailable, the section links to the AMD offers on Canh Me.
 
 ## Verification
 

@@ -346,12 +346,37 @@ try {
       previousSlide.boundingBox(),
       nextSlide.boundingBox(),
     ]);
-    assert.ok(
-      previousBox.x + previousBox.width / 2 <= trackBox.x &&
-        nextBox.x + nextBox.width / 2 >= trackBox.x + trackBox.width,
-      `Carousel arrows flank the track at ${width}px`,
-    );
     await expect.poll(visiblePlanIds).toEqual(planIds.slice(0, perSlide));
+    if (width < 640) {
+      assert.ok(
+        await plans.evaluate((section) => {
+          const panel = section.getBoundingClientRect();
+          const container = section.parentElement.getBoundingClientRect();
+          return panel.left === container.left && panel.right === container.right;
+        }),
+        `Carousel fills the article container at ${width}px`,
+      );
+      assert.ok(
+        previousBox.y >= trackBox.y + trackBox.height &&
+          nextBox.y === previousBox.y &&
+          Math.abs(
+            (previousBox.x + nextBox.x + nextBox.width) / 2 -
+              (trackBox.x + trackBox.width / 2),
+          ) <= 2,
+        `Carousel arrows are centered below the card at ${width}px`,
+      );
+      await nextSlide.click();
+      await expect.poll(visiblePlanIds).toEqual([planIds[1]]);
+      await previousSlide.click();
+      await expect.poll(visiblePlanIds).toEqual([planIds[0]]);
+      await page.evaluate(() => window.scrollTo(0, 0));
+    } else {
+      assert.ok(
+        previousBox.x + previousBox.width / 2 <= trackBox.x &&
+          nextBox.x + nextBox.width / 2 >= trackBox.x + trackBox.width,
+        `Carousel arrows flank the track at ${width}px`,
+      );
+    }
     await expect(
       planCards.first().getByRole("list", { name: "Cấu hình" }),
     ).toHaveCSS("grid-template-columns", /^\d+(?:\.\d+)?px$/);
