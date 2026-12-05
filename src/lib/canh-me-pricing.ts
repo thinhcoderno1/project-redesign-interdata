@@ -1,4 +1,5 @@
 import { decodeHTML } from "entities";
+import { checkoutUrl } from "@/data/vps-pricing";
 import type { BillingCycle, VpsProduct } from "@/data/vps-pricing";
 import type {
   BlackFridayProduct,
@@ -28,6 +29,20 @@ export const PERIOD_LABEL: Record<PricingPeriod, string> = {
   biennially: "2 năm",
   triennially: "3 năm",
 };
+export function getProductOrderUrl(
+  product: ApiProduct,
+  period: PricingPeriod,
+  useProductUrl?: boolean,
+) {
+  if (
+    useProductUrl &&
+    product.product_url?.startsWith("https://support.interdata.vn/")
+  ) {
+    return checkoutUrl(product, period);
+  }
+  return `https://support.interdata.vn/cart.php?a=add&pid=${product.pid}&billingcycle=${period}`;
+}
+
 export function parseDescriptionSpecs(html: string) {
   return decodeHTML(
     html.replace(/<br\s*\/?\s*>/gi, "\n").replace(/<[^>]+>/g, ""),

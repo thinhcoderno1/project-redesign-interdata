@@ -1,18 +1,5 @@
 import Image from "next/image";
-import {
-  ArrowDownUp,
-  ArrowRight,
-  Check,
-  ChevronDown,
-  Cpu,
-  Crown,
-  Gift,
-  Globe2,
-  HardDrive,
-  MemoryStick,
-  Network,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, ChevronDown, Crown } from "lucide-react";
 import {
   blackFridayAmdBestPlans,
   blackFridayPlatinumBestPlans,
@@ -23,6 +10,7 @@ import type { BlackFridayProduct } from "@/lib/black-friday-pricing";
 import cardStyles from "@/components/black-friday/black-friday.module.css";
 import specStyles from "@/components/black-friday/platinum-plan-specs.module.css";
 import { serverImage } from "./assets";
+import { CanhMePlanSpecs } from "./plan-specs";
 import type { DealProgram } from "./data";
 import styles from "./vps-deal-card.module.css";
 
@@ -31,17 +19,6 @@ const cardImages = {
   platinum: blackFridayPlatinumBestPlans.chip,
   server: serverImage,
 };
-
-const specIcons = [
-  [/vCPU|vCore|\bCPU\b/i, Cpu],
-  [/RAM|\bDDR\d/i, MemoryStick],
-  [/NVMe|SSD/i, HardDrive],
-  [/IPv[46]/i, Globe2],
-  [/Firewall|Anti\s*DDoS/i, ShieldCheck],
-  [/Bandwidth|băng thông/i, ArrowDownUp],
-  [/Network|Mbps|Gbps/i, Network],
-  [/\btặng\b/i, Gift],
-] as const;
 
 export type VpsPlanStyle = NonNullable<DealProgram["vpsCard"]>;
 
@@ -127,18 +104,7 @@ export function VpsDealCard({
           cpuLabel="Intel Platinum Gen 2"
         />
       ) : (
-        <ul className={specStyles.specs} aria-label="Cấu hình" role="list">
-          {specs.map((spec, index) => {
-            const Icon =
-              specIcons.find(([pattern]) => pattern.test(spec))?.[1] ?? Check;
-            return (
-              <li key={`${index}:${spec}`}>
-                <Icon size={16} aria-hidden="true" />
-                <span>{spec}</span>
-              </li>
-            );
-          })}
-        </ul>
+        <CanhMePlanSpecs specs={specs} className={specStyles.specs} />
       )}
       {campaignProduct?.pricing.VND.triennially !== undefined &&
         campaignProduct.gifts.length > 0 && (

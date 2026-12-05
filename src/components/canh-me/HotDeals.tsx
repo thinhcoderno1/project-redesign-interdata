@@ -32,13 +32,10 @@ import {
   type DealProgram,
 } from "./data";
 import type { BlackFridayProduct } from "@/lib/black-friday-pricing";
-import type {
-  ApiProduct,
-  CanhMeProduct,
-  PricingPeriod,
-} from "@/lib/canh-me-pricing";
+import type { CanhMeProduct, PricingPeriod } from "@/lib/canh-me-pricing";
 import {
   formatVNDPrice,
+  getProductOrderUrl,
   parseDescriptionSpecs,
   PERIOD_LABEL,
   PERIOD_SUFFIX,
@@ -145,20 +142,6 @@ function getDefaultProgramPeriod(program: DealProgram): PricingPeriod {
     periods.includes(program.defaultPricingPeriod)
     ? program.defaultPricingPeriod
     : periods[0];
-}
-
-function getProductOrderUrl(
-  product: ApiProduct,
-  period: PricingPeriod,
-  useProductUrl?: boolean,
-) {
-  if (
-    useProductUrl &&
-    product.product_url?.startsWith("https://support.interdata.vn/")
-  ) {
-    return checkoutUrl(product, period);
-  }
-  return `https://support.interdata.vn/cart.php?a=add&pid=${product.pid}&billingcycle=${period}`;
 }
 
 function parseFormattedVNDPrice(value: string): number {

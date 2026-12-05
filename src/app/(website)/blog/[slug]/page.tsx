@@ -19,7 +19,6 @@ import {
   BlogBestPlans,
   BlogBestPlansLoading,
 } from "@/components/blog/blog-best-plans";
-import { getBestPlansCatalog } from "@/lib/black-friday-best-plans";
 import {
   getBlogPromotionPlacement,
   splitBlogPromotionBody,
@@ -75,7 +74,6 @@ export default async function SinglePost({ params }: Props) {
     redirect(blogListingHref({ category: slug }));
   const post = await getBlogPost(slug);
   if (!post) notFound();
-  const bestPlans = getBestPlansCatalog();
   const { html, toc, readingMinutes } = prepareBlogContent(
     post.content,
     categories,
@@ -157,7 +155,7 @@ export default async function SinglePost({ params }: Props) {
       </header>
       <div className={styles.container}>
         <Suspense fallback={<BlogBestPlansLoading />}>
-          <BlogBestPlans catalog={bestPlans} />
+          <BlogBestPlans />
         </Suspense>
       </div>
       <div className={`${styles.container} ${styles.articleGrid}`}>

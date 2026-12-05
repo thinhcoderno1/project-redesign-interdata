@@ -191,12 +191,22 @@ try {
   await expect(page.locator("article [data-blog-promotion]")).toHaveCount(
     blackFridayBannerVisibility.blog ? 1 : 0,
   );
-  const plansTitle = "BEST OFFERS VPS PLATINUM TIẾT KIỆM ĐẾN 80%";
-  const plans = page.getByRole("region", { name: plansTitle });
-  await expect(plans.getByRole("heading", { name: plansTitle })).toHaveCSS(
-    "background-image",
-    /linear-gradient/,
+  const { getAmdProducts } = loadProjectModule("src/lib/vps-amd-pricing.ts");
+  const { createAmdReferencePriceLookup } = loadProjectModule(
+    "src/lib/black-friday-pricing.ts",
   );
+  const [amdResponse, amdReferencePlans] = await Promise.all([
+    fetch("https://support.interdata.vn/packages.php?gid=108&module", {
+      signal: AbortSignal.timeout(15000),
+    }),
+    getAmdProducts(),
+  ]);
+  assert.ok(amdResponse.ok);
+  const { products: amdPlans } = await amdResponse.json();
+  const getAmdReferencePrices = createAmdReferencePriceLookup(amdReferencePlans);
+  const plansTitle =
+    "VPS AMD Hyper Speed - Xung Nhịp Cao 2.9GHz Base - Firewall 40Gbps";
+  const plans = page.getByRole("region", { name: plansTitle });
   assert.ok(
     await plans.evaluate((section) => {
       const header = section.parentElement.previousElementSibling;
@@ -210,47 +220,69 @@ try {
   );
   const planTrack = plans.locator("#blog-best-plans-track");
   const planCards = planTrack.locator(":scope > li");
+  const planNameColor = await planCards
+    .first()
+    .getByRole("heading")
+    .evaluate((heading) => getComputedStyle(heading).color);
+  await expect(plans.getByRole("heading", { name: plansTitle })).toHaveCSS(
+    "color",
+    planNameColor,
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(plans).toHaveCSS("border-top-color", planNameColor);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(planCards.locator("h3")).toHaveText(
-    Array.from({ length: 8 }, (_, index) => `BF26 PLATINUM P${index + 1}`),
+    amdPlans.map(({ name }) => name),
   );
-  await expect(planCards.locator("[data-plan-spec]")).toHaveCount(8 * 7);
-  const registrationLinks = planCards.getByRole("link", {
-    name: /^Đăng ký gói/,
-  });
-  await expect(registrationLinks).toHaveText(Array(8).fill("Đăng ký"));
-  await expect(planCards.first().getByRole("link")).toHaveAttribute(
-    "href",
-    /bf26-platinum-p1&billingcycle=annually$/,
-  );
-  const gifts = plans.locator("details");
-  const giftSummary = gifts.locator("summary");
-  await expect(giftSummary).toContainText("Quà Tặng Chu Kỳ 3 Năm");
-  await expect(gifts).toHaveJSProperty("open", false);
-  await giftSummary.click();
-  await expect(gifts.getByText("P2, P3", { exact: true })).toBeVisible();
-  await expect(gifts.getByText(/200GB S3 Storage/)).toBeVisible();
-  await giftSummary.click();
+  for (const [index, product] of amdPlans.entries()) {
+    const card = planCards.nth(index);
+    await expect(card.getByRole("list", { name: "Cấu hình" })).toContainText(
+      "FIREWALL 40 Gbps",
+    );
+    const reference = getAmdReferencePrices(product).annually;
+    assert.ok(reference, `Reference price is available for ${product.name}`);
+    const referencePrice = card.locator("p > del");
+    await expect(referencePrice).toContainText(
+      `${reference.amount.toLocaleString("vi-VN")}đ / 1 năm`,
+    );
+    await expect(referencePrice).toHaveCSS("text-decoration-line", "line-through");
+    await expect(card.locator("p > del + strong")).toHaveText(
+      `${Number(product.pricing.VND.annually).toLocaleString("vi-VN")}đ`,
+    );
+    await expect(card.locator("p > span")).toHaveText("/ 1 năm");
+    await expect(
+      card.getByRole("link", { name: `Đăng ký gói ${product.name}` }),
+    ).toHaveAttribute("href", `${product.product_url}&billingcycle=annually`);
+  }
+  await expect(plans.getByText("Quà Tặng Chu Kỳ 3 Năm")).toHaveCount(0);
   const previousSlide = plans.getByRole("button", { name: "Nhóm gói trước" });
   const nextSlide = plans.getByRole("button", { name: "Nhóm gói tiếp theo" });
   await expect(plans.getByRole("status")).toHaveCount(0);
   await expect(planTrack).toHaveCSS("scrollbar-width", "none");
-  const firstVisiblePlan = () =>
+  const visiblePlanIds = () =>
     planTrack.evaluate((track) => {
-      const left = track.getBoundingClientRect().left;
-      return [...track.children].find(
-        (card) => card.getBoundingClientRect().left >= left - 2,
-      )?.dataset.planId;
+      const bounds = track.getBoundingClientRect();
+      return [...track.children]
+        .filter((card) => {
+          const rect = card.getBoundingClientRect();
+          return rect.left >= bounds.left - 2 && rect.right <= bounds.right + 2;
+        })
+        .map((card) => card.dataset.planId);
     });
+  const planIds = amdPlans.map(({ pid }) => String(pid));
+  const firstSlideIds = planIds.slice(0, 3);
+  const lastSlideIds = planIds.slice(-3);
   await expect(previousSlide).toBeDisabled();
+  await expect.poll(visiblePlanIds).toEqual(firstSlideIds);
   await nextSlide.click();
   await expect(nextSlide).toBeDisabled();
-  await expect.poll(firstVisiblePlan).toBe("574");
+  await expect.poll(visiblePlanIds).toEqual(lastSlideIds);
   await previousSlide.click();
-  await expect.poll(firstVisiblePlan).toBe("570");
+  await expect.poll(visiblePlanIds).toEqual(firstSlideIds);
   await planTrack.press("ArrowRight");
-  await expect.poll(firstVisiblePlan).toBe("574");
+  await expect.poll(visiblePlanIds).toEqual(lastSlideIds);
   await planTrack.press("ArrowLeft");
-  await expect.poll(firstVisiblePlan).toBe("570");
+  await expect.poll(visiblePlanIds).toEqual(firstSlideIds);
   await planTrack.blur();
   for (const element of DomUtils.findAll(
     (node) =>
@@ -307,7 +339,7 @@ try {
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.evaluate(() => window.scrollTo(0, 0));
-    const perSlide = width >= 1024 ? 4 : width >= 640 ? 2 : 1;
+    const perSlide = width >= 1024 ? 3 : width >= 640 ? 2 : 1;
     await expect(previousSlide).toBeDisabled();
     const [trackBox, previousBox, nextBox] = await Promise.all([
       planTrack.boundingBox(),
@@ -319,16 +351,10 @@ try {
         nextBox.x + nextBox.width / 2 >= trackBox.x + trackBox.width,
       `Carousel arrows flank the track at ${width}px`,
     );
-    assert.equal(
-      await planTrack.evaluate((track) => {
-        const bounds = track.getBoundingClientRect();
-        return [...track.children].filter((card) => {
-          const rect = card.getBoundingClientRect();
-          return rect.left >= bounds.left - 2 && rect.right <= bounds.right + 2;
-        }).length;
-      }),
-      perSlide,
-    );
+    await expect.poll(visiblePlanIds).toEqual(planIds.slice(0, perSlide));
+    await expect(
+      planCards.first().getByRole("list", { name: "Cấu hình" }),
+    ).toHaveCSS("grid-template-columns", /^\d+(?:\.\d+)?px$/);
     const sidebar = await page.locator("aside[data-has-toc]").boundingBox();
     const article = await page
       .locator('article[aria-label="Nội dung bài viết"]')
@@ -386,7 +412,7 @@ try {
     JSON.stringify({ results, accessibility: "passed", errors }, null, 2),
   );
   console.log(
-    "Blog UI: live posts, search, TOC, CTA, service UX Block removal, Platinum plan carousel, responsive layout and accessibility passed.",
+    "Blog UI: live posts, search, TOC, CTA, service UX Block removal, AMD Hyper Speed carousel, responsive layout and accessibility passed.",
   );
 } finally {
   await context.close();

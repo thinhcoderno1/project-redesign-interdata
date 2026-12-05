@@ -37,7 +37,7 @@ The data check covers repeated and nested carousels, the legacy carousel, standa
 
 ## Best Plans carousel
 
-Single posts render the VPS Platinum campaign catalog directly below the post header. The carousel shares the product source and specification component with Black Friday. Cards show the 1-year total and link to that billing term. The carousel shows four cards per group from 1024px, two from 640px, and one on narrower screens. The track supports native swipe and keyboard navigation. One expandable “Quà Tặng Chu Kỳ 3 Năm” row below the carousel lists the gifts for eligible plans. If pricing is unavailable, the section shows a link to Best Plans.
+Single posts render the VPS AMD Gen 2 Hyper Speed catalog directly below the post header. The carousel shares its Portal product data, specifications, and checkout links with Canh Me. Cards list specifications in one column and show the 1-year total and checkout link. When available, the Canh Me reference price appears struck through above the checkout price. The carousel displays three cards from 1024px, two from 640px, and one on narrower screens. The track supports native swipe and keyboard navigation. If the catalog is unavailable, the section links to the AMD offers on Canh Me.
 
 ## Verification
 

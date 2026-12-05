@@ -1,81 +1,59 @@
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Gift } from "lucide-react";
-import { PlatinumPlanSpecs } from "@/components/black-friday/platinum-plan-specs";
-import { checkoutUrl, formatVnd } from "@/data/vps-pricing";
-import type { BestPlansCatalog } from "@/lib/black-friday-best-plans";
-import type { BlackFridayProduct } from "@/lib/black-friday-pricing";
+import { ArrowRight } from "lucide-react";
+import { canhMeAmdGid } from "@/components/canh-me/data";
+import { CanhMePlanSpecs } from "@/components/canh-me/plan-specs";
+import { formatVnd } from "@/data/vps-pricing";
+import { createAmdReferencePriceLookup } from "@/lib/black-friday-pricing";
+import {
+  fetchAllGroupPricing,
+  formatVNDPrice,
+  getProductOrderUrl,
+  parseDescriptionSpecs,
+  PERIOD_LABEL,
+} from "@/lib/canh-me-pricing";
+import { getAmdProducts } from "@/lib/vps-amd-pricing";
 import { BlogPlanCarousel } from "./blog-plan-carousel";
 import styles from "./blog-best-plans.module.css";
 
-const bestPlansHref = "/blackfriday/#best-plans-clone";
-
-function BlogPlanGifts({ products }: { products: BlackFridayProduct[] }) {
-  const groups = new Map<string, string[]>();
-  const giftTypes = new Set<string>();
-  for (const product of products) {
-    if (product.pricing.VND.triennially === undefined || !product.gifts.length)
-      continue;
-    const gifts = product.gifts.join(" · ");
-    const name = product.name.replace(/^BF26 PLATINUM /, "");
-    const names = groups.get(gifts) ?? [];
-    names.push(name);
-    groups.set(gifts, names);
-    for (const gift of product.gifts)
-      giftTypes.add(
-        gift.replace(/^\d+(?:[.,]\d+)?\s*(?:GB|TB)\s+(?=S3 Storage$)/i, ""),
-      );
-  }
-  if (!groups.size) return null;
-
-  return (
-    <details className={styles.gifts}>
-      <summary>
-        <Gift size={17} aria-hidden="true" />
-        <strong>Quà Tặng Chu Kỳ 3 Năm</strong>
-        <span className={styles.giftOverview}>
-          {[...giftTypes].join(" · ")} tùy gói
-        </span>
-        <span className={styles.giftAction}>Chi tiết</span>
-        <ChevronDown size={16} aria-hidden="true" />
-      </summary>
-      <dl>
-        {[...groups].map(([gifts, names]) => (
-          <div key={gifts}>
-            <dt>{names.join(", ")}</dt>
-            <dd>{gifts}</dd>
-          </div>
-        ))}
-      </dl>
-    </details>
-  );
-}
+const bestPlansHref = "/canhme/#canhme-amd";
+const billingCycle = "annually";
 
 export function BlogBestPlansLoading() {
   return <div className={styles.loading} aria-hidden="true" />;
 }
 
-export async function BlogBestPlans({
-  catalog,
-}: {
-  catalog: Promise<BestPlansCatalog>;
-}) {
-  const bestPlans = await catalog;
-  if (bestPlans.edition !== "platinum") return null;
-  const { products } = bestPlans;
+export async function BlogBestPlans() {
+  const [pricingByGid, amdReferencePlans] = await Promise.all([
+    fetchAllGroupPricing([canhMeAmdGid]),
+    getAmdProducts().catch(() => []),
+  ]);
+  const products = pricingByGid[canhMeAmdGid] ?? [];
   if (!products.length)
     return (
       <div className={styles.fallback}>
         <Link href={bestPlansHref}>
-          Xem ưu đãi VPS Platinum <ArrowRight size={16} aria-hidden="true" />
+          Xem ưu đãi VPS AMD Gen 2 Hyper Speed{" "}
+          <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
     );
 
+  const getAmdReferencePrices =
+    createAmdReferencePriceLookup(amdReferencePlans);
+
   return (
     <section aria-labelledby="blog-best-plans-title" className={styles.section}>
+      <h2 id="blog-best-plans-title" className={styles.heading}>
+        VPS AMD Hyper Speed - Xung Nhịp Cao 2.9GHz Base - Firewall 40Gbps
+      </h2>
       <BlogPlanCarousel>
         {products.map((product) => {
-          const price = product.pricing.VND.annually;
+          const price = formatVNDPrice(product.pricing.VND[billingCycle] ?? "");
+          const referencePrice = getAmdReferencePrices(product)[billingCycle];
+          const referenceLabel =
+            referencePrice?.source === "estimate"
+              ? "Giá gốc ước tính theo VPS AMD Gen 3 và chênh lệch tài nguyên"
+              : "Giá gốc VPS AMD Gen 3";
           return (
             <li
               key={product.pid}
@@ -83,29 +61,46 @@ export async function BlogBestPlans({
               data-plan-id={product.pid}
             >
               <h3>{product.name}</h3>
-              <PlatinumPlanSpecs product={product} className={styles.specs} />
+              <CanhMePlanSpecs
+                specs={parseDescriptionSpecs(product.description)}
+                className={styles.specs}
+              />
               <div className={styles.footer}>
                 <p className={styles.price}>
-                  <strong>{formatVnd(price)}</strong>
-                  {price !== undefined && <span>/ 1 năm</span>}
+                  {price && referencePrice && (
+                    <del
+                      className={styles.referencePrice}
+                      title={referenceLabel}
+                    >
+                      <span className="sr-only">{referenceLabel} </span>
+                      {formatVnd(referencePrice.amount)} /{" "}
+                      {PERIOD_LABEL[billingCycle]}
+                    </del>
+                  )}
+                  <strong>{price || "Liên hệ"}</strong>
+                  {price && <span>/ {PERIOD_LABEL[billingCycle]}</span>}
                 </p>
                 <a
                   className={styles.link}
                   href={
-                    price === undefined
-                      ? bestPlansHref
-                      : checkoutUrl(product, "annually")
+                    price
+                      ? getProductOrderUrl(product, billingCycle, true)
+                      : bestPlansHref
                   }
-                  aria-label={`Đăng ký gói ${product.name}`}
+                  aria-label={
+                    price
+                      ? `Đăng ký gói ${product.name}`
+                      : `Xem chi tiết gói ${product.name}`
+                  }
                 >
-                  Đăng ký <ArrowRight size={14} aria-hidden="true" />
+                  {price ? "Đăng ký" : "Chi tiết"}{" "}
+                  <ArrowRight size={14} aria-hidden="true" />
                 </a>
               </div>
             </li>
           );
         })}
       </BlogPlanCarousel>
-      <BlogPlanGifts products={products} />
     </section>
   );
 }

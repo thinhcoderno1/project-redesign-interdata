@@ -11,13 +11,13 @@
   margin-top: 24px;
   margin-inline-end: max(0px, calc(var(--contact-gutter) - (100vw - 100%) / 2));
   padding: 12px 14px;
-  border: 2px solid #ff344d;
+  border: 1px solid var(--brand-strong);
   border-radius: 12px;
   background: var(--panel-background);
 }
 
 .section {
-  box-shadow: 0 0 9px #ff344d44;
+  box-shadow: 0 0 4px color-mix(in srgb, var(--brand-strong) 12%, transparent);
 }
 
 @keyframes blog-best-plans-border-sweep {
@@ -33,10 +33,10 @@
       linear-gradient(var(--panel-background) 0 0) padding-box,
       conic-gradient(
           from var(--blog-best-plans-border-angle, 0turn),
-          #ff344d 0% 68%,
-          #ff6475 83%,
-          #ffcbc5 92%,
-          #ff344d 100%
+          var(--brand-strong) 0% 68%,
+          color-mix(in srgb, var(--brand-strong) 76%, white) 83%,
+          color-mix(in srgb, var(--brand-strong) 32%, white) 92%,
+          var(--brand-strong) 100%
         )
         border-box;
     animation: blog-best-plans-border-sweep 8s linear infinite;
@@ -51,25 +51,14 @@
   width: fit-content;
   max-width: 100%;
   margin: 0 auto 8px;
-  /* Leave room above uppercase letters for stacked Vietnamese accents. */
   padding-block: 0.14em 0.06em;
-  color: #ba1425;
-  font-size: clamp(17px, 2.2vw, 22px);
+  color: var(--brand-strong);
+  font-size: clamp(14px, 1.7vw, 18px);
   font-weight: 800;
   line-height: 1.45;
   letter-spacing: -0.025em;
   text-align: center;
   text-wrap: balance;
-}
-
-@supports (background-clip: text) {
-  @media (forced-colors: none) {
-    .heading {
-      background-image: linear-gradient(95deg, #ba1425, #b74700);
-      background-clip: text;
-      color: transparent;
-    }
-  }
 }
 
 .carousel {
@@ -113,6 +102,10 @@
   cursor: default;
 }
 
+.arrow[hidden] {
+  display: none;
+}
+
 .track {
   --plans-per-slide: 1;
   --gap: 10px;
@@ -154,10 +147,10 @@
 
 @media (min-width: 1024px) {
   .track {
-    --plans-per-slide: 4;
+    --plans-per-slide: 3;
   }
 
-  .track > :nth-child(4n + 1) {
+  .track > :nth-child(3n + 1) {
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
@@ -185,8 +178,8 @@
 
 .specs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 8px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
   padding: 8px 0 9px;
   list-style: none;
   color: var(--text-primary);
@@ -214,21 +207,6 @@
   overflow-wrap: anywhere;
 }
 
-.specs
-  :is(
-    [data-plan-spec="port"],
-    [data-plan-spec="bandwidth"],
-    [data-plan-spec="firewall"]
-  ) {
-  grid-column: 1 / -1;
-}
-
-@container (max-width: 222px) {
-  .specs :is([data-plan-spec="nvme"], [data-plan-spec="ipv4"]) {
-    grid-column: 1 / -1;
-  }
-}
-
 .footer {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -242,6 +220,13 @@
 .price {
   color: var(--brand-strong);
   line-height: 1.2;
+}
+
+.referencePrice {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--text-secondary);
+  font-size: 11px;
 }
 
 .price strong {
@@ -289,72 +274,7 @@
   margin-top: 24px;
 }
 
-.gifts {
-  margin-top: 5px;
-  color: var(--brand-strong);
-  font-size: 12px;
-}
-
-.gifts summary {
-  display: grid;
-  grid-template-columns: auto max-content minmax(0, 1fr) auto auto;
-  min-height: 32px;
-  align-items: center;
-  gap: 2px 6px;
-  list-style: none;
-  cursor: pointer;
-}
-
-.gifts summary::-webkit-details-marker {
-  display: none;
-}
-
-.gifts summary svg {
-  flex: none;
-}
-
-.gifts summary strong {
-  font-weight: 700;
-}
-
-.giftOverview {
-  margin-inline-start: 6px;
-  color: var(--text-secondary);
-}
-
-.giftAction {
-  color: var(--brand-primary);
-  white-space: nowrap;
-}
-
-.gifts[open] summary svg:last-child {
-  rotate: 180deg;
-}
-
-.gifts dl {
-  display: grid;
-  gap: 5px;
-  margin: 0;
-  padding-top: 7px;
-  border-top: 1px solid #dbe5f7;
-  color: var(--text-primary);
-}
-
-.gifts dl div {
-  display: grid;
-  grid-template-columns: minmax(37px, max-content) minmax(0, 1fr);
-  gap: 8px;
-}
-
-.gifts dt {
-  font-weight: 700;
-}
-
-.gifts dd {
-  margin: 0;
-}
-
-.section :is(.track, button, summary, a):focus-visible {
+.section :is(.track, button, a):focus-visible {
   outline: 2px solid var(--focus-light);
   outline-offset: 2px;
 }
@@ -363,29 +283,12 @@
   outline-offset: -2px;
 }
 
-@media (max-width: 900px) {
-  .gifts summary {
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    padding-block: 4px;
-  }
-
-  .giftOverview {
-    grid-column: 2 / -1;
-    grid-row: 2;
-    margin-inline-start: 0;
-  }
-}
-
 @media (max-width: 639px) {
   .section,
   .loading {
     --contact-gutter: calc(68px + env(safe-area-inset-right, 0px));
     margin-top: 20px;
     padding: 10px;
-  }
-
-  .heading {
-    font-size: clamp(14px, 4.3vw, 16px);
   }
 
   .carousel {

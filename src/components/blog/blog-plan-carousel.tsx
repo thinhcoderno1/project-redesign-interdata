@@ -9,10 +9,12 @@ function getSlide(viewport: HTMLUListElement) {
   const perSlide = Number(css.getPropertyValue("--plans-per-slide"));
   const total = Math.ceil(viewport.children.length / perSlide);
   const step = viewport.clientWidth + parseFloat(css.columnGap);
-  const index = Math.max(
-    0,
-    Math.min(total - 1, Math.round(viewport.scrollLeft / step)),
-  );
+  const lastOffset = viewport.scrollWidth - viewport.clientWidth;
+  const offset = Math.min(lastOffset, Math.max(0, viewport.scrollLeft));
+  const lastSlideStart = (total - 2) * step;
+  const lastSlideMidpoint = (lastSlideStart + lastOffset) / 2;
+  const index =
+    offset >= lastSlideMidpoint ? total - 1 : Math.round(offset / step);
   return { index, step, total };
 }
 
@@ -46,51 +48,46 @@ export function BlogPlanCarousel({ children }: { children: ReactNode }) {
   }
 
   return (
-    <>
-      <h2 id="blog-best-plans-title" className={styles.heading}>
-        BEST OFFERS VPS PLATINUM TIẾT KIỆM ĐẾN 80%
-      </h2>
-      <div className={styles.carousel}>
-        <button
-          className={`${styles.arrow} ${styles.previous}`}
-          type="button"
-          aria-label="Nhóm gói trước"
-          aria-controls="blog-best-plans-track"
-          aria-disabled={index === 0}
-          hidden={total <= 1}
-          onClick={() => move(-1)}
-        >
-          <ArrowLeft size={18} aria-hidden="true" />
-        </button>
-        <button
-          className={`${styles.arrow} ${styles.next}`}
-          type="button"
-          aria-label="Nhóm gói tiếp theo"
-          aria-controls="blog-best-plans-track"
-          aria-disabled={index === total - 1}
-          hidden={total <= 1}
-          onClick={() => move(1)}
-        >
-          <ArrowRight size={18} aria-hidden="true" />
-        </button>
-        <ul
-          id="blog-best-plans-track"
-          ref={track}
-          className={styles.track}
-          aria-label="Các gói ưu đãi VPS Platinum"
-          role="list"
-          tabIndex={0}
-          onScroll={(event) => update(event.currentTarget)}
-          onKeyDown={(event) => {
-            if (event.target !== event.currentTarget) return;
-            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-            event.preventDefault();
-            move(event.key === "ArrowRight" ? 1 : -1);
-          }}
-        >
-          {children}
-        </ul>
-      </div>
-    </>
+    <div className={styles.carousel}>
+      <button
+        className={`${styles.arrow} ${styles.previous}`}
+        type="button"
+        aria-label="Nhóm gói trước"
+        aria-controls="blog-best-plans-track"
+        aria-disabled={index === 0}
+        hidden={total <= 1}
+        onClick={() => move(-1)}
+      >
+        <ArrowLeft size={18} aria-hidden="true" />
+      </button>
+      <button
+        className={`${styles.arrow} ${styles.next}`}
+        type="button"
+        aria-label="Nhóm gói tiếp theo"
+        aria-controls="blog-best-plans-track"
+        aria-disabled={index === total - 1}
+        hidden={total <= 1}
+        onClick={() => move(1)}
+      >
+        <ArrowRight size={18} aria-hidden="true" />
+      </button>
+      <ul
+        id="blog-best-plans-track"
+        ref={track}
+        className={styles.track}
+        aria-labelledby="blog-best-plans-title"
+        role="list"
+        tabIndex={0}
+        onScroll={(event) => update(event.currentTarget)}
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget) return;
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          move(event.key === "ArrowRight" ? 1 : -1);
+        }}
+      >
+        {children}
+      </ul>
+    </div>
   );
 }
