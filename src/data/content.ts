@@ -1,13 +1,15 @@
 import articleRecords from "./articles.json";
+import { contactDetails } from "./contact";
 
 export type Approval = "pending" | "approved";
 export const reviewMode = process.env.NEXT_PUBLIC_CONTENT_MODE !== "public";
 // Toggle homepage editorial annotations without changing content approval filters.
 export const showEditorialNotes = false;
+const freeTrialMessage = "Tôi cần hỗ trợ đăng ký dùng thử!";
+
 export const links = {
   vps: "/thue-vps/",
-  // Matches the trial CTA in the source project's components/header/menu.js.
-  trial: "/thue-vps/#pricing",
+  trial: `${contactDetails.messenger}?text=${encodeURIComponent(freeTrialMessage)}`,
   cloud: "/cloud-server/",
   dedicated: "/thue-may-chu-vat-ly/",
   colocation: "/vietnam-colocation/",

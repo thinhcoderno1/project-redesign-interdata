@@ -2,13 +2,9 @@ import { Gift, Percent } from "lucide-react";
 import Image from "next/image";
 
 import { FreeTrialLink } from "@/components/ui/free-trial-link";
-import { contactDetails } from "@/data/contact";
 import { withAssetPrefix } from "./assets";
 import { CanhMeEyebrow } from "./eyebrow";
 import styles from "./hero.module.css";
-
-const trialMessage = "Tôi cần hỗ trợ đăng ký dùng thử!";
-const trialHref = `${contactDetails.messenger}?text=${encodeURIComponent(trialMessage)}`;
 
 export default function Hero() {
   return (
@@ -27,7 +23,7 @@ export default function Hero() {
         </div>
 
         <div className={styles.actions}>
-          <FreeTrialLink href={trialHref} />
+          <FreeTrialLink />
         </div>
 
         <div className={styles.visual}>

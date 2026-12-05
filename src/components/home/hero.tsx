@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { FreeTrialLink } from "@/components/ui/free-trial-link";
 import { Icon } from "@/components/ui/icon";
-import { links } from "@/data/content";
 import { HeroHeading } from "./hero-heading";
 import styles from "./hero.module.css";
 
@@ -64,7 +63,7 @@ export function HomeHero() {
             Cloud, máy chủ và giải pháp hạ tầng cho doanh nghiệp.
           </p>
           <div className={styles.actions}>
-            <FreeTrialLink href={links.trial} />
+            <FreeTrialLink />
             <a href="#ha-tang" className={styles.explore}>
               Khám phá hạ tầng <Icon name="arrow" />
             </a>

@@ -370,11 +370,12 @@ try {
   await expect(motionPage.locator(".hero-background")).not.toHaveAttribute(
     "data-parallax-active",
   );
-  await motionPage
-    .getByRole("link", { name: "Dùng thử miễn phí", exact: true })
-    .click();
-  await expect(motionPage).toHaveURL(`${base}/vps-amd/#bang-gia`);
-  await expect(motionPage.locator("#amd-pricing-title")).toBeInViewport();
+  await expect(
+    motionPage.getByRole("link", { name: "Dùng thử miễn phí", exact: true }),
+  ).toHaveAttribute(
+    "href",
+    `https://m.me/interdata.com.vn?text=${encodeURIComponent("Tôi cần hỗ trợ đăng ký dùng thử!")}`,
+  );
   await motion.close();
   const noJs = await browser.newContext({
     javaScriptEnabled: false,

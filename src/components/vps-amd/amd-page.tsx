@@ -126,7 +126,7 @@ export function AmdPage({ products }: { products: VpsProduct[] | null }) {
               </p>
               <div className={styles.actions}>
                 <a
-                  href="#bang-gia"
+                  href={links.trial}
                   className={`button ${styles.heroTrialButton}`}
                 >
                   <span className={styles.heroTrialIcon} aria-hidden="true">

@@ -225,8 +225,11 @@ try {
     await expect(benefits).toContainText("240Gbps+");
     await expect(benefits).toContainText("L3-L4-L7-WAF");
     await expect(
-      hero.getByRole("link", { name: "Dùng thử miễn phí" }),
-    ).toHaveAttribute("href", "/thue-vps/#pricing");
+      hero.getByRole("link", { name: "Dùng thử miễn phí", exact: true }),
+    ).toHaveAttribute(
+      "href",
+      `https://m.me/interdata.com.vn?text=${encodeURIComponent("Tôi cần hỗ trợ đăng ký dùng thử!")}`,
+    );
     const layout = await hero.evaluate((root) => {
       const rect = (element) => element.getBoundingClientRect().toJSON();
       const heading = root.querySelector("h1");
