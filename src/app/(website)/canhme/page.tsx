@@ -1,4 +1,3 @@
-import { defaultSocialImage } from "@/lib/social-image";
 import { withPageSchema } from "@/components/seo/page-schema";
 import type { Metadata } from "next";
 import { connection } from "next/server";
@@ -22,7 +21,15 @@ export const metadata: Metadata = {
     "Canh Me tổng hợp các chương trình khuyến mãi VPS, Cloud Server và Dedicated Server của InterData. So sánh cấu hình, bảng giá và chu kỳ thanh toán.",
   alternates: { canonical: "https://interdata.vn/canhme/" },
   openGraph: {
-    images: [defaultSocialImage],
+    images: [
+      {
+        url: "/images/canh-me/banner-vps-gen2-hyper-speed.jpg",
+        width: 800,
+        height: 800,
+        type: "image/jpeg",
+        alt: "VPS Gen 2 Hyper Speed của InterData",
+      },
+    ],
     title: "Canh Me - Khuyến Mãi, Siêu Ưu Đãi VPS & Cloud Server",
     url: "https://interdata.vn/canhme/",
     locale: "vi_VN",
