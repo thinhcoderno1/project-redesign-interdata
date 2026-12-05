@@ -141,11 +141,16 @@ for (const path of [
     if (metadata.firstArticleImage)
       assert.deepEqual(metadata.ogImages, [metadata.firstArticleImage]);
   } else {
+    const defaultImage = showsBlackFriday
+      ? "/images/black-friday/og-image.png"
+      : "/images/og/interdata.png";
+    const expectedImage =
+      path === "/canhme/"
+        ? "/images/canh-me/vps-amd-gen2-hyper-speed.jpg"
+        : defaultImage;
     assert.deepEqual(
       metadata.ogImages,
-      [
-        `https://interdata.vn${showsBlackFriday ? "/images/black-friday/og-image.png" : "/images/og/interdata.png"}`,
-      ],
+      [`https://interdata.vn${expectedImage}`],
       path,
     );
   }

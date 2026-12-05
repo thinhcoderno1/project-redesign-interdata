@@ -23,11 +23,11 @@ export const metadata: Metadata = {
   openGraph: {
     images: [
       {
-        url: "/images/canh-me/banner-vps-gen2-hyper-speed.jpg",
-        width: 800,
-        height: 800,
+        url: "/images/canh-me/vps-amd-gen2-hyper-speed.jpg",
+        width: 1200,
+        height: 627,
         type: "image/jpeg",
-        alt: "VPS Gen 2 Hyper Speed của InterData",
+        alt: "VPS AMD Gen 2 Hyper Speed của InterData",
       },
     ],
     title: "Canh Me - Khuyến Mãi, Siêu Ưu Đãi VPS & Cloud Server",
