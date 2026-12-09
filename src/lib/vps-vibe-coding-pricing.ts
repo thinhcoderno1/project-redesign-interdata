@@ -7,7 +7,7 @@ export const vibePricingSource =
 
 /** Preserve the supplied storefront's plan order, five cycles and total VND prices. */
 export async function getVibePlans(): Promise<VibePlan[]> {
-  const { products, source } = await fetchPricingFeed(vibePricingSource, {
+  const products = await fetchPricingFeed(vibePricingSource, {
     revalidate: 3600,
     headers: { Accept: "application/json" },
   });
@@ -53,7 +53,6 @@ export async function getVibePlans(): Promise<VibePlan[]> {
     if (!prices.monthly || !specs.length)
       throw new Error("Incomplete Vibe plan");
     return {
-      ...source,
       id: String(product.pid),
       name: product.name.trim(),
       prices,

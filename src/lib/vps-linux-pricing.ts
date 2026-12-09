@@ -4,7 +4,7 @@ import { fetchPricingFeed } from "./pricing-feed";
 
 /** Keep the existing Linux storefront's standard plans and API order. */
 export async function getLinuxProducts(): Promise<VpsProduct[]> {
-  const { products: feedProducts, source } = await fetchPricingFeed(
+  const feedProducts = await fetchPricingFeed(
     `https://support.interdata.vn/packages.php?gid=${linuxPricingGid}&module`,
   );
   // The original storefront omits custom slugs and non-plan products.
@@ -48,7 +48,6 @@ export async function getLinuxProducts(): Promise<VpsProduct[]> {
     );
     if (!Object.keys(pricing).length) throw new Error("Missing Linux prices");
     return {
-      ...source,
       pid: item.pid,
       gid: linuxPricingGid,
       name: item.name,

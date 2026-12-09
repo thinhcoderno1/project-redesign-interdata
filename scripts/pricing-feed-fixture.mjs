@@ -7,13 +7,12 @@ const { outputText } = ts.transpileModule(source, {
 });
 const load = new Function("exports", "require", "fetch", outputText);
 
-export function pricingFeedFixture(fetcher, snapshots = {}) {
+export function pricingFeedFixture(fetcher) {
   const exports = {};
   load(
     exports,
     (name) => {
       if (name === "server-only") return {};
-      if (name === "./pricing-snapshot.json") return { default: snapshots };
       throw new Error(`Unexpected import: ${name}`);
     },
     fetcher,

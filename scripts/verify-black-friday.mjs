@@ -22,7 +22,7 @@ const browser = await chromium.launch({
 const errors = [];
 const results = [];
 const api = await fetch(
-  `https://support.interdata.vn/packages.php?gid=${groupId}&module`,
+  `https://support.interdata.vn/packages.php?gid=${groupId}${platinum ? "" : "&module"}`,
 );
 assert(api.ok, `Black Friday API HTTP ${api.status}`);
 const catalog = await api.json();

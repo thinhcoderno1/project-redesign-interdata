@@ -5,7 +5,7 @@ import { fetchPricingFeed } from "./pricing-feed";
 /** Original Gold groups, product order, billing totals and checkout URLs. */
 export async function getGoldProducts(): Promise<VpsProduct[]> {
   const gid = goldPricingGid;
-  const { products, source } = await fetchPricingFeed(
+  const products = await fetchPricingFeed(
     `https://support.interdata.vn/packages.php?gid=${gid}&module`,
   );
   if (!products.length) throw new Error("Gold pricing unavailable");
@@ -41,7 +41,6 @@ export async function getGoldProducts(): Promise<VpsProduct[]> {
     );
     if (!Object.keys(pricing).length) throw new Error("Missing Gold prices");
     return {
-      ...source,
       pid: item.pid,
       gid,
       name: item.name,

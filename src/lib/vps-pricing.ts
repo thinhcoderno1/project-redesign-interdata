@@ -19,7 +19,7 @@ const cycles: BillingCycle[] = [
 export async function getVpsProducts(gid: number): Promise<VpsProduct[]> {
   if (!pricingGids.includes(gid)) throw new Error("Unknown VPS pricing group");
   // Same public endpoint, group IDs and 60-second revalidation as the source app.
-  const { products, source } = await fetchPricingFeed(
+  const products = await fetchPricingFeed(
     `https://support.interdata.vn/packages.php?gid=${gid}`,
   );
   if (!products.length) throw new Error("VPS pricing is unavailable");
@@ -36,7 +36,6 @@ export async function getVpsProducts(gid: number): Promise<VpsProduct[]> {
     if (url.protocol !== "https:" || url.hostname !== "support.interdata.vn")
       throw new Error("Invalid VPS checkout URL");
     return {
-      ...source,
       pid: item.pid,
       gid,
       name: item.name,

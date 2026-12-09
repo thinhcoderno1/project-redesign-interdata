@@ -6,7 +6,7 @@ import {
 import { fetchPricingFeed } from "./pricing-feed";
 
 export async function getDedicatedProducts(): Promise<DedicatedProduct[]> {
-  const { products, source } = await fetchPricingFeed(
+  const products = await fetchPricingFeed(
     `https://support.interdata.vn/packages.php?gid=${dedicatedPricingGid}&module`,
   );
   if (!products.length) throw new Error("Dedicated Server pricing unavailable");
@@ -49,7 +49,6 @@ export async function getDedicatedProducts(): Promise<DedicatedProduct[]> {
       item.stockcontrol === "true" ||
       item.stockcontrol === "on";
     return {
-      ...source,
       pid: item.pid,
       gid: dedicatedPricingGid,
       name: item.name,

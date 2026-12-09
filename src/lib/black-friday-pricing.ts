@@ -176,8 +176,9 @@ async function loadCampaignProducts(
   storefront: string,
   plans: readonly { pid: number; slug: string }[],
 ): Promise<VpsProduct[]> {
-  const { products, source } = await fetchPricingFeed(
-    `https://support.interdata.vn/packages.php?gid=${gid}&module`,
+  const moduleQuery = gid === groupId ? "" : "&module";
+  const products = await fetchPricingFeed(
+    `https://support.interdata.vn/packages.php?gid=${gid}${moduleQuery}`,
   );
 
   return plans.map(({ pid, slug }) => {
@@ -221,7 +222,6 @@ async function loadCampaignProducts(
     if (!Object.keys(pricing).length)
       throw new Error("Missing Black Friday prices");
     return {
-      ...source,
       pid,
       gid,
       slug,
@@ -250,9 +250,6 @@ function presentCampaignProduct(item: VpsProduct): BlackFridayProduct {
     name: name.replace(/^BF26-\s*/i, "BF26 ").toUpperCase(),
     product_url,
     pricing,
-    ...(item.priceSnapshotDate && {
-      priceSnapshotDate: item.priceSnapshotDate,
-    }),
     ...readPresentation(item),
     referencePrices: {},
   };

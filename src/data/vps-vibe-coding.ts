@@ -12,7 +12,6 @@ export interface VibePlan {
   prices: Partial<Record<VibeCycle, string>>;
   specs: string[];
   productUrl: string;
-  priceSnapshotDate?: string;
 }
 export function vibeOrderUrl(productUrl: string, cycle: VibeCycle) {
   return `${productUrl}${productUrl.includes("?") ? "&" : "?"}billingcycle=${cycle}`;

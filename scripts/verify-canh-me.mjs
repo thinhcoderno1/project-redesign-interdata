@@ -34,12 +34,15 @@ const groups = [
   { gid: 96, periods: Object.keys(months), selected: 4 },
 ];
 async function fetchProducts(gid) {
+  const moduleQuery = gid === 96 ? "&module" : "";
   const response = await fetch(
-    `https://support.interdata.vn/packages.php?gid=${gid}&module`,
+    `https://support.interdata.vn/packages.php?gid=${gid}${moduleQuery}`,
     { signal: AbortSignal.timeout(20000) },
   );
   assert(response.ok);
-  const { products } = await response.json();
+  const { products, success } = await response.json();
+  assert.equal(success, true);
+  assert(Array.isArray(products) && products.length > 0);
   return products.filter((product) => gid !== 96 || product.pid !== 518);
 }
 

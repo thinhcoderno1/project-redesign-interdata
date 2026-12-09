@@ -6,7 +6,7 @@ import {
 import { fetchPricingFeed } from "./pricing-feed";
 
 export async function getAmdCloudProducts(): Promise<AmdCloudProduct[]> {
-  const { products, source } = await fetchPricingFeed(
+  const products = await fetchPricingFeed(
     `https://support.interdata.vn/packages.php?gid=${amdCloudPricingGid}&module`,
   );
   if (!products.length) throw new Error("AMD Cloud pricing unavailable");
@@ -47,7 +47,6 @@ export async function getAmdCloudProducts(): Promise<AmdCloudProduct[]> {
       item.stockcontrol === "true" ||
       item.stockcontrol === "on";
     return {
-      ...source,
       pid: item.pid,
       gid: amdCloudPricingGid,
       name: item.name,

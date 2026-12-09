@@ -19,7 +19,7 @@ Nguồn giá trực tiếp:
 | Nhóm | API | Sản phẩm trong API khi kiểm tra | Sản phẩm hiển thị |
 | --- | --- | --- | --- |
 | FPT | `https://support.interdata.vn/packages.php?gid=29&module` | 16 | 8 gói HCM |
-| Viettel HCM | `https://support.interdata.vn/packages.php?gid=101&module` | 8 | 8 |
+| Viettel HCM | `https://support.interdata.vn/packages.php?gid=101` | 8 | 8 |
 | Hot Deals | `https://support.interdata.vn/packages.php?gid=100&module` | 3 | 3 |
 
 - Giữ nguyên pid, tên, mô tả cấu hình, thứ tự, `product_url`, tổng giá từng chu kỳ. FPT tiếp tục ẩn tên chứa HN/custom theo quy tắc trang cũ.

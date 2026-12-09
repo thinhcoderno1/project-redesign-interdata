@@ -21,7 +21,7 @@ const cycles = [
   "triennially",
 ];
 const liveResponse = await fetch(
-  "https://support.interdata.vn/packages.php?gid=67&module",
+  "https://support.interdata.vn/packages.php?gid=67",
   { signal: AbortSignal.timeout(20000) },
 );
 assert.equal(liveResponse.status, 200);
@@ -45,7 +45,7 @@ async function load(fetcher) {
   return exported.getAmdProducts();
 }
 const normalized = await load(async (url, options) => {
-  assert.equal(url, "https://support.interdata.vn/packages.php?gid=67&module");
+  assert.equal(url, "https://support.interdata.vn/packages.php?gid=67");
   assert.equal(options.next.revalidate, 60);
   return { ok: true, json: async () => live };
 });

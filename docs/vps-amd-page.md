@@ -92,7 +92,7 @@ Chưa có căn cứ để cam kết GPU/AI hoặc quyền lợi phần mềm, ba
 ## Bảng giá
 
 `getAmdProducts()` giữ endpoint cũ:
-`https://support.interdata.vn/packages.php?gid=67&module`.
+`https://support.interdata.vn/packages.php?gid=67`.
 Next fetch revalidate 60 giây, timeout 15 giây, kiểm tra schema, gid, giá và
 hostname checkout. Proxy retry: `/api/vps-amd-pricing/`.
 

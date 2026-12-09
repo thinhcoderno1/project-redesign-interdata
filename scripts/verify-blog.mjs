@@ -196,7 +196,7 @@ try {
     "src/lib/black-friday-pricing.ts",
   );
   const [amdResponse, amdReferencePlans] = await Promise.all([
-    fetch("https://support.interdata.vn/packages.php?gid=108&module", {
+    fetch("https://support.interdata.vn/packages.php?gid=108", {
       signal: AbortSignal.timeout(15000),
     }),
     getAmdProducts(),

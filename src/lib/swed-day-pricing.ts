@@ -10,7 +10,7 @@ import { fetchPricingFeed } from "./pricing-feed";
 
 /** Validate the public campaign feed before exposing prices or checkout links. */
 export async function getSwedDayProducts(): Promise<SwedDayProduct[]> {
-  const { products, source } = await fetchPricingFeed(
+  const products = await fetchPricingFeed(
     `https://support.interdata.vn/packages.php?gid=${swedDayGid}&module`,
   );
 
@@ -51,7 +51,6 @@ export async function getSwedDayProducts(): Promise<SwedDayProduct[]> {
       item.stockcontrol === true || item.stockcontrol === "true";
     const stock = item.quantity_available ?? item.stocklevel;
     return {
-      ...source,
       pid,
       gid: swedDayGid,
       slug,

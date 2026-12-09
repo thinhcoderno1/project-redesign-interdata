@@ -20,8 +20,9 @@ const cycles = [
 ];
 const sources = {};
 for (const gid of [29, 101, 100]) {
+  const moduleQuery = gid === 101 ? "" : "&module";
   const response = await fetch(
-    `https://support.interdata.vn/packages.php?gid=${gid}&module`,
+    `https://support.interdata.vn/packages.php?gid=${gid}${moduleQuery}`,
     { signal: AbortSignal.timeout(20000) },
   );
   assert.equal(response.status, 200);

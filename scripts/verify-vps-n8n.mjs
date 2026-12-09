@@ -18,8 +18,11 @@ const gids = [20, 67, 29, 101, 3];
 await fs.mkdir(directory, { recursive: true });
 const expected = {};
 for (const gid of gids) {
+  const moduleQuery = gid === 67 || gid === 101 ? "" : "&module";
   const raw = await (
-    await fetch(`https://support.interdata.vn/packages.php?gid=${gid}&module`)
+    await fetch(
+      `https://support.interdata.vn/packages.php?gid=${gid}${moduleQuery}`,
+    )
   ).json();
   let products = raw.products;
   if (gid === 3)

@@ -27,6 +27,7 @@ const source = await fetch(
   return r.json();
 });
 assert.equal(source.success, true);
+assert(Array.isArray(source.products) && source.products.length > 0);
 await fs.writeFile(
   `${directory}/live-pricing.json`,
   JSON.stringify(source, null, 2),
@@ -57,20 +58,23 @@ async function normalize(data, ok = true) {
     exports,
     URL,
     AbortSignal,
-    require: (id) =>
-      id === "./pricing-feed"
-        ? pricingFeedFixture(fetcher)
-        : {
-            dedicatedPricingGid: 96,
-            dedicatedBillingCycles: cycles.map(([key, setupKey]) => ({
-              key,
-              setupKey,
-            })),
-          },
+    require: (id) => {
+      if (id === "./pricing-feed") return pricingFeedFixture(fetcher);
+      assert.equal(id, "@/data/dedicated-server");
+      return pricingData;
+    },
   });
   return JSON.parse(JSON.stringify(await exports.getDedicatedProducts()));
 }
 const products = await normalize(source);
+assert.equal(products.length, source.products.length);
+const validPrice = (value) =>
+  typeof value === "string" &&
+  value.trim() &&
+  Number.isFinite(Number(value)) &&
+  Number(value) >= 0
+    ? value
+    : undefined;
 for (const [i, p] of products.entries()) {
   const raw = source.products[i];
   for (const key of [
@@ -83,8 +87,8 @@ for (const [i, p] of products.entries()) {
   ])
     assert.equal(p[key], raw[key]);
   for (const [key, setupKey] of cycles) {
-    assert.equal(p.pricing.VND[key], raw.pricing.VND[key]);
-    assert.equal(p.setupFees[key], raw.pricing.VND[setupKey]);
+    assert.equal(p.pricing.VND[key], validPrice(raw.pricing.VND[key]));
+    assert.equal(p.setupFees[key], validPrice(raw.pricing.VND[setupKey]));
   }
   assert.equal(
     p.available,
@@ -94,6 +98,16 @@ for (const [i, p] of products.entries()) {
     ),
   );
 }
+const availableCycles = cycles.flatMap(([key, , label], index) =>
+  products.some((p) => p.pricing.VND[key] !== undefined)
+    ? [{ key, label, months: [1, 3, 6, 12, 24, 36][index] }]
+    : [],
+);
+const firstCycle = availableCycles[0];
+const lastCycle = availableCycles.at(-1);
+const defaultCycle =
+  availableCycles.find(({ key }) => key === "biennially") ?? firstCycle;
+const cycleTab = (page, { key }) => page.locator(`#dedicated-cycle-${key}`);
 for (const patch of [
   { gid: 41 },
   { product_url: "http://support.interdata.vn/" },
@@ -108,7 +122,15 @@ for (const patch of [
     }),
   );
 }
-await assert.rejects(() => normalize(source, false));
+await assert.rejects(() => normalize(source, false), /Pricing HTTP 503/);
+await assert.rejects(
+  () => normalize({ success: true, products: null }),
+  /Pricing feed unavailable/,
+);
+await assert.rejects(
+  () => normalize({ success: true, products: [] }),
+  /Dedicated Server pricing unavailable/,
+);
 const redirect = await fetch(`${base}/vietnam-dedicated-server/?ref=qa`, {
   redirect: "manual",
 });
@@ -152,9 +174,12 @@ try {
       );
     }),
   );
-  await expect(page.locator("#dedicated-cycle-biennially")).toHaveAttribute(
+  await expect(cycleTab(page, defaultCycle)).toHaveAttribute(
     "aria-selected",
     "true",
+  );
+  await expect(page.locator("#bang-gia [role=tab]")).toHaveText(
+    availableCycles.map(({ label }) => label),
   );
   await expect(page.locator("#dedicated-plans article")).toHaveCount(
     products.filter((p) => p.available).length,
@@ -173,30 +198,33 @@ try {
     products.map((p) => p.pid),
   );
   const money = (v) => new Intl.NumberFormat("vi-VN").format(Number(v)) + "đ";
-  for (const [index, [cycle, , label]] of cycles.entries()) {
-    const months = [1, 3, 6, 12, 24, 36][index];
-    await page.getByRole("tab", { name: label, exact: true }).click();
+  for (const billing of availableCycles) {
+    const { key: cycle, months } = billing;
+    await cycleTab(page, billing).click();
     for (const p of products) {
       const card = page.locator(`[data-pid="${p.pid}"]`);
       await expect(card.locator("h3")).toHaveText(p.name);
       const priceBlock = card.locator('[class*="planPrice"]');
+      const price = p.pricing.VND[cycle];
+      if (price === undefined) {
+        await expect(priceBlock.locator("strong")).toHaveText("Liên hệ");
+        await expect(card.locator("a")).toHaveAttribute("href", "/lien-he/");
+        continue;
+      }
       await expect(priceBlock.locator("strong")).toHaveText(
-        money(Math.round(Number(p.pricing.VND[cycle]) / months)),
+        money(Math.round(Number(price) / months)),
       );
       await expect(priceBlock).toContainText("/tháng");
-      await expect(priceBlock.locator("del")).toContainText(
-        money(
-          Math.round(
-            pricingData.dedicatedOriginalPrices[p.pid][cycle] / months,
-          ),
-        ),
-      );
-      assert.equal(
-        await priceBlock
-          .locator("del")
-          .evaluate((el) => getComputedStyle(el).textDecorationLine),
-        "line-through",
-      );
+      const originalPrice = pricingData.dedicatedOriginalPrices[p.pid]?.[cycle];
+      if (originalPrice > Number(price)) {
+        await expect(priceBlock.locator("del")).toContainText(
+          money(Math.round(originalPrice / months)),
+        );
+        await expect(priceBlock.locator("del")).toHaveCSS(
+          "text-decoration-line",
+          "line-through",
+        );
+      } else await expect(priceBlock.locator("del")).toHaveCount(0);
       await expect(card).not.toContainText("Thanh toán");
       await expect(card).not.toContainText("Phí khởi tạo");
       await expect(card).not.toContainText("Tổng kỳ đầu");
@@ -208,15 +236,15 @@ try {
       } else assert.equal(href, "/lien-he/");
     }
   }
-  await page.locator("#dedicated-cycle-triennially").focus();
+  await cycleTab(page, lastCycle).focus();
   await page.keyboard.press("Home");
-  await expect(page.locator("#dedicated-cycle-monthly")).toBeFocused();
-  await expect(page.locator("#dedicated-cycle-monthly")).toHaveAttribute(
+  await expect(cycleTab(page, firstCycle)).toBeFocused();
+  await expect(cycleTab(page, firstCycle)).toHaveAttribute(
     "aria-selected",
     "true",
   );
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator("#dedicated-cycle-quarterly")).toBeFocused();
+  await expect(cycleTab(page, availableCycles[1] ?? firstCycle)).toBeFocused();
   await expect(page.locator("#cau-hoi details")).toHaveCount(16);
   await page.locator("#cau-hoi summary").first().click();
   await expect(page.locator("#cau-hoi details").first()).toHaveAttribute(
@@ -241,7 +269,7 @@ try {
       await page
         .getByRole("button", { name: "Xem thêm cấu hình tạm hết hàng" })
         .click();
-    await page.getByRole("tab", { name: "36 tháng", exact: true }).click();
+    await cycleTab(page, lastCycle).click();
     await page.evaluate(async () => {
       for (const img of document.querySelectorAll("main img"))
         img.loading = "eager";
@@ -376,7 +404,7 @@ export default function Page() {
     JSON.stringify(
       {
         products: products.length,
-        cycles: cycles.length,
+        cycles: availableCycles.length,
         report,
         runtimeErrors: errors,
       },
@@ -385,7 +413,7 @@ export default function Page() {
     ),
   );
   console.log(
-    "PASS: source prices/setup fees/stock/checkout, six billing cycles, redirects, metadata, 16 FAQs, no-JS, retry, six responsive viewports and WCAG A/AA.",
+    `PASS: source prices/setup fees/stock/checkout, ${availableCycles.length} live billing cycles, redirects, metadata, 16 FAQs, no-JS, retry, six responsive viewports and WCAG A/AA.`,
   );
 } finally {
   await browser.close();

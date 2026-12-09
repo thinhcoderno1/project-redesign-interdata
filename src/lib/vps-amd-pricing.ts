@@ -3,11 +3,11 @@ import type { VpsProduct } from "@/data/vps-pricing";
 import { fetchPricingFeed } from "./pricing-feed";
 
 export const AMD_PRICING_URL =
-  "https://support.interdata.vn/packages.php?gid=67&module";
+  "https://support.interdata.vn/packages.php?gid=67";
 
 /** Preserve the old AMD app's endpoint, prices, product order and checkout URLs. */
 export async function getAmdProducts(): Promise<VpsProduct[]> {
-  const { products, source } = await fetchPricingFeed(AMD_PRICING_URL);
+  const products = await fetchPricingFeed(AMD_PRICING_URL);
   if (!products.length) throw new Error("AMD pricing unavailable");
   return products.map((item: VpsProduct) => {
     if (
@@ -41,7 +41,6 @@ export async function getAmdProducts(): Promise<VpsProduct[]> {
     );
     if (!Object.keys(pricing).length) throw new Error("Missing AMD prices");
     return {
-      ...source,
       pid: item.pid,
       gid: 67,
       name: item.name,

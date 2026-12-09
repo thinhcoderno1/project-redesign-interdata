@@ -8,7 +8,7 @@ import { fetchPricingFeed } from "./pricing-feed";
 export async function getPlatinumCloudProducts(): Promise<
   PlatinumCloudProduct[]
 > {
-  const { products, source } = await fetchPricingFeed(
+  const products = await fetchPricingFeed(
     `https://support.interdata.vn/packages.php?gid=${platinumCloudPricingGid}&module`,
   );
   if (!products.length) throw new Error("Platinum Cloud pricing unavailable");
@@ -49,7 +49,6 @@ export async function getPlatinumCloudProducts(): Promise<
       item.stockcontrol === "true" ||
       item.stockcontrol === "on";
     return {
-      ...source,
       pid: item.pid,
       gid: platinumCloudPricingGid,
       name: item.name,

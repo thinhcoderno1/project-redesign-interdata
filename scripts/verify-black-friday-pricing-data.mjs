@@ -88,7 +88,7 @@ const loadPricing = (
     fetcher,
   );
 const respond = (products) => async (url, options) => {
-  assert.equal(url, "https://support.interdata.vn/packages.php?gid=105&module");
+  assert.equal(url, "https://support.interdata.vn/packages.php?gid=105");
   assert.equal(options.next.revalidate, 60);
   return { ok: true, json: async () => ({ success: true, products }) };
 };

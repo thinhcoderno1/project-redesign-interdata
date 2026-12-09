@@ -58,11 +58,22 @@ for (let day = 0; day < 365; day++) {
 }
 
 const campaign = await load("src/data/swed-day.ts");
-const snapshots = JSON.parse(
-  await fs.readFile("src/lib/pricing-snapshot.json", "utf8"),
-);
-const query = `?gid=${campaign.swedDayGid}&module`;
-const feed = { success: true, products: snapshots[query].products };
+const feed = {
+  success: true,
+  products: campaign.swedDayPlans.map(({ pid, slug }, index) => ({
+    pid,
+    gid: campaign.swedDayGid,
+    slug,
+    name: `SWED ${index + 1}`,
+    description: "Test product specifications",
+    product_url: `${campaign.swedDayStore}/${slug}`,
+    stockcontrol: "true",
+    quantity_available: index,
+    pricing: {
+      VND: { annually: "100000", biennially: "180000", triennially: "240000" },
+    },
+  })),
+};
 async function pricing(data, ok = true) {
   const fetcher = async (url, options) => {
     assert.equal(

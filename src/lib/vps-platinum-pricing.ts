@@ -14,8 +14,9 @@ export async function getPlatinumProducts(
 ): Promise<VpsProduct[]> {
   if (!platinumGroups.some((group) => group.gid === gid))
     throw new Error("Unknown Platinum group");
-  const { products, source } = await fetchPricingFeed(
-    `https://support.interdata.vn/packages.php?gid=${gid}&module`,
+  const moduleQuery = gid === 101 ? "" : "&module";
+  const products = await fetchPricingFeed(
+    `https://support.interdata.vn/packages.php?gid=${gid}${moduleQuery}`,
   );
   if (!products.length) throw new Error("Platinum pricing unavailable");
   return products.map((item: VpsProduct) => {
@@ -51,7 +52,6 @@ export async function getPlatinumProducts(
     if (!Object.keys(pricing).length)
       throw new Error("Missing Platinum prices");
     return {
-      ...source,
       pid: item.pid,
       gid,
       name: item.name,

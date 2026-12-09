@@ -8,7 +8,7 @@ import { fetchPricingFeed } from "./pricing-feed";
 
 export async function getCloudProducts(gid: number): Promise<CloudProduct[]> {
   if (!cloudGids.includes(gid)) throw new Error("Unknown Cloud Server group");
-  const { products, source } = await fetchPricingFeed(
+  const products = await fetchPricingFeed(
     `https://support.interdata.vn/packages.php?gid=${gid}`,
   );
   if (!products.length) throw new Error("Cloud pricing unavailable");
@@ -26,7 +26,6 @@ export async function getCloudProducts(gid: number): Promise<CloudProduct[]> {
     if (url.protocol !== "https:" || url.hostname !== "support.interdata.vn")
       throw new Error("Invalid Cloud checkout URL");
     return {
-      ...source,
       pid: item.pid,
       gid,
       name: item.name,
