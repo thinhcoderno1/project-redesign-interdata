@@ -5,6 +5,7 @@ import {
 } from "@/data/black-friday-legacy-plans";
 import { getPlatinumProducts } from "./vps-platinum-pricing";
 import { getAmdProducts } from "./vps-amd-pricing";
+import { fetchPricingFeed } from "./pricing-feed";
 
 const groupId = 105;
 const storefront = "/store/black-friday-26-vps-intel-platinum-gen2";
@@ -175,23 +176,12 @@ async function loadCampaignProducts(
   storefront: string,
   plans: readonly { pid: number; slug: string }[],
 ): Promise<VpsProduct[]> {
-  const response = await fetch(
+  const { products, source } = await fetchPricingFeed(
     `https://support.interdata.vn/packages.php?gid=${gid}&module`,
-    {
-      next: { revalidate: 60 },
-      signal: AbortSignal.timeout(15000),
-    },
   );
-  if (!response.ok)
-    throw new Error(`Black Friday pricing HTTP ${response.status}`);
-  const data = await response.json();
-  if (data.success !== true || !Array.isArray(data.products))
-    throw new Error("Black Friday pricing unavailable");
 
   return plans.map(({ pid, slug }) => {
-    const matches = data.products.filter(
-      (item: VpsProduct) => item?.pid === pid,
-    );
+    const matches = products.filter((item: VpsProduct) => item?.pid === pid);
     const item: VpsProduct | undefined = matches[0];
     if (
       matches.length !== 1 ||
@@ -231,6 +221,7 @@ async function loadCampaignProducts(
     if (!Object.keys(pricing).length)
       throw new Error("Missing Black Friday prices");
     return {
+      ...source,
       pid,
       gid,
       slug,
@@ -259,6 +250,9 @@ function presentCampaignProduct(item: VpsProduct): BlackFridayProduct {
     name: name.replace(/^BF26-\s*/i, "BF26 ").toUpperCase(),
     product_url,
     pricing,
+    ...(item.priceSnapshotDate && {
+      priceSnapshotDate: item.priceSnapshotDate,
+    }),
     ...readPresentation(item),
     referencePrices: {},
   };

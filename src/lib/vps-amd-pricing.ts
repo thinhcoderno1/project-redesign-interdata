@@ -1,24 +1,15 @@
 import { amdBillingCycles } from "@/data/vps-amd";
 import type { VpsProduct } from "@/data/vps-pricing";
+import { fetchPricingFeed } from "./pricing-feed";
 
 export const AMD_PRICING_URL =
   "https://support.interdata.vn/packages.php?gid=67&module";
 
 /** Preserve the old AMD app's endpoint, prices, product order and checkout URLs. */
 export async function getAmdProducts(): Promise<VpsProduct[]> {
-  const response = await fetch(AMD_PRICING_URL, {
-    next: { revalidate: 60 },
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!response.ok) throw new Error(`AMD pricing HTTP ${response.status}`);
-  const data = await response.json();
-  if (
-    data.success !== true ||
-    !Array.isArray(data.products) ||
-    !data.products.length
-  )
-    throw new Error("AMD pricing unavailable");
-  return data.products.map((item: VpsProduct) => {
+  const { products, source } = await fetchPricingFeed(AMD_PRICING_URL);
+  if (!products.length) throw new Error("AMD pricing unavailable");
+  return products.map((item: VpsProduct) => {
     if (
       !item ||
       !Number.isInteger(item.pid) ||
@@ -50,6 +41,7 @@ export async function getAmdProducts(): Promise<VpsProduct[]> {
     );
     if (!Object.keys(pricing).length) throw new Error("Missing AMD prices");
     return {
+      ...source,
       pid: item.pid,
       gid: 67,
       name: item.name,

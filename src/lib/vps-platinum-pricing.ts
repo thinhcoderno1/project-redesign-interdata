@@ -6,6 +6,7 @@ import {
   type PlatinumPrices,
 } from "@/data/vps-platinum";
 import type { VpsProduct } from "@/data/vps-pricing";
+import { fetchPricingFeed } from "./pricing-feed";
 
 /** Original Platinum groups, product order, billing totals and checkout URLs. */
 export async function getPlatinumProducts(
@@ -13,22 +14,11 @@ export async function getPlatinumProducts(
 ): Promise<VpsProduct[]> {
   if (!platinumGroups.some((group) => group.gid === gid))
     throw new Error("Unknown Platinum group");
-  const response = await fetch(
+  const { products, source } = await fetchPricingFeed(
     `https://support.interdata.vn/packages.php?gid=${gid}&module`,
-    {
-      next: { revalidate: 60 },
-      signal: AbortSignal.timeout(15000),
-    },
   );
-  if (!response.ok) throw new Error(`Platinum pricing HTTP ${response.status}`);
-  const data = await response.json();
-  if (
-    data.success !== true ||
-    !Array.isArray(data.products) ||
-    !data.products.length
-  )
-    throw new Error("Platinum pricing unavailable");
-  return data.products.map((item: VpsProduct) => {
+  if (!products.length) throw new Error("Platinum pricing unavailable");
+  return products.map((item: VpsProduct) => {
     if (
       !item ||
       !Number.isInteger(item.pid) ||
@@ -61,6 +51,7 @@ export async function getPlatinumProducts(
     if (!Object.keys(pricing).length)
       throw new Error("Missing Platinum prices");
     return {
+      ...source,
       pid: item.pid,
       gid,
       name: item.name,

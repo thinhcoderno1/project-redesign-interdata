@@ -7,7 +7,7 @@ import {
   canhMeAmdGid,
   visibleDeals,
 } from "@/components/canh-me/data";
-import { fetchAllGroupPricing } from "@/lib/canh-me-pricing";
+import { fetchAllGroupPricing } from "@/lib/canh-me-pricing-feed";
 import {
   createAmdReferencePriceLookup,
   getBlackFridayProducts,

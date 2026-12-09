@@ -16,6 +16,7 @@ export type VpsProduct = {
   description: string;
   product_url: string;
   pricing: { VND: Partial<Record<BillingCycle, string>> };
+  priceSnapshotDate?: string;
 };
 export type VpsPrices = Record<number, VpsProduct[] | null>;
 

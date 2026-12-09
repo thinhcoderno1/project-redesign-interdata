@@ -1,3 +1,4 @@
+import { PricingSnapshotNote } from "@/components/shared/pricing-snapshot-note";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { canhMeAmdGid } from "@/components/canh-me/data";
@@ -5,12 +6,12 @@ import { CanhMePlanSpecs } from "@/components/canh-me/plan-specs";
 import { formatVnd } from "@/data/vps-pricing";
 import { createAmdReferencePriceLookup } from "@/lib/black-friday-pricing";
 import {
-  fetchAllGroupPricing,
   formatVNDPrice,
   getProductOrderUrl,
   parseDescriptionSpecs,
   PERIOD_LABEL,
 } from "@/lib/canh-me-pricing";
+import { fetchAllGroupPricing } from "@/lib/canh-me-pricing-feed";
 import { getAmdProducts } from "@/lib/vps-amd-pricing";
 import { BlogPlanCarousel } from "./blog-plan-carousel";
 import styles from "./blog-best-plans.module.css";
@@ -46,6 +47,7 @@ export async function BlogBestPlans() {
       <h2 id="blog-best-plans-title" className={styles.heading}>
         VPS AMD Hyper Speed - Xung Nhịp Cao 2.9GHz Base - Firewall 40Gbps
       </h2>
+      <PricingSnapshotNote products={products} />
       <BlogPlanCarousel>
         {products.map((product) => {
           const price = formatVNDPrice(product.pricing.VND[billingCycle] ?? "");

@@ -6,20 +6,16 @@ import {
   swedDayStore,
   type SwedDayProduct,
 } from "@/data/swed-day";
+import { fetchPricingFeed } from "./pricing-feed";
 
 /** Validate the public campaign feed before exposing prices or checkout links. */
 export async function getSwedDayProducts(): Promise<SwedDayProduct[]> {
-  const response = await fetch(
+  const { products, source } = await fetchPricingFeed(
     `https://support.interdata.vn/packages.php?gid=${swedDayGid}&module`,
-    { next: { revalidate: 60 }, signal: AbortSignal.timeout(15000) },
   );
-  if (!response.ok) throw new Error(`SWED DAY pricing HTTP ${response.status}`);
-  const data = await response.json();
-  if (data?.success !== true || !Array.isArray(data.products))
-    throw new Error("SWED DAY pricing unavailable");
 
   return swedDayPlans.map(({ pid, slug }) => {
-    const matches = data.products.filter(
+    const matches = products.filter(
       (item: { pid?: unknown } | null) => item?.pid === pid,
     );
     const item = matches[0];
@@ -55,6 +51,7 @@ export async function getSwedDayProducts(): Promise<SwedDayProduct[]> {
       item.stockcontrol === true || item.stockcontrol === "true";
     const stock = item.quantity_available ?? item.stocklevel;
     return {
+      ...source,
       pid,
       gid: swedDayGid,
       slug,

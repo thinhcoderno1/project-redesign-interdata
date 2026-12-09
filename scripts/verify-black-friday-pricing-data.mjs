@@ -1,3 +1,4 @@
+import { pricingFeedFixture } from "./pricing-feed-fixture.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import ts from "typescript";
@@ -82,6 +83,7 @@ const loadPricing = (
         },
       },
       "./vps-amd-pricing": { getAmdProducts: getAmdPlans },
+      "./pricing-feed": pricingFeedFixture(fetcher),
     },
     fetcher,
   );

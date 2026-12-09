@@ -1,25 +1,15 @@
 import { goldBillingCycles, goldPricingGid } from "@/data/vps-gold";
 import type { VpsProduct } from "@/data/vps-pricing";
+import { fetchPricingFeed } from "./pricing-feed";
 
 /** Original Gold groups, product order, billing totals and checkout URLs. */
 export async function getGoldProducts(): Promise<VpsProduct[]> {
   const gid = goldPricingGid;
-  const response = await fetch(
+  const { products, source } = await fetchPricingFeed(
     `https://support.interdata.vn/packages.php?gid=${gid}&module`,
-    {
-      next: { revalidate: 60 },
-      signal: AbortSignal.timeout(15000),
-    },
   );
-  if (!response.ok) throw new Error(`Gold pricing HTTP ${response.status}`);
-  const data = await response.json();
-  if (
-    data.success !== true ||
-    !Array.isArray(data.products) ||
-    !data.products.length
-  )
-    throw new Error("Gold pricing unavailable");
-  return data.products.map((item: VpsProduct) => {
+  if (!products.length) throw new Error("Gold pricing unavailable");
+  return products.map((item: VpsProduct) => {
     if (
       !item ||
       !Number.isInteger(item.pid) ||
@@ -51,6 +41,7 @@ export async function getGoldProducts(): Promise<VpsProduct[]> {
     );
     if (!Object.keys(pricing).length) throw new Error("Missing Gold prices");
     return {
+      ...source,
       pid: item.pid,
       gid,
       name: item.name,

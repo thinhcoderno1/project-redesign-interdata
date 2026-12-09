@@ -1,5 +1,6 @@
 "use client";
 
+import { PricingSnapshotNote } from "@/components/shared/pricing-snapshot-note";
 import { MobilePricingSlider } from "@/components/shared/mobile-pricing-slider";
 import {
   useEffect,
@@ -229,6 +230,7 @@ function ProductTable({
           </p>
         </div>
       </div>
+      <PricingSnapshotNote products={products} />
       <MobilePricingSlider
         className={styles.planGrid}
         id={panelId}

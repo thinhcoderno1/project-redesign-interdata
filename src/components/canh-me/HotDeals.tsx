@@ -1,5 +1,6 @@
 "use client";
 
+import { PricingSnapshotNote } from "@/components/shared/pricing-snapshot-note";
 import { MobilePricingSlider } from "@/components/shared/mobile-pricing-slider";
 import { checkoutUrl, formatVnd } from "@/data/vps-pricing";
 import { blackFridayPlatinumBestPlans } from "@/data/black-friday";
@@ -389,12 +390,22 @@ export default function HotDeals({
               (product) => !program.hiddenProductPids?.includes(product.pid),
             )
           : apiProducts;
-        const availablePeriods = getProgramPeriods(program);
-        const selectedPeriod = activePeriods[programKey];
-        const period =
-          selectedPeriod && availablePeriods.includes(selectedPeriod)
-            ? selectedPeriod
-            : getDefaultProgramPeriod(program);
+        const configuredPeriods = getProgramPeriods(program);
+        const usesSnapshot = visibleApiProducts.some(
+          (product) => product.priceSnapshotDate,
+        );
+        const availablePeriods = usesSnapshot
+          ? configuredPeriods.filter((cycle) =>
+              visibleApiProducts.some(
+                (product) => Number(product.pricing.VND[cycle]) > 0,
+              ),
+            )
+          : configuredPeriods;
+        const defaultPeriod = getDefaultProgramPeriod(program);
+        const selectedPeriod = activePeriods[programKey] ?? defaultPeriod;
+        const period = availablePeriods.includes(selectedPeriod)
+          ? selectedPeriod
+          : (availablePeriods[0] ?? defaultPeriod);
         const periodSuffix = program.showMonthlyEquivalentPrice
           ? PERIOD_SUFFIX.monthly
           : PERIOD_SUFFIX[period];
@@ -519,6 +530,7 @@ export default function HotDeals({
                     </div>
                   </div>
                 ) : null}
+                <PricingSnapshotNote products={apiProducts} />
                 <MobilePricingSlider
                   className={`cm-deal-grid ${gridClass} ${gridStyle}`}
                   id={programKey}

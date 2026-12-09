@@ -1,3 +1,4 @@
+import { pricingFeedFixture } from "./pricing-feed-fixture.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import ts from "typescript";
@@ -57,27 +58,25 @@ for (let day = 0; day < 365; day++) {
 }
 
 const campaign = await load("src/data/swed-day.ts");
-const response = await fetch(
-  `https://support.interdata.vn/packages.php?gid=${campaign.swedDayGid}&module`,
+const snapshots = JSON.parse(
+  await fs.readFile("src/lib/pricing-snapshot.json", "utf8"),
 );
-assert(response.ok);
-const feed = await response.json();
+const query = `?gid=${campaign.swedDayGid}&module`;
+const feed = { success: true, products: snapshots[query].products };
 async function pricing(data, ok = true) {
-  const { getSwedDayProducts } = await load(
-    "src/lib/swed-day-pricing.ts",
-    {
-      "server-only": {},
-      "@/data/swed-day": campaign,
-    },
-    async (url, options) => {
-      assert.equal(
-        url,
-        "https://support.interdata.vn/packages.php?gid=94&module",
-      );
-      assert.equal(options.next.revalidate, 60);
-      return { ok, status: ok ? 200 : 503, json: async () => data };
-    },
-  );
+  const fetcher = async (url, options) => {
+    assert.equal(
+      url,
+      "https://support.interdata.vn/packages.php?gid=94&module",
+    );
+    assert.equal(options.next.revalidate, 60);
+    return { ok, status: ok ? 200 : 503, json: async () => data };
+  };
+  const { getSwedDayProducts } = await load("src/lib/swed-day-pricing.ts", {
+    "server-only": {},
+    "@/data/swed-day": campaign,
+    "./pricing-feed": pricingFeedFixture(fetcher),
+  });
   return getSwedDayProducts();
 }
 const products = await pricing(feed);

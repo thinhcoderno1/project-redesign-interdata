@@ -1,3 +1,4 @@
+import { pricingFeedFixture } from "./pricing-feed-fixture.mjs";
 import { readSchemaNodes } from "./schema-helpers.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
@@ -44,25 +45,28 @@ vm.runInNewContext(
 );
 async function normalize(data, ok = true) {
   const exports = {};
+  const fetcher = async (url, options) => {
+    assert.equal(
+      url,
+      "https://support.interdata.vn/packages.php?gid=96&module",
+    );
+    assert.equal(options.next.revalidate, 60);
+    return { ok, status: ok ? 200 : 503, json: async () => data };
+  };
   vm.runInNewContext(library, {
     exports,
     URL,
     AbortSignal,
-    require: () => ({
-      dedicatedPricingGid: 96,
-      dedicatedBillingCycles: cycles.map(([key, setupKey]) => ({
-        key,
-        setupKey,
-      })),
-    }),
-    fetch: async (url, options) => {
-      assert.equal(
-        url,
-        "https://support.interdata.vn/packages.php?gid=96&module",
-      );
-      assert.equal(options.next.revalidate, 60);
-      return { ok, status: ok ? 200 : 503, json: async () => data };
-    },
+    require: (id) =>
+      id === "./pricing-feed"
+        ? pricingFeedFixture(fetcher)
+        : {
+            dedicatedPricingGid: 96,
+            dedicatedBillingCycles: cycles.map(([key, setupKey]) => ({
+              key,
+              setupKey,
+            })),
+          },
   });
   return JSON.parse(JSON.stringify(await exports.getDedicatedProducts()));
 }

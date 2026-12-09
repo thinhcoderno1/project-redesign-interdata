@@ -1,25 +1,18 @@
 import { decodeHTML } from "entities";
 import { vibeBillingCycles, type VibePlan } from "@/data/vps-vibe-coding";
+import { fetchPricingFeed } from "./pricing-feed";
 
 export const vibePricingSource =
   "https://support.interdata.vn/packages.php?gid=98&module";
 
 /** Preserve the supplied storefront's plan order, five cycles and total VND prices. */
 export async function getVibePlans(): Promise<VibePlan[]> {
-  const response = await fetch(vibePricingSource, {
-    next: { revalidate: 3600 },
-    signal: AbortSignal.timeout(15000),
+  const { products, source } = await fetchPricingFeed(vibePricingSource, {
+    revalidate: 3600,
     headers: { Accept: "application/json" },
   });
-  if (!response.ok) throw new Error(`Vibe pricing HTTP ${response.status}`);
-  const result = await response.json();
-  if (
-    result.success !== true ||
-    !Array.isArray(result.products) ||
-    !result.products.length
-  )
-    throw new Error("Vibe pricing unavailable");
-  return result.products.map((product: Record<string, unknown>) => {
+  if (!products.length) throw new Error("Vibe pricing unavailable");
+  return products.map((product) => {
     if (
       product.gid !== 98 ||
       !Number.isInteger(product.pid) ||
@@ -60,6 +53,7 @@ export async function getVibePlans(): Promise<VibePlan[]> {
     if (!prices.monthly || !specs.length)
       throw new Error("Incomplete Vibe plan");
     return {
+      ...source,
       id: String(product.pid),
       name: product.name.trim(),
       prices,

@@ -57,39 +57,3 @@ export function formatVNDPrice(value: string) {
     ? `${number.toLocaleString("vi-VN")}đ`
     : "";
 }
-export async function fetchAllGroupPricing(
-  gids: readonly number[],
-): Promise<Record<number, ApiProduct[]>> {
-  const allowed = [108, 100, 87, 97, 95, 93, 89, 96, 92];
-  const entries = await Promise.all(
-    gids.map(async (gid) => {
-      if (!allowed.includes(gid)) return [gid, []] as const;
-      try {
-        const response = await fetch(
-          `https://support.interdata.vn/packages.php?gid=${gid}&module`,
-          {
-            next: { revalidate: 60 },
-            signal: AbortSignal.timeout(15000),
-          },
-        );
-        if (!response.ok) return [gid, []] as const;
-        const data = await response.json();
-        const products: ApiProduct[] = Array.isArray(data?.products)
-          ? data.products
-              .filter(
-                (product: ApiProduct) =>
-                  Number.isInteger(product.pid) &&
-                  typeof product.name === "string" &&
-                  typeof product.description === "string" &&
-                  product.pricing?.VND,
-              )
-              .map((product: ApiProduct) => ({ ...product, gid }))
-          : [];
-        return [gid, products] as const;
-      } catch {
-        return [gid, []] as const;
-      }
-    }),
-  );
-  return Object.fromEntries(entries);
-}

@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { CircuitGrid } from "@/components/shared/circuit-grid";
+import { PricingSnapshotNote } from "@/components/shared/pricing-snapshot-note";
 import { MobilePricingSlider } from "@/components/shared/mobile-pricing-slider";
 import {
   blackFridayAmdBestPlans,
@@ -205,6 +206,7 @@ export function BlackFridayBestPlans({
                 </li>
               ))}
             </ul>
+            <PricingSnapshotNote products={products} />
             <MobilePricingSlider
               id={panelId}
               ref={planGrid}

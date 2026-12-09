@@ -1,20 +1,15 @@
 import { linuxBillingCycles, linuxPricingGid } from "@/data/vps-linux";
 import type { VpsProduct } from "@/data/vps-pricing";
+import { fetchPricingFeed } from "./pricing-feed";
 
 /** Keep the existing Linux storefront's standard plans and API order. */
 export async function getLinuxProducts(): Promise<VpsProduct[]> {
-  const response = await fetch(
+  const { products: feedProducts, source } = await fetchPricingFeed(
     `https://support.interdata.vn/packages.php?gid=${linuxPricingGid}&module`,
-    { next: { revalidate: 60 }, signal: AbortSignal.timeout(15000) },
   );
-  if (!response.ok) throw new Error(`Linux pricing HTTP ${response.status}`);
-  const data = await response.json();
-  if (data.success !== true || !Array.isArray(data.products))
-    throw new Error("Linux pricing unavailable");
-
   // The original storefront omits custom slugs and non-plan products.
   // gid=3 also contains custom quotes and a payment-test product.
-  const products = data.products.filter(
+  const products = feedProducts.filter(
     (item: VpsProduct) =>
       typeof item?.slug === "string" &&
       /^plan-\d+-/i.test(item.slug) &&
@@ -53,6 +48,7 @@ export async function getLinuxProducts(): Promise<VpsProduct[]> {
     );
     if (!Object.keys(pricing).length) throw new Error("Missing Linux prices");
     return {
+      ...source,
       pid: item.pid,
       gid: linuxPricingGid,
       name: item.name,

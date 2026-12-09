@@ -1,4 +1,5 @@
-﻿import assert from "node:assert/strict";
+import { pricingFeedFixture } from "./pricing-feed-fixture.mjs";
+import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import vm from "node:vm";
@@ -34,8 +35,10 @@ async function load(fetcher) {
   const exported = {};
   vm.runInNewContext(library, {
     exports: exported,
-    require: () => ({ amdBillingCycles: cycles.map((key) => ({ key })) }),
-    fetch: fetcher,
+    require: (id) =>
+      id === "./pricing-feed"
+        ? pricingFeedFixture(fetcher)
+        : { amdBillingCycles: cycles.map((key) => ({ key })) },
     URL,
     AbortSignal,
   });
