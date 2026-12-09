@@ -29,7 +29,6 @@ const groups = [
     periods: ["annually", "biennially", "triennially"],
     selected: 0,
   },
-  { gid: 105, periods: ["annually", "biennially", "triennially"], selected: 0 },
   { gid: 87, periods: ["annually", "biennially", "triennially"], selected: 0 },
   { gid: 96, periods: Object.keys(months), selected: 4 },
 ];
@@ -149,8 +148,10 @@ try {
   await expect(
     page.locator('#canhme-deal-89, a[href="#canhme-deal-89"]'),
   ).toHaveCount(0);
+  await expect(
+    page.locator('#canhme-platinum-clone, a[href="#canhme-platinum-clone"]'),
+  ).toHaveCount(0);
   const amd = programs.nth(0);
-  const platinum = programs.nth(1);
   await expect(amd).toHaveAttribute("id", "canhme-amd");
   await expect(amd.locator(".cm-program-eyebrow")).toHaveText(
     "VPS AMD GEN 2 HYPER SPEED",
@@ -158,31 +159,6 @@ try {
   await expect(page.locator('nav a[href="#canhme-amd"]')).toHaveText(
     "VPS AMD Hyper Speed",
   );
-  await expect(platinum).toHaveAttribute("id", "canhme-platinum-clone");
-  await expect(platinum.locator(".cm-program-eyebrow")).toHaveText(
-    "VPS Platinum Black Friday 2026",
-  );
-  await expect(page.locator('nav a[href="#canhme-platinum-clone"]')).toHaveText(
-    "VPS Platinum Black Friday",
-  );
-  await expect(
-    platinum.getByRole("list", { name: "Quà tặng chu kỳ 3 năm" }),
-  ).toHaveCount(7);
-  await expect(platinum.locator(".cm-deal-card.is-featured h3")).toHaveText(
-    "BF26 PLATINUM P3",
-  );
-  await expect(
-    platinum
-      .getByRole("list", { name: "Điểm nổi bật" })
-      .getByRole("listitem")
-      .last(),
-  ).toHaveText("Firewall 120Gbps");
-  await expect(
-    platinum.getByText(
-      "Đáp ứng đa dạng nhu cầu triển khai Website, Web Server, Tools, Software, CRM và các ứng dụng khác.",
-      { exact: true },
-    ),
-  ).toBeVisible();
   const amdIntro = amd.locator(".cm-program-intro");
   await expect(
     amdIntro.getByText("HIỆU NĂNG BỨT PHÁ - TỐI ƯU CHI PHÍ", { exact: true }),
@@ -209,7 +185,7 @@ try {
   await expect(amdPeriods).toHaveCount(3);
   await amdPeriods.nth(1).click();
   await expect(
-    platinum.locator(".cm-period-tabs button").first(),
+    page.locator("#canhme-deal-87 .cm-period-tabs button").first(),
   ).toHaveAttribute("aria-pressed", "true");
   await amdPeriods.first().click();
   await expect(
@@ -236,11 +212,7 @@ try {
         await program.locator(".cm-period-tabs button").nth(cycleIndex).click();
       for (const [productIndex, product] of groupPricing.entries()) {
         const card = program.locator(".cm-deal-card").nth(productIndex);
-        const name =
-          group.gid === 105
-            ? product.name.replace(/^BF26-\s*/i, "BF26 ").toUpperCase()
-            : product.name;
-        await expect(card.locator("h3")).toHaveText(name);
+        await expect(card.locator("h3")).toHaveText(product.name);
         const value = product.pricing.VND[cycle];
         const total = Number(value);
         if (!Number.isFinite(total) || total <= 0) {
@@ -271,7 +243,7 @@ try {
         }
         const checkout = new URL(await card.locator("a").getAttribute("href"));
         assert.equal(checkout.hostname, "support.interdata.vn");
-        if (group.gid === 108 || group.gid === 105) {
+        if (group.gid === 108) {
           const portal = new URL(product.product_url);
           assert.equal(checkout.pathname, portal.pathname);
           assert.equal(
@@ -295,14 +267,12 @@ try {
       await disclosure.click();
       await expect(disclosure).toHaveAttribute("aria-expanded", "false");
     }
-    if (group.gid !== 105) {
-      const otherProgram = programs.nth(index === 0 ? 1 : 0);
-      await program.locator(".cm-program-pricing-toggle").click();
-      await expect(program.locator(".cm-deal-grid")).toHaveCount(0);
-      await expect(otherProgram.locator(".cm-deal-grid")).toBeVisible();
-      await program.locator(".cm-program-pricing-toggle").click();
-      await expect(program.locator(".cm-deal-grid")).toHaveCount(1);
-    }
+    const otherProgram = programs.nth(index === 0 ? 1 : 0);
+    await program.locator(".cm-program-pricing-toggle").click();
+    await expect(program.locator(".cm-deal-grid")).toHaveCount(0);
+    await expect(otherProgram.locator(".cm-deal-grid")).toBeVisible();
+    await program.locator(".cm-program-pricing-toggle").click();
+    await expect(program.locator(".cm-deal-grid")).toHaveCount(1);
   }
   await expect(page.locator("main #khach-hang, main #bao-chi")).toHaveCount(0);
   const faq = page.locator("#cau-hoi-thuong-gap");

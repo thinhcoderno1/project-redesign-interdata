@@ -179,6 +179,7 @@ export const ORIGINAL_PRICE_BY_PID: Record<
 export const blackFridayPlatinumDeal: DealProgram = {
   id: "canhme-platinum-clone",
   gid: 105,
+  hidden: true,
   eyebrow: `${blackFridayPlatinumBestPlans.title} 2026`,
   navigationLabel: "VPS Platinum Black Friday",
   vpsCard: "platinum",

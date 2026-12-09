@@ -42,10 +42,11 @@ async function Page() {
 
   const platinumGid = blackFridayPlatinumDeal.gid;
   const groupIds = visibleDeals.map(({ gid }) => gid);
+  const showPlatinum = groupIds.includes(platinumGid);
   const [pricingByGid, platinumProducts, amdReferencePlans] = await Promise.all(
     [
       fetchAllGroupPricing(groupIds.filter((gid) => gid !== platinumGid)),
-      getBlackFridayProducts().catch(() => []),
+      showPlatinum ? getBlackFridayProducts().catch(() => []) : [],
       getAmdProducts().catch(() => []),
     ],
   );
@@ -60,7 +61,7 @@ async function Page() {
     <CanhMePage
       pricingByGid={{
         ...pricingByGid,
-        [platinumGid]: platinumProducts,
+        ...(showPlatinum ? { [platinumGid]: platinumProducts } : {}),
         [canhMeAmdGid]: amdProducts,
       }}
     />
