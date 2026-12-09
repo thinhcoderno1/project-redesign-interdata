@@ -1,6 +1,5 @@
 "use client";
 
-import { PricingSnapshotNote } from "@/components/shared/pricing-snapshot-note";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -322,7 +321,6 @@ export function SwedDayPage({ products }: { products: SwedDayProduct[] }) {
                   chu kỳ
                 </p>
               </div>
-              <PricingSnapshotNote products={products} />
               <MobilePricingSlider
                 className={styles.planGrid}
                 aria-label="Các gói Hot Deals SWED DAY"

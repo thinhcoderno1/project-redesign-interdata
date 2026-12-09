@@ -1,6 +1,5 @@
 ﻿"use client";
 
-import { PricingSnapshotNote } from "@/components/shared/pricing-snapshot-note";
 import { MobilePricingSlider } from "@/components/shared/mobile-pricing-slider";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
@@ -258,7 +257,6 @@ export function N8nPricing({ initialPrices }: { initialPrices: N8nPrices }) {
                     </div>
                   </div>
                 </div>
-                <PricingSnapshotNote products={products} />
                 <MobilePricingSlider
                   className={styles.planGrid}
                   id="n8n-plans"

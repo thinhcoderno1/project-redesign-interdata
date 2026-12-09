@@ -1,6 +1,5 @@
 "use client";
 
-import { PricingSnapshotNote } from "@/components/shared/pricing-snapshot-note";
 import { MobilePricingSlider } from "@/components/shared/mobile-pricing-slider";
 import { checkoutUrl, formatVnd } from "@/data/vps-pricing";
 import { blackFridayPlatinumBestPlans } from "@/data/black-friday";
@@ -530,7 +529,6 @@ export default function HotDeals({
                     </div>
                   </div>
                 ) : null}
-                <PricingSnapshotNote products={apiProducts} />
                 <MobilePricingSlider
                   className={`cm-deal-grid ${gridClass} ${gridStyle}`}
                   id={programKey}

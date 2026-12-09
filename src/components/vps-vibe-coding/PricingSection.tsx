@@ -1,6 +1,5 @@
 "use client";
 
-import { PricingSnapshotNote } from "@/components/shared/pricing-snapshot-note";
 import { MobilePricingSlider } from "@/components/shared/mobile-pricing-slider";
 import {
   ArrowDownUp,
@@ -153,7 +152,6 @@ export default function PricingSection({
                   </div>
                 </div>
               </div>
-              <PricingSnapshotNote products={plans} />
               <MobilePricingSlider
                 className={linuxStyles.planGrid}
                 id="vibe-plans"

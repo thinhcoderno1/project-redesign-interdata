@@ -1,6 +1,5 @@
 ﻿"use client";
 
-import { PricingSnapshotNote } from "@/components/shared/pricing-snapshot-note";
 import { MobilePricingSlider } from "@/components/shared/mobile-pricing-slider";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import {
@@ -195,7 +194,6 @@ export function AmdCloudPricing({
                   </div>
                 </div>
               </div>
-              <PricingSnapshotNote products={products} />
               <MobilePricingSlider
                 className={styles.planGrid}
                 id="amd-cloud-plans"

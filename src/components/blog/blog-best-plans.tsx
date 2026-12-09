@@ -1,4 +1,3 @@
-import { PricingSnapshotNote } from "@/components/shared/pricing-snapshot-note";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { canhMeAmdGid } from "@/components/canh-me/data";
@@ -47,7 +46,6 @@ export async function BlogBestPlans() {
       <h2 id="blog-best-plans-title" className={styles.heading}>
         VPS AMD Hyper Speed - Xung Nhịp Cao 2.9GHz Base - Firewall 40Gbps
       </h2>
-      <PricingSnapshotNote products={products} />
       <BlogPlanCarousel>
         {products.map((product) => {
           const price = formatVNDPrice(product.pricing.VND[billingCycle] ?? "");
