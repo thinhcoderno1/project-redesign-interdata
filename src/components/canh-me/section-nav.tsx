@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { flashSale1212EndsAt, flashSale1212StartsAt } from "@/data/promotions";
 import styles from "./section-nav.module.css";
 
 const tickerMessages = [
@@ -11,12 +12,25 @@ const tickerMessages = [
   "Nâng Cấp Hạ Tầng",
 ];
 
+const flashSaleLabels = {
+  upcoming: "Sắp diễn ra",
+  live: "Đang diễn ra",
+};
+
+const startsAt = Date.parse(flashSale1212StartsAt);
+const endsAt = Date.parse(flashSale1212EndsAt);
+
 export function CanhMeSectionNav({
   sectionLinks,
 }: {
   sectionLinks: { id: string; label: string }[];
 }) {
   const [activeSection, setActiveSection] = useState(sectionLinks[0]?.id);
+  const [flashSaleStatus, setFlashSaleStatus] = useState<
+    keyof typeof flashSaleLabels | null
+  >(null);
+  const flashSaleStatusId = useId();
+  const hasFlashSale = sectionLinks.some(({ id }) => id === "flash-sale");
 
   useEffect(() => {
     if (!sectionLinks.length) return;
@@ -38,6 +52,34 @@ export function CanhMeSectionNav({
 
     return () => observer.disconnect();
   }, [sectionLinks]);
+
+  useEffect(() => {
+    if (!hasFlashSale) return;
+
+    let timeout: number;
+    function updateStatus() {
+      window.clearTimeout(timeout);
+      const now = Date.now();
+      const nextChange = now < startsAt ? startsAt : endsAt;
+
+      setFlashSaleStatus(
+        now < startsAt ? "upcoming" : now < endsAt ? "live" : null,
+      );
+      if (now < nextChange) {
+        timeout = window.setTimeout(
+          updateStatus,
+          Math.min(nextChange - now, 2_147_483_647),
+        );
+      }
+    }
+
+    timeout = window.setTimeout(updateStatus, 0);
+    document.addEventListener("visibilitychange", updateStatus);
+    return () => {
+      window.clearTimeout(timeout);
+      document.removeEventListener("visibilitychange", updateStatus);
+    };
+  }, [hasFlashSale]);
 
   return (
     <>
@@ -62,10 +104,28 @@ export function CanhMeSectionNav({
               <a
                 key={id}
                 href={`#${id}`}
+                className={
+                  id === "flash-sale" ? styles.flashSaleLink : undefined
+                }
+                aria-describedby={
+                  id === "flash-sale" && flashSaleStatus
+                    ? flashSaleStatusId
+                    : undefined
+                }
                 aria-current={activeSection === id ? "location" : undefined}
                 onClick={() => setActiveSection(id)}
               >
                 {label}
+                {id === "flash-sale" && (
+                  <span
+                    id={flashSaleStatusId}
+                    role="status"
+                    className={styles.flashSaleStatus}
+                    data-live={flashSaleStatus === "live" ? "true" : undefined}
+                  >
+                    {flashSaleStatus && flashSaleLabels[flashSaleStatus]}
+                  </span>
+                )}
               </a>
             ))}
           </div>

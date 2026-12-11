@@ -71,6 +71,7 @@ try {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal((await page.goto(`${base}/canhme/`)).status(), 200);
+  await page.getByRole("button", { name: "Đóng banner Flash Sale" }).click();
   await expect(page.locator("h1")).toHaveCount(1);
   const hero = page.locator('section[aria-labelledby="canhme-title"]');
   await expect(hero.getByRole("link")).toHaveCount(1);
@@ -195,8 +196,59 @@ try {
     }),
   ).toHaveCount(0);
   await expect(
-    page.locator("#flash-sale, #renewal-bonus, .cm-service-coupons"),
+    page.locator("#renewal-bonus, .cm-service-coupons"),
   ).toHaveCount(0);
+  const flashSale = page.locator("#flash-sale");
+  await page.getByRole("link", { name: "Flash Sale 12.12", exact: true }).click();
+  await expect(page).toHaveURL(/#flash-sale$/);
+  await expect(flashSale.locator("time")).toHaveText(["11h", "15h"]);
+  await expect(flashSale.getByText("Ngày 12/12/2026")).toBeVisible();
+  const fixedPrice = flashSale.getByRole("region", { name: "VPS ĐỒNG GIÁ 12K" });
+  await expect(fixedPrice.locator("h4")).toHaveText([
+    "VPS AMD",
+    "VPS PLATINUM",
+    "VPS GOLD",
+    "VPS VIBE CODING",
+  ]);
+  await expect(fixedPrice.locator("article p")).toHaveText(Array(4).fill("12K"));
+  for (const [name, storefront] of [
+    ["VPS AMD", "amd-g3-vps"],
+    ["VPS PLATINUM", "vps-platinum-viettel-hcm"],
+    ["VPS GOLD", "vps-gold"],
+    ["VPS VIBE CODING", "vps-vibe-coding-2026"],
+  ]) {
+    await expect(
+      fixedPrice.getByRole("link", { name: `Đăng ký ${name}`, exact: true }),
+    ).toHaveAttribute(
+      "href",
+      `https://support.interdata.vn/index.php?rp=/store/${storefront}`,
+    );
+  }
+  await expect(flashSale.getByText("Đang cập nhật", { exact: true })).toHaveCount(
+    6,
+  );
+  const stack = flashSale.getByRole("region", { name: "DEAL CHỒNG DEAL" });
+  await expect(stack).toContainText("TIẾT KIỆM ĐẾN 80%");
+  await expect(stack).toContainText("NHẬN THÊM ĐẾN 50GB SSD");
+  await stack.getByRole("link", { name: "Xem bảng giá" }).click();
+  await expect(page).toHaveURL(/#canhme-amd$/);
+  const discounts = flashSale.getByRole("region", {
+    name: "Flash Sale VPS Giảm Đến 68%",
+  });
+  for (const [percent, cycle] of [
+    [68, "2 năm"],
+    [60, "1 năm"],
+  ]) {
+    const ticket = discounts
+      .getByRole("article")
+      .filter({ hasText: `Giảm ${percent}%` });
+    await expect(
+      ticket.getByText(`Chu kỳ ${cycle}`, { exact: true }),
+    ).toBeVisible();
+    await expect(
+      ticket.getByRole("link", { name: "XEM PLANS VPS" }),
+    ).toHaveAttribute("href", "/thue-vps/");
+  }
   for (const [index, group] of groups.entries()) {
     const groupPricing = pricing[index];
     const program = programs.nth(index);
@@ -388,6 +440,10 @@ try {
   });
   const staticPage = await noJs.newPage();
   await staticPage.goto(`${base}/canhme/`);
+  await expect(staticPage.locator("#flash-sale time")).toHaveText(["11h", "15h"]);
+  await expect(
+    staticPage.locator("#flash-sale").getByText("Đang cập nhật", { exact: true }),
+  ).toHaveCount(6);
   await expect(staticPage.locator(".cm-deal-card")).toHaveCount(
     pricing.flat().length,
   );

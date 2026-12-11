@@ -1,5 +1,7 @@
 export const cyberMondayEndsAt = Date.parse("2026-12-01T00:00:00+07:00");
 export const flashSale1212StartsAt = "2026-12-12T11:00:00+07:00";
+export const flashSale1212SecondStartsAt = "2026-12-12T15:00:00+07:00";
+export const flashSale1212EndsAt = "2026-12-13T00:00:00+07:00";
 
 export const blackFriday2026Banner = {
   title: "Black Friday 2026",

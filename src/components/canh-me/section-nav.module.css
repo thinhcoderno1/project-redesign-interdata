@@ -89,6 +89,45 @@
   background: var(--brand-hover);
 }
 
+.links .flashSaleLink {
+  flex-direction: column;
+  gap: 4px;
+  padding-block: 9px;
+}
+
+.flashSaleStatus:empty {
+  display: none;
+}
+
+.flashSaleStatus {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #ffe28d;
+  color: #422c00;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.flashSaleStatus[data-live="true"] {
+  background: #d4fadd;
+  color: #124525;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flashSaleStatus {
+    animation: flash-sale-blink 1.6s ease-in-out 3;
+  }
+}
+
+@keyframes flash-sale-blink {
+  50% {
+    filter: brightness(0.72);
+  }
+}
+
 @media (max-width: 600px) {
   .ticker span {
     padding: 8px 10px;

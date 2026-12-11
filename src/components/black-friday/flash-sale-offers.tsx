@@ -187,7 +187,7 @@ export function FlashSaleOffers() {
             const publishedOffer = publishedOffers[offer.id];
             return (
               <article
-                className={styles.free}
+                className={`${styles.giftTicket} ${styles.free}`}
                 data-offer={offer.id}
                 aria-labelledby={headingId}
                 key={offer.id}

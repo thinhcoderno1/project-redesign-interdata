@@ -1,4 +1,7 @@
 .section {
+  --flash-hero-accent: var(--bf-orange);
+  --flash-hero-highlight: var(--bf-orange-highlight);
+  --flash-hero-on-dark: var(--bf-orange-on-dark);
   --dot-grid-size: clamp(16px, 1.35vw, 22px);
   --dot-grid-edges: linear-gradient(
     90deg,
@@ -104,7 +107,7 @@
   background:
     radial-gradient(
       ellipse 52% 120% at 100% 45%,
-      color-mix(in srgb, var(--bf-orange) 12%, transparent),
+      color-mix(in srgb, var(--flash-hero-accent) 12%, transparent),
       transparent 76%
     ),
     linear-gradient(110deg, #0e1927 8%, #0b121d 65%, #11141d);
@@ -116,7 +119,7 @@
   z-index: -1;
   width: clamp(190px, 28%, 320px);
   height: auto;
-  color: var(--bf-orange);
+  color: var(--flash-hero-accent);
   pointer-events: none;
   opacity: 0.18;
   transform: translateY(-50%);
@@ -133,7 +136,7 @@
 }
 
 .intro .eyebrow {
-  color: var(--bf-orange-on-dark);
+  color: var(--flash-hero-on-dark);
   font-family: "Be Vietnam Pro Plan ExtraBold", "Be Vietnam Pro", sans-serif;
   font-size: clamp(0.75rem, 1vw, 0.875rem);
   font-weight: 800;
@@ -156,19 +159,23 @@
   letter-spacing: -0.078em;
   text-transform: uppercase;
   white-space: nowrap;
-  text-shadow: 0 3px 24px color-mix(in srgb, var(--bf-orange) 18%, transparent);
+  text-shadow: 0 3px 24px
+    color-mix(in srgb, var(--flash-hero-accent) 18%, transparent);
 }
 
 .intro h2 span {
   /* Give the italic E room to extend beyond its text advance. */
   padding-inline-end: 0.24em;
-  color: var(--bf-orange-on-dark);
+  color: var(--flash-hero-on-dark);
 }
 
 @media (forced-colors: none) {
   @supports (background-clip: text) {
     .intro h2 span {
-      background: linear-gradient(var(--bf-orange-highlight), var(--bf-orange));
+      background: linear-gradient(
+        var(--flash-hero-highlight),
+        var(--flash-hero-accent)
+      );
       background-clip: text;
       color: transparent;
     }
@@ -188,7 +195,7 @@
 
 .event svg {
   flex: none;
-  color: var(--bf-orange-on-dark);
+  color: var(--flash-hero-on-dark);
 }
 
 .intro .upcoming {
@@ -260,41 +267,51 @@
   font-size: 0.75rem;
 }
 
-.free {
+.giftTicket {
+  --gift-ticket-perforation: #bcd6ff87;
+  --gift-ticket-cutout: #0b1522;
   position: relative;
   isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--gift-ticket-border, #448dff);
+  border-radius: 12px;
+  background: var(
+    --gift-ticket-background,
+    radial-gradient(ellipse 64% 210% at 34% -54%, #408bff 3%, transparent 67%),
+    linear-gradient(108deg, #043a9d, #064dc0 56%, #082a64)
+  );
+  box-shadow: 0 10px 32px #00113635;
+}
+
+.giftTicket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(
+    --gift-ticket-texture,
+    repeating-linear-gradient(
+      125deg,
+      transparent 0 19px,
+      #bfddff13 20px 21px,
+      transparent 22px 35px
+    )
+  );
+  mask-image: linear-gradient(90deg, transparent 18%, #000 70%);
+  pointer-events: none;
+}
+
+.free {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(235px, 0.72fr);
   align-items: center;
   gap: 25px;
   min-height: 124px;
-  overflow: hidden;
   padding: 15px 29px 15px 22px;
-  border: 1px solid #448dff;
-  border-radius: 12px;
-  background:
-    radial-gradient(ellipse 64% 210% at 34% -54%, #408bff 3%, transparent 67%),
-    linear-gradient(108deg, #043a9d, #064dc0 56%, #082a64);
-  box-shadow: 0 10px 32px #00113635;
 }
 
 .free + .free {
   margin-top: 12px;
-}
-
-.free::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: repeating-linear-gradient(
-    125deg,
-    transparent 0 19px,
-    #bfddff13 20px 21px,
-    transparent 22px 35px
-  );
-  mask-image: linear-gradient(90deg, transparent 18%, #000 70%);
-  pointer-events: none;
 }
 
 .freeInfo {
@@ -356,7 +373,7 @@
   position: relative;
   min-width: 0;
   padding-left: 24px;
-  border-left: 1px dashed #bcd6ff87;
+  border-left: 1px dashed var(--gift-ticket-perforation);
 }
 
 .freeEnd::before,
@@ -367,7 +384,7 @@
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: #0b1522;
+  background: var(--gift-ticket-cutout);
   pointer-events: none;
 }
 
@@ -463,7 +480,7 @@
 }
 
 .ticket[data-service="vps"] .discount strong {
-  color: var(--bf-orange-discount);
+  color: var(--discount-strong-color, var(--bf-orange-discount));
 }
 
 .ticket h4 {
@@ -626,16 +643,16 @@
   flex: none;
 }
 
-.free .register {
+.giftTicket .register {
   background: #fff;
-  color: #0054ed;
+  color: var(--gift-ticket-action-color, #0054ed);
 }
 
 .free .register:hover {
   background: #edf3ff;
 }
 
-.free .locked {
+.giftTicket .locked {
   border-color: #7badff7d;
   background: #092c67;
   color: #eef5ff;
@@ -724,7 +741,7 @@
   .freeEnd {
     grid-column: 1 / -1;
     padding: 12px 0 0;
-    border-top: 1px dashed #bcd6ff87;
+    border-top: 1px dashed var(--gift-ticket-perforation);
     border-left: 0;
   }
 

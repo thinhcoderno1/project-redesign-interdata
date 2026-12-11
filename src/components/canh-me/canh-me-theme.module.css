@@ -65,7 +65,9 @@
   margin-inline: auto;
 }
 .theme.theme :global(.cm-section.cm-hotdeals),
-.theme.theme :global(.cm-zalo-section) {
+.theme.theme :global(.cm-zalo-section),
+.flashSaleContent,
+.theme :is(.closingFaq, .closingInfo) > :global(.container) {
   width: min(1344px, calc(100% - 48px));
   margin-inline: auto;
 }
@@ -251,7 +253,9 @@
     width: calc(100% - 40px);
   }
   .theme.theme :global(.cm-section.cm-hotdeals),
-  .theme.theme :global(.cm-zalo-section) {
+  .theme.theme :global(.cm-zalo-section),
+  .flashSaleContent,
+  .theme :is(.closingFaq, .closingInfo) > :global(.container) {
     width: calc(100% - 24px);
   }
 }

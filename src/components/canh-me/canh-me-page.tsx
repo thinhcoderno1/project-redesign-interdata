@@ -7,8 +7,10 @@ import Hero from "./Hero";
 import HotDeals from "./HotDeals";
 import InfoSection from "./InfoSection";
 import { CanhMeEyebrow } from "./eyebrow";
+import { CanhMeFlashSale } from "./flash-sale";
 import { CanhMeSectionNav } from "./section-nav";
 import {
+  canhMeAmdGid,
   faqs,
   getDealProgramId,
   shouldShowBuyTwoGetOne,
@@ -26,6 +28,7 @@ export function CanhMePage({
   pricingByGid: Record<number, CanhMeProduct[]>;
 }) {
   const showBuyTwoGetOne = shouldShowBuyTwoGetOne();
+  const amdDeal = visibleDeals.find(({ gid }) => gid === canhMeAmdGid);
 
   return (
     <main id="main-content" className={`${styles.page} ${theme.theme} cm-page`}>
@@ -39,6 +42,7 @@ export function CanhMePage({
             id: getDealProgramId(deal),
             label: deal.navigationLabel ?? deal.eyebrow,
           })),
+          ...(amdDeal ? [{ id: "flash-sale", label: "Flash Sale 12.12" }] : []),
         ]}
       />
       {showBuyTwoGetOne && (
@@ -57,6 +61,9 @@ export function CanhMePage({
         />
       )}
       <HotDeals deals={visibleDeals} pricingByGid={pricingByGid} />
+      {amdDeal && (
+        <CanhMeFlashSale amdPricingHref={`#${getDealProgramId(amdDeal)}`} />
+      )}
       <div id="zalo-hot-deals" className="cm-zalo-section">
         <PromotionGroupsCta patternClassName={theme.communityPattern} />
       </div>

@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Clock, X } from "lucide-react";
 import { PromotionGroupLink } from "@/components/shared/promotion-group-links";
-import { flashSale1212StartsAt } from "@/data/promotions";
+import {
+  flashSale1212SecondStartsAt,
+  flashSale1212StartsAt,
+} from "@/data/promotions";
 import { splitCountdown } from "@/lib/flash-sale";
 import styles from "./flash-sale-banner.module.css";
 
@@ -102,7 +105,7 @@ export function FlashSaleBanner() {
                 {remainingSeconds === 0 && "Đã đến giờ mở bán · "}
                 <time dateTime={flashSale1212StartsAt}>11h</time>
                 {" & "}
-                <time dateTime="2026-12-12T15:00:00+07:00">15h</time>
+                <time dateTime={flashSale1212SecondStartsAt}>15h</time>
                 {" - Ngày 12/12"}
               </span>
             </p>
