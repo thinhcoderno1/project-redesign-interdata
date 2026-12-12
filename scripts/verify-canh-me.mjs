@@ -223,6 +223,12 @@ try {
   await expect(page).toHaveURL(/#flash-sale$/);
   await expect(flashSale.locator("time")).toHaveText(["11h", "15h"]);
   await expect(flashSale.getByText("Ngày 12/12/2026")).toBeVisible();
+  await expect(
+    flashSale.getByText(
+      "Mã giảm giá không có khoảng trống. Khuyến nghị khách hàng nhập thủ công.",
+      { exact: true },
+    ),
+  ).toBeVisible();
   const fixedPrice = flashSale.getByRole("region", {
     name: "VPS ĐỒNG GIÁ 12K",
   });
@@ -536,12 +542,12 @@ try {
   releaseTime = firstOpening;
   await salePage.clock.fastForward(2000);
   await expect(introCodes).toHaveText([
-    "AMD12K-FLASH26",
-    "PLA12K-FLASH26",
-    "GOLD12K-FLASH26",
-    "VIBE12K-FLASH26",
-    "VPS68-FLASHDAY2026",
-    "VPS60-FLASHDAY2026",
+    "A M D 1 2 K - F L A S H 2 6",
+    "P L A 1 2 K - F L A S H 2 6",
+    "G O L D 1 2 K - F L A S H 2 6",
+    "V I B E 1 2 K - F L A S H 2 6",
+    "V P S 6 8 - F L A S H D A Y 2 0 2 6",
+    "V P S 6 0 - F L A S H D A Y 2 0 2 6",
   ]);
   await expect(
     sale.getByText("2 vCPU - 2 GB RAM - 30 GB SSD", { exact: true }),
@@ -558,9 +564,21 @@ try {
       .getByText(/^Số lượng:/),
   ).toHaveCount(0);
   for (const [term, code, benefit] of [
-    ["1 năm", "VPS10-INTERDAY2026", "Giảm thêm 10% + 10GB SSD"],
-    ["2 năm", "VPS15-INTERDAY2026", "Giảm thêm 15% + 30GB SSD"],
-    ["3 năm", "VPS20-INTERDAY2026", "Giảm thêm 20% + 50GB SSD"],
+    [
+      "1 năm",
+      "V P S 1 0 - I N T E R D A Y 2 0 2 6",
+      "Giảm thêm 10% + 10GB SSD",
+    ],
+    [
+      "2 năm",
+      "V P S 1 5 - I N T E R D A Y 2 0 2 6",
+      "Giảm thêm 15% + 30GB SSD",
+    ],
+    [
+      "3 năm",
+      "V P S 2 0 - I N T E R D A Y 2 0 2 6",
+      "Giảm thêm 20% + 50GB SSD",
+    ],
   ]) {
     await amdPeriodsInSale
       .getByRole("button", { name: term, exact: true })
@@ -573,13 +591,13 @@ try {
   await expect(
     amdSale
       .locator(".cm-deal-card > a + div button")
-      .filter({ hasText: "VPS20-INTERDAY2026" }),
+      .filter({ hasText: "V P S 2 0 - I N T E R D A Y 2 0 2 6" }),
   ).toHaveCount(pricing[0].length);
   await amdCodes.first().click();
   await expect(amdSale.getByText("Đã sao chép", { exact: true })).toBeVisible();
   assert.equal(
     await salePage.evaluate(() => navigator.clipboard.readText()),
-    "VPS20-INTERDAY2026",
+    "V P S 2 0 - I N T E R D A Y 2 0 2 6",
   );
 
   assert.equal(
@@ -589,17 +607,17 @@ try {
   releaseTime = secondOpening;
   await salePage.clock.fastForward(secondOpening - firstOpening + 500);
   await expect(introCodes).toHaveText([
-    "FLASHSALE26-AMD12K",
-    "FLASHSALE26-PLA12K",
-    "FLASHSALE26-GOLD12K",
-    "FLASHSALE26-VIBE12K",
-    "FLASHDAY2026-VPS68",
-    "FLASHDAY2026-VPS60",
+    "F L A S H S A L E 2 6 - A M D 1 2 K",
+    "F L A S H S A L E 2 6 - P L A 1 2 K",
+    "F L A S H S A L E 2 6 - G O L D 1 2 K",
+    "F L A S H S A L E 2 6 - V I B E 1 2 K",
+    "F L A S H D A Y 2 0 2 6 - V P S 6 8",
+    "F L A S H D A Y 2 0 2 6 - V P S 6 0",
   ]);
   for (const [term, code] of [
-    ["3 năm", "INTERDAY26-VPS20"],
-    ["2 năm", "INTERDAY26-VPS15"],
-    ["1 năm", "INTERDAY26-VPS10"],
+    ["3 năm", "I N T E R D A Y 2 6 - V P S 2 0"],
+    ["2 năm", "I N T E R D A Y 2 6 - V P S 1 5"],
+    ["1 năm", "I N T E R D A Y 2 6 - V P S 1 0"],
   ]) {
     await amdPeriodsInSale
       .getByRole("button", { name: term, exact: true })

@@ -57,6 +57,7 @@ const discounts = [
 
 const conditions = [
   "Mã giảm ONETIME. Ưu tiên khách hàng thanh toán nhanh và sớm nhất.",
+  "Mã giảm giá không có khoảng trống. Khuyến nghị khách hàng nhập thủ công.",
   "Các hóa đơn không được thanh toán sau 15 phút kể từ khi khởi tạo sẽ bị xóa.",
   "Chương trình không áp dụng cho thanh toán qua tài khoản credit tại InterData.",
   "Dung lượng cộng thêm sẽ được đối soát và xử lý trước 22h00 cùng ngày.",

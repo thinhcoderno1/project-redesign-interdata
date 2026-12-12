@@ -60,7 +60,7 @@ export function CanhMeCoupon({
     return (
       <CouponCopyButton
         key={code}
-        code={code}
+        code={Array.from(code).join(" ")}
         label={label}
         className={`${flashStyles.copy} ${className}`}
       />
