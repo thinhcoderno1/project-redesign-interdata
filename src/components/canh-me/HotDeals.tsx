@@ -402,7 +402,7 @@ export default function HotDeals({
           selectedPeriod && availablePeriods.includes(selectedPeriod)
             ? selectedPeriod
             : getDefaultProgramPeriod(program);
-        const amdOffer = isAmdHyperSpeed ? offers?.amd?.[period] : undefined;
+        const amdOffer = isAmdHyperSpeed ? offers?.amd[period] : undefined;
         const periodSuffix = program.showMonthlyEquivalentPrice
           ? PERIOD_SUFFIX.monthly
           : PERIOD_SUFFIX[period];

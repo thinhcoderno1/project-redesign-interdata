@@ -69,7 +69,8 @@ export function CanhMeFlashSale({
 }: {
   amdPricingHref: string;
 }) {
-  const { offers, fixedPrice, status } = useCanhMeSaleOffers();
+  const { offers, status } = useCanhMeSaleOffers();
+  const fixedPrice = offers?.fixedPrice;
   const ended = status === "ended";
 
   return (
@@ -95,12 +96,8 @@ export function CanhMeFlashSale({
             <p className={flashStyles.event}>
               <CalendarDays size={17} aria-hidden="true" />
               <span>
-                <time dateTime={canhMeSaleSlots[0].startsAt}>
-                  {canhMeSaleSlots[0].label}
-                </time>
-                {" và "}
                 <time dateTime={canhMeSaleSlots[1].startsAt}>
-                  {canhMeSaleSlots[1].label}
+                  {canhMeSaleSlots[1].label.toUpperCase()}
                 </time>
                 {" · Ngày 12/12/2026"}
               </span>
@@ -220,7 +217,7 @@ export function CanhMeFlashSale({
                     Giảm <strong>{percent}%</strong>
                   </h4>
                   <p className={flashStyles.cycle}>Chu kỳ {cycle}</p>
-                  {offers?.vps?.[percent] && (
+                  {offers?.vps[percent] && (
                     <p className={styles.discountNote}>
                       (*) Không áp dụng chung / cộng dồn với các khuyến mãi
                       khác.
@@ -234,7 +231,7 @@ export function CanhMeFlashSale({
                     XEM PLANS VPS <ArrowRight size={16} aria-hidden="true" />
                   </a>
                   <CanhMeCoupon
-                    code={offers?.vps?.[percent]}
+                    code={offers?.vps[percent]}
                     label={`VPS đại trà giảm ${percent}%`}
                     ended={ended}
                   />

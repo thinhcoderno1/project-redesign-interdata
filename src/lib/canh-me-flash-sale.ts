@@ -94,7 +94,7 @@ export function getCanhMeSaleRelease(
       startsAt: afternoon.startsAt,
       nextStartsAt: null,
       status: "upcoming",
-      offers: { fixedPrice: morningFixedPrice },
+      offers: null,
     };
   }
 

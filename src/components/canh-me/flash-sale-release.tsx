@@ -17,9 +17,8 @@ const SaleClockContext = createContext<{
 
 const SaleOffersContext = createContext<{
   offers: CanhMeSaleOffers | null;
-  fixedPrice: CanhMeSaleOffers["fixedPrice"] | null;
   status: CanhMeSaleRelease["status"] | null;
-}>({ offers: null, fixedPrice: null, status: null });
+}>({ offers: null, status: null });
 
 export function CanhMeSaleProvider({ children }: { children: ReactNode }) {
   const { release, remainingSeconds, boundaryReached } =
@@ -29,14 +28,7 @@ export function CanhMeSaleProvider({ children }: { children: ReactNode }) {
     status = release.nextStartsAt ? "upcoming" : "ended";
   }
   const offers = status === "live" ? (release?.offers ?? null) : null;
-  const releasedFixedPrice = release?.offers?.fixedPrice;
-  const fixedPrice = releasedFixedPrice?.soldOut
-    ? releasedFixedPrice
-    : (offers?.fixedPrice ?? null);
-  const saleOffers = useMemo(
-    () => ({ offers, fixedPrice, status }),
-    [offers, fixedPrice, status],
-  );
+  const saleOffers = useMemo(() => ({ offers, status }), [offers, status]);
 
   return (
     <SaleClockContext.Provider value={{ release, remainingSeconds }}>

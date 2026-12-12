@@ -3,14 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Clock, X } from "lucide-react";
 import { PromotionGroupLink } from "@/components/shared/promotion-group-links";
-import {
-  flashSale1212SecondStartsAt,
-  flashSale1212StartsAt,
-} from "@/data/promotions";
+import { flashSale1212SecondStartsAt } from "@/data/promotions";
 import { splitCountdown } from "@/lib/flash-sale";
 import styles from "./flash-sale-banner.module.css";
 
-const startsAt = Date.parse(flashSale1212StartsAt);
+const startsAt = Date.parse(flashSale1212SecondStartsAt);
 const countdownUnits = ["Ngày", "Giờ", "Phút", "Giây"];
 
 export function FlashSaleBanner() {
@@ -70,7 +67,7 @@ export function FlashSaleBanner() {
       ref={dialog}
       className={styles.dialog}
       aria-labelledby="flash-sale-1212-title"
-      aria-describedby="flash-sale-1212-price flash-sale-1212-extra"
+      aria-describedby="flash-sale-1212-last-chance flash-sale-1212-price flash-sale-1212-extra"
     >
       <button
         type="button"
@@ -83,6 +80,9 @@ export function FlashSaleBanner() {
 
       <div className={styles.content}>
         <div className={styles.promotion}>
+          <p id="flash-sale-1212-last-chance" className={styles.lastChance}>
+            CƠ HỘI CUỐI CÙNG
+          </p>
           <h2 id="flash-sale-1212-title" className={styles.title}>
             FLASH SALE <span>12.12</span>
           </h2>
@@ -103,10 +103,8 @@ export function FlashSaleBanner() {
               <Clock size={16} aria-hidden="true" />
               <span>
                 {remainingSeconds === 0 && "Đã đến giờ mở bán · "}
-                <time dateTime={flashSale1212StartsAt}>11h</time>
-                {" & "}
-                <time dateTime={flashSale1212SecondStartsAt}>15h</time>
-                {" - Ngày 12/12"}
+                <time dateTime={flashSale1212SecondStartsAt}>15H</time>
+                {" · Ngày 12/12/2026"}
               </span>
             </p>
             <div

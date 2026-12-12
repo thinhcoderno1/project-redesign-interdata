@@ -91,7 +91,17 @@ try {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal((await page.goto(`${base}/canhme/`)).status(), 200);
-  await page.getByRole("button", { name: "Đóng banner Flash Sale" }).click();
+  const banner = page.getByRole("dialog", { name: "FLASH SALE 12.12" });
+  await expect(
+    banner.getByText("15H · Ngày 12/12/2026", { exact: true }),
+  ).toBeVisible();
+  await expect(banner.getByRole("timer").locator("strong")).toHaveText([
+    "00",
+    "06",
+    "00",
+    "00",
+  ]);
+  await banner.getByRole("button", { name: "Đóng banner Flash Sale" }).click();
   await expect(page.locator("h1")).toHaveCount(1);
   const hero = page.locator('section[aria-labelledby="canhme-title"]');
   await expect(hero.getByRole("link")).toHaveCount(1);
@@ -223,8 +233,13 @@ try {
     .getByRole("link", { name: "Flash Sale 12.12", exact: true })
     .click();
   await expect(page).toHaveURL(/#flash-sale$/);
-  await expect(flashSale.locator("time")).toHaveText(["11h", "15h"]);
-  await expect(flashSale.getByText("Ngày 12/12/2026")).toBeVisible();
+  await expect(flashSale.locator("time")).toHaveAttribute(
+    "datetime",
+    flashSale1212SecondStartsAt,
+  );
+  await expect(
+    flashSale.getByText("15H · Ngày 12/12/2026", { exact: true }),
+  ).toBeVisible();
   await expect(
     flashSale.getByText(
       "Mã giảm giá không có khoảng trống. Khuyến nghị khách hàng nhập thủ công.",
@@ -479,10 +494,7 @@ try {
   });
   const staticPage = await noJs.newPage();
   await staticPage.goto(`${base}/canhme/`);
-  await expect(staticPage.locator("#flash-sale time")).toHaveText([
-    "11h",
-    "15h",
-  ]);
+  await expect(staticPage.locator("#flash-sale time")).toHaveText(["15H"]);
   await expect(
     staticPage
       .locator("#flash-sale")
@@ -619,9 +631,7 @@ try {
     const waiting = getCanhMeSaleRelease(time);
     assert.equal(waiting.status, "upcoming");
     assert.equal(waiting.startsAt, flashSale1212SecondStartsAt);
-    assert.equal(waiting.offers.fixedPrice.soldOut, true);
-    assert.equal(waiting.offers.vps, undefined);
-    assert.equal(waiting.offers.amd, undefined);
+    assert.equal(waiting.offers, null);
   }
 
   releaseTime = firstClosing;
@@ -631,7 +641,16 @@ try {
   await salePage.clock.fastForward(firstClosing - firstOpening + 500);
   await expect(introCodes).toHaveCount(0);
   await expect(amdCodes).toHaveCount(0);
-  await expect(soldOutLabels).toHaveCount(4);
+  await expect(soldOutLabels).toHaveCount(0);
+  for (const placeholder of [
+    "Đang cập nhật",
+    "?? vCPU - ?? GB RAM - ?? GB SSD",
+    "Chu kỳ ?? tháng",
+  ]) {
+    await expect(
+      saleFixedPrice.getByText(placeholder, { exact: true }),
+    ).toHaveCount(4);
+  }
   await expect(saleNavStatus).toHaveText("Sắp diễn ra");
   await expect(saleTimer).toHaveAccessibleName(/^Đếm ngược đến khung 15h, còn/);
   await expect(saleTimer.locator("strong").nth(1)).toHaveText(/^(02|03)$/);

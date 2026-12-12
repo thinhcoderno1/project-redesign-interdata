@@ -30,8 +30,8 @@ export type CanhMeSaleOffers = {
     soldOut: boolean;
     plans: Record<CanhMeFixedPricePlanId, { specs: string; code?: string }>;
   };
-  vps?: Record<CanhMeVpsDiscount, string>;
-  amd?: Partial<
+  vps: Record<CanhMeVpsDiscount, string>;
+  amd: Partial<
     Record<PricingPeriod, { discount: number; ssd: number; code: string }>
   >;
 };

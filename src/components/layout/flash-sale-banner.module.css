@@ -58,6 +58,18 @@
   justify-items: start;
 }
 
+.lastChance {
+  margin-bottom: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--sale-accent);
+  color: #12163e;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0.075em;
+}
+
 .title {
   padding: 6px 12px;
   border: 1px solid #7894f1;

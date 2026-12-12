@@ -34,7 +34,7 @@ export function CanhMeFlashSaleCountdown() {
 
   return (
     <div className={flashStyles.clock}>
-      {(waitingForAfternoon || status === "live" || ended) && (
+      {(status === "live" || ended) && (
         <p className={`${flashStyles.clockHeading} ${styles.clockHeading}`}>
           {heading}
         </p>
