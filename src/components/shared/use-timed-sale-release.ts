@@ -8,6 +8,7 @@ export function useTimedSaleRelease<Release extends TimedSaleRelease>(
 ) {
   const [release, setRelease] = useState<Release | null>(null);
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
+  const [boundaryReached, setBoundaryReached] = useState(false);
   const [syncFailed, setSyncFailed] = useState(false);
 
   useEffect(() => {
@@ -15,6 +16,7 @@ export function useTimedSaleRelease<Release extends TimedSaleRelease>(
       serverNow: number;
       measuredAt: number;
       deadline: number | null;
+      refreshAt: number | null;
     } | null = null;
     let stopped = false;
     let request: AbortController | null = null;
@@ -42,12 +44,18 @@ export function useTimedSaleRelease<Release extends TimedSaleRelease>(
         if (data.status === "live") {
           deadline = Date.parse(data.nextStartsAt ?? data.endsAt ?? "");
         }
+        const transition = Date.parse(data.nextTransitionAt ?? "");
+        const timedDeadline = Number.isFinite(deadline) ? deadline : null;
         clock = {
           serverNow: data.serverNow,
           measuredAt: performance.now(),
-          deadline: Number.isFinite(deadline) ? deadline : null,
+          deadline: timedDeadline,
+          refreshAt: Number.isFinite(transition) ? transition : timedDeadline,
         };
         setRelease(data);
+        setBoundaryReached(
+          clock.refreshAt !== null && data.serverNow >= clock.refreshAt,
+        );
         setRemainingSeconds(
           clock.deadline === null
             ? null
@@ -64,14 +72,19 @@ export function useTimedSaleRelease<Release extends TimedSaleRelease>(
 
     function tick() {
       const elapsed = performance.now();
-      let remaining = Infinity;
-      if (clock && clock.deadline !== null) {
-        // Only the server can release codes. The monotonic clock advances the display.
-        remaining =
-          clock.deadline - (clock.serverNow + elapsed - clock.measuredAt);
-        setRemainingSeconds(Math.max(0, Math.ceil(remaining / 1000)));
+      let atBoundary = false;
+      if (clock) {
+        // The server controls each release. The monotonic clock advances the
+        // countdown and closes a round even if the next request is delayed.
+        const now = clock.serverNow + elapsed - clock.measuredAt;
+        if (clock.deadline !== null) {
+          setRemainingSeconds(
+            Math.max(0, Math.ceil((clock.deadline - now) / 1000)),
+          );
+        }
+        atBoundary = clock.refreshAt !== null && now >= clock.refreshAt;
       }
-      const atBoundary = remaining <= 0;
+      setBoundaryReached(atBoundary);
       const retryAfter = !clock || atBoundary ? 1000 : 30000;
       const reachedBoundary =
         clock && atBoundary && lastAttempt < clock.measuredAt;
@@ -94,5 +107,5 @@ export function useTimedSaleRelease<Release extends TimedSaleRelease>(
     };
   }, [endpoint]);
 
-  return { release, remainingSeconds, syncFailed };
+  return { release, remainingSeconds, boundaryReached, syncFailed };
 }

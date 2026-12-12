@@ -35,34 +35,36 @@ export function CanhMePage({
   return (
     <main id="main-content" className={`${styles.page} ${theme.theme} cm-page`}>
       <Hero />
-      <CanhMeSectionNav
-        sectionLinks={[
-          ...(showBuyTwoGetOne
-            ? [{ id: "mua-2-tang-1", label: "Mua 2 Tặng 1" }]
-            : []),
-          ...visibleDeals.map((deal) => ({
-            id: getDealProgramId(deal),
-            label: deal.navigationLabel ?? deal.eyebrow,
-          })),
-          ...(amdDeal ? [{ id: "flash-sale", label: "Flash Sale 12.12" }] : []),
-        ]}
-      />
-      {showBuyTwoGetOne && (
-        <BuyTwoGetOne
-          eyebrow={<CanhMeEyebrow icon={Gift}>ƯU ĐÃI GẤP BỘI</CanhMeEyebrow>}
-          heading={`MUA 2 TẶNG 1 - GIẢM THÊM ${bundleDiscount} ĐỊNH KỲ`}
-          minimumPurchaseYears={1}
-          discountLabel={`-${bundleDiscount} ĐỊNH KỲ / DỊCH VỤ`}
-          giftRenewalNote={`Gia hạn giảm ${bundleDiscount} định kỳ`}
-          registration={{
-            vps: { href: links.vps, code: "DOUBLEDEAL35-VPS" },
-            cloud: { href: links.cloud, code: "DOUBLEDEAL35-CLOUD" },
-          }}
-          className={theme.bundleOffer}
-          description="THÊM TÀI NGUYÊN - GIẢM CHI PHÍ"
-        />
-      )}
       <CanhMeSaleProvider>
+        <CanhMeSectionNav
+          sectionLinks={[
+            ...(showBuyTwoGetOne
+              ? [{ id: "mua-2-tang-1", label: "Mua 2 Tặng 1" }]
+              : []),
+            ...visibleDeals.map((deal) => ({
+              id: getDealProgramId(deal),
+              label: deal.navigationLabel ?? deal.eyebrow,
+            })),
+            ...(amdDeal
+              ? [{ id: "flash-sale", label: "Flash Sale 12.12" }]
+              : []),
+          ]}
+        />
+        {showBuyTwoGetOne && (
+          <BuyTwoGetOne
+            eyebrow={<CanhMeEyebrow icon={Gift}>ƯU ĐÃI GẤP BỘI</CanhMeEyebrow>}
+            heading={`MUA 2 TẶNG 1 - GIẢM THÊM ${bundleDiscount} ĐỊNH KỲ`}
+            minimumPurchaseYears={1}
+            discountLabel={`-${bundleDiscount} ĐỊNH KỲ / DỊCH VỤ`}
+            giftRenewalNote={`Gia hạn giảm ${bundleDiscount} định kỳ`}
+            registration={{
+              vps: { href: links.vps, code: "DOUBLEDEAL35-VPS" },
+              cloud: { href: links.cloud, code: "DOUBLEDEAL35-CLOUD" },
+            }}
+            className={theme.bundleOffer}
+            description="THÊM TÀI NGUYÊN - GIẢM CHI PHÍ"
+          />
+        )}
         <HotDeals deals={visibleDeals} pricingByGid={pricingByGid} />
         {amdDeal && (
           <CanhMeFlashSale amdPricingHref={`#${getDealProgramId(amdDeal)}`} />

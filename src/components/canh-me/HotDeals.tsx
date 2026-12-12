@@ -349,7 +349,7 @@ export default function HotDeals({
   deals: DealProgram[];
   pricingByGid: Record<number, CanhMeProduct[]>;
 }) {
-  const { offers, ended } = useCanhMeSaleOffers();
+  const { offers, status } = useCanhMeSaleOffers();
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>(
     {},
   );
@@ -402,7 +402,7 @@ export default function HotDeals({
           selectedPeriod && availablePeriods.includes(selectedPeriod)
             ? selectedPeriod
             : getDefaultProgramPeriod(program);
-        const amdOffer = isAmdHyperSpeed ? offers?.amd[period] : undefined;
+        const amdOffer = isAmdHyperSpeed ? offers?.amd?.[period] : undefined;
         const periodSuffix = program.showMonthlyEquivalentPrice
           ? PERIOD_SUFFIX.monthly
           : PERIOD_SUFFIX[period];
@@ -568,7 +568,7 @@ export default function HotDeals({
                                     <CanhMeCoupon
                                       code={amdOffer?.code}
                                       label={`${product.name} ${PERIOD_LABEL[period]}`}
-                                      ended={ended}
+                                      ended={status === "ended"}
                                     />
                                     {amdOffer && (
                                       <p className={vpsStyles.couponBenefits}>

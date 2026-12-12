@@ -10,6 +10,7 @@ export type TimedSaleRelease = {
   serverNow: number;
   startsAt: string;
   nextStartsAt: string | null;
+  nextTransitionAt?: string;
   endsAt: string | null;
   status: "upcoming" | "live" | "ended";
 };

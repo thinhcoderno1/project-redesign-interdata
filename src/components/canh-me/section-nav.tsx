@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { flashSale1212EndsAt, flashSale1212StartsAt } from "@/data/promotions";
+import { useCanhMeSaleOffers } from "./flash-sale-release";
 import styles from "./section-nav.module.css";
 
 const tickerMessages = [
@@ -17,20 +17,15 @@ const flashSaleLabels = {
   live: "Đang diễn ra",
 };
 
-const startsAt = Date.parse(flashSale1212StartsAt);
-const endsAt = Date.parse(flashSale1212EndsAt);
-
 export function CanhMeSectionNav({
   sectionLinks,
 }: {
   sectionLinks: { id: string; label: string }[];
 }) {
   const [activeSection, setActiveSection] = useState(sectionLinks[0]?.id);
-  const [flashSaleStatus, setFlashSaleStatus] = useState<
-    keyof typeof flashSaleLabels | null
-  >(null);
+  const { status } = useCanhMeSaleOffers();
+  const flashSaleStatus = status === "ended" ? null : status;
   const flashSaleStatusId = useId();
-  const hasFlashSale = sectionLinks.some(({ id }) => id === "flash-sale");
 
   useEffect(() => {
     if (!sectionLinks.length) return;
@@ -52,34 +47,6 @@ export function CanhMeSectionNav({
 
     return () => observer.disconnect();
   }, [sectionLinks]);
-
-  useEffect(() => {
-    if (!hasFlashSale) return;
-
-    let timeout: number;
-    function updateStatus() {
-      window.clearTimeout(timeout);
-      const now = Date.now();
-      const nextChange = now < startsAt ? startsAt : endsAt;
-
-      setFlashSaleStatus(
-        now < startsAt ? "upcoming" : now < endsAt ? "live" : null,
-      );
-      if (now < nextChange) {
-        timeout = window.setTimeout(
-          updateStatus,
-          Math.min(nextChange - now, 2_147_483_647),
-        );
-      }
-    }
-
-    timeout = window.setTimeout(updateStatus, 0);
-    document.addEventListener("visibilitychange", updateStatus);
-    return () => {
-      window.clearTimeout(timeout);
-      document.removeEventListener("visibilitychange", updateStatus);
-    };
-  }, [hasFlashSale]);
 
   return (
     <>

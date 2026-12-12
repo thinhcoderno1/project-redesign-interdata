@@ -17,21 +17,26 @@ const SaleClockContext = createContext<{
 
 const SaleOffersContext = createContext<{
   offers: CanhMeSaleOffers | null;
-  ended: boolean;
-}>({ offers: null, ended: false });
+  fixedPrice: CanhMeSaleOffers["fixedPrice"] | null;
+  status: CanhMeSaleRelease["status"] | null;
+}>({ offers: null, fixedPrice: null, status: null });
 
 export function CanhMeSaleProvider({ children }: { children: ReactNode }) {
-  const { release, remainingSeconds } = useTimedSaleRelease<CanhMeSaleRelease>(
-    "/api/canh-me-flash-sale/",
+  const { release, remainingSeconds, boundaryReached } =
+    useTimedSaleRelease<CanhMeSaleRelease>("/api/canh-me-flash-sale/");
+  let status = release?.status ?? null;
+  if (release?.status === "live" && boundaryReached) {
+    status = release.nextStartsAt ? "upcoming" : "ended";
+  }
+  const offers = status === "live" ? (release?.offers ?? null) : null;
+  const releasedFixedPrice = release?.offers?.fixedPrice;
+  const fixedPrice = releasedFixedPrice?.soldOut
+    ? releasedFixedPrice
+    : (offers?.fixedPrice ?? null);
+  const saleOffers = useMemo(
+    () => ({ offers, fixedPrice, status }),
+    [offers, fixedPrice, status],
   );
-  const live = release?.status === "live" && remainingSeconds !== 0;
-  const ended =
-    release?.status === "ended" ||
-    (release?.status === "live" &&
-      !release.nextStartsAt &&
-      remainingSeconds === 0);
-  const offers = live ? release.offers : null;
-  const saleOffers = useMemo(() => ({ offers, ended }), [offers, ended]);
 
   return (
     <SaleClockContext.Provider value={{ release, remainingSeconds }}>
@@ -49,14 +54,16 @@ export function CanhMeCoupon({
   code,
   label,
   ended,
+  soldOut = false,
   className = "",
 }: {
   code?: string;
   label: string;
   ended: boolean;
+  soldOut?: boolean;
   className?: string;
 }) {
-  if (code) {
+  if (code && !soldOut) {
     return (
       <CouponCopyButton
         key={code}
@@ -69,7 +76,7 @@ export function CanhMeCoupon({
   return (
     <div className={`${flashStyles.locked} ${className}`}>
       <LockKeyhole size={14} aria-hidden="true" />
-      {ended ? "Đã kết thúc" : "Đang cập nhật"}
+      {soldOut ? "Hết mã" : ended ? "Đã kết thúc" : "Đang cập nhật"}
     </div>
   );
 }

@@ -69,7 +69,8 @@ export function CanhMeFlashSale({
 }: {
   amdPricingHref: string;
 }) {
-  const { offers, ended } = useCanhMeSaleOffers();
+  const { offers, fixedPrice, status } = useCanhMeSaleOffers();
+  const ended = status === "ended";
 
   return (
     <section
@@ -137,17 +138,18 @@ export function CanhMeFlashSale({
                 </p>
                 <ul className={styles.offerDetails}>
                   <li>
-                    {offers?.fixedPrice.plans[id].specs ??
+                    {fixedPrice?.plans[id].specs ??
                       "?? vCPU - ?? GB RAM - ?? GB SSD"}
                   </li>
-                  <li>Chu kỳ {offers?.fixedPrice.cycleMonths ?? "??"} tháng</li>
+                  <li>Chu kỳ {fixedPrice?.cycleMonths ?? "??"} tháng</li>
                 </ul>
                 <div className={styles.offerEnd}>
                   <CanhMeCoupon
                     className={styles.offerCode}
-                    code={offers?.fixedPrice.plans[id].code}
+                    code={fixedPrice?.plans[id].code}
                     label={`${name} 12K`}
                     ended={ended}
+                    soldOut={fixedPrice?.soldOut}
                   />
                   <a
                     className={flashStyles.register}
@@ -218,7 +220,7 @@ export function CanhMeFlashSale({
                     Giảm <strong>{percent}%</strong>
                   </h4>
                   <p className={flashStyles.cycle}>Chu kỳ {cycle}</p>
-                  {offers?.vps[percent] && (
+                  {offers?.vps?.[percent] && (
                     <p className={styles.discountNote}>
                       (*) Không áp dụng chung / cộng dồn với các khuyến mãi
                       khác.
@@ -232,7 +234,7 @@ export function CanhMeFlashSale({
                     XEM PLANS VPS <ArrowRight size={16} aria-hidden="true" />
                   </a>
                   <CanhMeCoupon
-                    code={offers?.vps[percent]}
+                    code={offers?.vps?.[percent]}
                     label={`VPS đại trà giảm ${percent}%`}
                     ended={ended}
                   />

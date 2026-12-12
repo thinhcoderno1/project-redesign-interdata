@@ -2,15 +2,37 @@ import "server-only";
 
 import {
   canhMeSaleSlots,
-  type CanhMeFixedPricePlanId,
+  type CanhMeSaleOffers,
   type CanhMeSaleRelease,
   type CanhMeVpsDiscount,
 } from "@/data/canh-me-flash-sale";
-import { flashSale1212EndsAt } from "@/data/promotions";
 
 const [morning, afternoon] = canhMeSaleSlots;
 const fixedPriceSpecs = "2 vCPU - 2 GB RAM - 30 GB SSD";
 const vibeSpecs = "2 vCPU - 4 GB RAM - 30 GB SSD";
+const morningFixedPrice = {
+  cycleMonths: 3,
+  quantity: "01 suất/mã",
+  soldOut: true,
+  plans: {
+    amd: { specs: fixedPriceSpecs },
+    platinum: { specs: fixedPriceSpecs },
+    gold: { specs: fixedPriceSpecs },
+    vibe: { specs: vibeSpecs },
+  },
+} satisfies CanhMeSaleOffers["fixedPrice"];
+
+const afternoonFixedPrice = {
+  ...morningFixedPrice,
+  soldOut: false,
+  plans: {
+    amd: { specs: fixedPriceSpecs, code: "FLASHSALE26-AMD12K" },
+    platinum: { specs: fixedPriceSpecs, code: "FLASHSALE26-PLA12K" },
+    gold: { specs: fixedPriceSpecs, code: "FLASHSALE26-GOLD12K" },
+    vibe: { specs: vibeSpecs, code: "FLASHSALE26-VIBE12K" },
+  },
+} satisfies CanhMeSaleOffers["fixedPrice"];
+
 const amdBenefits = {
   annually: { discount: 10, ssd: 10 },
   biennially: { discount: 15, ssd: 30 },
@@ -19,12 +41,6 @@ const amdBenefits = {
 
 const codesBySlot = {
   "11h": {
-    fixedPrice: {
-      amd: "AMD12K-FLASH26",
-      platinum: "PLA12K-FLASH26",
-      gold: "GOLD12K-FLASH26",
-      vibe: "VIBE12K-FLASH26",
-    },
     vps: { 68: "VPS68-FLASHDAY2026", 60: "VPS60-FLASHDAY2026" },
     amd: {
       annually: "VPS10-INTERDAY2026",
@@ -33,12 +49,6 @@ const codesBySlot = {
     },
   },
   "15h": {
-    fixedPrice: {
-      amd: "FLASHSALE26-AMD12K",
-      platinum: "FLASHSALE26-PLA12K",
-      gold: "FLASHSALE26-GOLD12K",
-      vibe: "FLASHSALE26-VIBE12K",
-    },
     vps: { 68: "FLASHDAY2026-VPS68", 60: "FLASHDAY2026-VPS60" },
     amd: {
       annually: "INTERDAY26-VPS10",
@@ -49,7 +59,6 @@ const codesBySlot = {
 } satisfies Record<
   (typeof canhMeSaleSlots)[number]["label"],
   {
-    fixedPrice: Record<CanhMeFixedPricePlanId, string>;
     vps: Record<CanhMeVpsDiscount, string>;
     amd: Record<keyof typeof amdBenefits, string>;
   }
@@ -58,7 +67,7 @@ const codesBySlot = {
 export function getCanhMeSaleRelease(
   serverNow = Date.now(),
 ): CanhMeSaleRelease {
-  const schedule = { serverNow, endsAt: flashSale1212EndsAt };
+  const schedule = { serverNow, endsAt: afternoon.endsAt };
   if (serverNow < Date.parse(morning.startsAt)) {
     return {
       ...schedule,
@@ -68,7 +77,7 @@ export function getCanhMeSaleRelease(
       offers: null,
     };
   }
-  if (serverNow >= Date.parse(flashSale1212EndsAt)) {
+  if (serverNow >= Date.parse(afternoon.endsAt)) {
     return {
       ...schedule,
       startsAt: afternoon.startsAt,
@@ -78,24 +87,27 @@ export function getCanhMeSaleRelease(
     };
   }
 
-  const slot = serverNow < Date.parse(afternoon.startsAt) ? morning : afternoon;
-  const { fixedPrice, vps, amd } = codesBySlot[slot.label];
+  const isMorning = serverNow < Date.parse(afternoon.startsAt);
+  if (isMorning && serverNow >= Date.parse(morning.endsAt)) {
+    return {
+      ...schedule,
+      startsAt: afternoon.startsAt,
+      nextStartsAt: null,
+      status: "upcoming",
+      offers: { fixedPrice: morningFixedPrice },
+    };
+  }
+
+  const slot = isMorning ? morning : afternoon;
+  const { vps, amd } = codesBySlot[slot.label];
   return {
     ...schedule,
     startsAt: slot.startsAt,
-    nextStartsAt: slot === morning ? afternoon.startsAt : null,
+    nextStartsAt: isMorning ? afternoon.startsAt : null,
+    ...(isMorning && { nextTransitionAt: morning.endsAt }),
     status: "live",
     offers: {
-      fixedPrice: {
-        cycleMonths: 3,
-        quantity: "01 suất/mã",
-        plans: {
-          amd: { specs: fixedPriceSpecs, code: fixedPrice.amd },
-          platinum: { specs: fixedPriceSpecs, code: fixedPrice.platinum },
-          gold: { specs: fixedPriceSpecs, code: fixedPrice.gold },
-          vibe: { specs: vibeSpecs, code: fixedPrice.vibe },
-        },
-      },
+      fixedPrice: isMorning ? morningFixedPrice : afternoonFixedPrice,
       vps,
       amd: {
         annually: { ...amdBenefits.annually, code: amd.annually },

@@ -12,11 +12,13 @@ const { getCanhMeSaleRelease } = loadProjectModule(
 );
 const {
   flashSale1212StartsAt,
+  flashSale1212FirstEndsAt,
   flashSale1212SecondStartsAt,
   flashSale1212EndsAt,
 } = loadProjectModule("src/data/promotions.ts");
 
 const firstOpening = Date.parse(flashSale1212StartsAt);
+const firstClosing = Date.parse(flashSale1212FirstEndsAt);
 const secondOpening = Date.parse(flashSale1212SecondStartsAt);
 const closing = Date.parse(flashSale1212EndsAt);
 const saleEndpoint = "**/api/canh-me-flash-sale/";
@@ -518,8 +520,12 @@ try {
   salePage.on("pageerror", (error) => errors.push(error.message));
   await salePage.clock.install({ time: new Date(closing + 1000) });
   let releaseTime = firstOpening - 1500;
+  let noonResponse = Promise.resolve();
+  let resumeNoonResponse;
   await salePage.route(saleEndpoint, (route) =>
-    route.fulfill({ json: getCanhMeSaleRelease(releaseTime) }),
+    noonResponse.then(() =>
+      route.fulfill({ json: getCanhMeSaleRelease(releaseTime) }),
+    ),
   );
   await Promise.all([
     salePage.waitForResponse((response) =>
@@ -531,6 +537,12 @@ try {
     .getByRole("button", { name: "Đóng banner Flash Sale" })
     .click();
   const sale = salePage.locator("#flash-sale");
+  const saleTimer = sale.getByRole("timer");
+  const saleNavStatus = salePage.locator(
+    'nav a[href="#flash-sale"] [role="status"]',
+  );
+  const saleFixedPrice = sale.getByRole("region", { name: "VPS ĐỒNG GIÁ 12K" });
+  const soldOutLabels = saleFixedPrice.getByText("Hết mã", { exact: true });
   const amdSale = salePage.locator("#canhme-amd");
   const introCodes = sale.getByRole("button", { name: /^Sao chép mã/ });
   const amdCodes = amdSale.getByRole("button", { name: /^Sao chép mã/ });
@@ -542,13 +554,16 @@ try {
   releaseTime = firstOpening;
   await salePage.clock.fastForward(2000);
   await expect(introCodes).toHaveText([
-    "A M D 1 2 K - F L A S H 2 6",
-    "P L A 1 2 K - F L A S H 2 6",
-    "G O L D 1 2 K - F L A S H 2 6",
-    "V I B E 1 2 K - F L A S H 2 6",
     "V P S 6 8 - F L A S H D A Y 2 0 2 6",
     "V P S 6 0 - F L A S H D A Y 2 0 2 6",
   ]);
+  await expect(soldOutLabels).toHaveCount(4);
+  await expect(saleNavStatus).toHaveText("Đang diễn ra");
+  assert(
+    Object.values(
+      getCanhMeSaleRelease(firstOpening).offers.fixedPrice.plans,
+    ).every((plan) => !plan.code),
+  );
   await expect(
     sale.getByText("2 vCPU - 2 GB RAM - 30 GB SSD", { exact: true }),
   ).toHaveCount(3);
@@ -558,11 +573,7 @@ try {
   await expect(sale.getByText("Chu kỳ 3 tháng", { exact: true })).toHaveCount(
     4,
   );
-  await expect(
-    sale
-      .getByRole("region", { name: "VPS ĐỒNG GIÁ 12K" })
-      .getByText(/^Số lượng:/),
-  ).toHaveCount(0);
+  await expect(saleFixedPrice.getByText(/^Số lượng:/)).toHaveCount(0);
   for (const [term, code, benefit] of [
     [
       "1 năm",
@@ -601,11 +612,37 @@ try {
   );
 
   assert.equal(
-    getCanhMeSaleRelease(secondOpening - 1).offers.fixedPrice.plans.amd.code,
-    "AMD12K-FLASH26",
+    getCanhMeSaleRelease(firstClosing - 1).offers.vps[68],
+    "VPS68-FLASHDAY2026",
   );
+  for (const time of [firstClosing, secondOpening - 1]) {
+    const waiting = getCanhMeSaleRelease(time);
+    assert.equal(waiting.status, "upcoming");
+    assert.equal(waiting.startsAt, flashSale1212SecondStartsAt);
+    assert.equal(waiting.offers.fixedPrice.soldOut, true);
+    assert.equal(waiting.offers.vps, undefined);
+    assert.equal(waiting.offers.amd, undefined);
+  }
+
+  releaseTime = firstClosing;
+  noonResponse = new Promise((resolve) => {
+    resumeNoonResponse = resolve;
+  });
+  await salePage.clock.fastForward(firstClosing - firstOpening + 500);
+  await expect(introCodes).toHaveCount(0);
+  await expect(amdCodes).toHaveCount(0);
+  await expect(soldOutLabels).toHaveCount(4);
+  await expect(saleNavStatus).toHaveText("Sắp diễn ra");
+  await expect(saleTimer).toHaveAccessibleName(/^Đếm ngược đến khung 15h, còn/);
+  await expect(saleTimer.locator("strong").nth(1)).toHaveText(/^(02|03)$/);
+  const syncedAtNoon = salePage.waitForResponse((response) =>
+    response.url().endsWith("/api/canh-me-flash-sale/"),
+  );
+  resumeNoonResponse();
+  await syncedAtNoon;
+
   releaseTime = secondOpening;
-  await salePage.clock.fastForward(secondOpening - firstOpening + 500);
+  await salePage.clock.fastForward(secondOpening - firstClosing + 500);
   await expect(introCodes).toHaveText([
     "F L A S H S A L E 2 6 - A M D 1 2 K",
     "F L A S H S A L E 2 6 - P L A 1 2 K",
@@ -614,6 +651,8 @@ try {
     "F L A S H D A Y 2 0 2 6 - V P S 6 8",
     "F L A S H D A Y 2 0 2 6 - V P S 6 0",
   ]);
+  await expect(soldOutLabels).toHaveCount(0);
+  await expect(saleNavStatus).toHaveText("Đang diễn ra");
   for (const [term, code] of [
     ["3 năm", "I N T E R D A Y 2 6 - V P S 2 0"],
     ["2 năm", "I N T E R D A Y 2 6 - V P S 1 5"],
