@@ -10,7 +10,7 @@ import {
 const [morning, afternoon] = canhMeSaleSlots;
 const fixedPriceSpecs = "2 vCPU - 2 GB RAM - 30 GB SSD";
 const vibeSpecs = "2 vCPU - 4 GB RAM - 30 GB SSD";
-const morningFixedPrice = {
+const fixedPrice = {
   cycleMonths: 3,
   quantity: "01 suất/mã",
   soldOut: true,
@@ -19,17 +19,6 @@ const morningFixedPrice = {
     platinum: { specs: fixedPriceSpecs },
     gold: { specs: fixedPriceSpecs },
     vibe: { specs: vibeSpecs },
-  },
-} satisfies CanhMeSaleOffers["fixedPrice"];
-
-const afternoonFixedPrice = {
-  ...morningFixedPrice,
-  soldOut: false,
-  plans: {
-    amd: { specs: fixedPriceSpecs, code: "FLASHSALE26-AMD12K" },
-    platinum: { specs: fixedPriceSpecs, code: "FLASHSALE26-PLA12K" },
-    gold: { specs: fixedPriceSpecs, code: "FLASHSALE26-GOLD12K" },
-    vibe: { specs: vibeSpecs, code: "FLASHSALE26-VIBE12K" },
   },
 } satisfies CanhMeSaleOffers["fixedPrice"];
 
@@ -107,7 +96,7 @@ export function getCanhMeSaleRelease(
     ...(isMorning && { nextTransitionAt: morning.endsAt }),
     status: "live",
     offers: {
-      fixedPrice: isMorning ? morningFixedPrice : afternoonFixedPrice,
+      fixedPrice,
       vps,
       amd: {
         annually: { ...amdBenefits.annually, code: amd.annually },

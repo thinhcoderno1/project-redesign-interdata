@@ -21,6 +21,7 @@ const firstOpening = Date.parse(flashSale1212StartsAt);
 const firstClosing = Date.parse(flashSale1212FirstEndsAt);
 const secondOpening = Date.parse(flashSale1212SecondStartsAt);
 const closing = Date.parse(flashSale1212EndsAt);
+assert.equal(flashSale1212EndsAt, "2026-12-12T16:00:00+07:00");
 const saleEndpoint = "**/api/canh-me-flash-sale/";
 const upcomingTime = firstOpening - 2 * 60 * 60 * 1000;
 
@@ -571,6 +572,7 @@ try {
   ]);
   await expect(soldOutLabels).toHaveCount(4);
   await expect(saleNavStatus).toHaveText("Đang diễn ra");
+  await expect(saleTimer.locator("strong")).toHaveText(Array(4).fill("00"));
   assert(
     Object.values(
       getCanhMeSaleRelease(firstOpening).offers.fixedPrice.plans,
@@ -663,15 +665,27 @@ try {
   releaseTime = secondOpening;
   await salePage.clock.fastForward(secondOpening - firstClosing + 500);
   await expect(introCodes).toHaveText([
-    "F L A S H S A L E 2 6 - A M D 1 2 K",
-    "F L A S H S A L E 2 6 - P L A 1 2 K",
-    "F L A S H S A L E 2 6 - G O L D 1 2 K",
-    "F L A S H S A L E 2 6 - V I B E 1 2 K",
     "F L A S H D A Y 2 0 2 6 - V P S 6 8",
     "F L A S H D A Y 2 0 2 6 - V P S 6 0",
   ]);
-  await expect(soldOutLabels).toHaveCount(0);
+  await expect(soldOutLabels).toHaveCount(4);
+  assert(
+    Object.values(
+      getCanhMeSaleRelease(secondOpening).offers.fixedPrice.plans,
+    ).every((plan) => !plan.code),
+  );
   await expect(saleNavStatus).toHaveText("Đang diễn ra");
+  await expect(saleTimer).toHaveAccessibleName(
+    /^Flash Sale kết thúc lúc 16:00, còn/,
+  );
+  const elapsedDuringAfternoon = 5000;
+  await salePage.clock.fastForward(elapsedDuringAfternoon);
+  await expect(saleTimer.locator("strong")).toHaveText([
+    "00",
+    "00",
+    "59",
+    /^\d{2}$/,
+  ]);
   for (const [term, code] of [
     ["3 năm", "I N T E R D A Y 2 6 - V P S 2 0"],
     ["2 năm", "I N T E R D A Y 2 6 - V P S 1 5"],
@@ -693,13 +707,17 @@ try {
     "FLASHDAY2026-VPS68",
   );
   releaseTime = closing;
-  await salePage.clock.fastForward(closing - secondOpening + 500);
+  await salePage.clock.fastForward(
+    closing - secondOpening - elapsedDuringAfternoon + 500,
+  );
   await expect(sale.getByText("Đã kết thúc", { exact: true })).toHaveCount(6);
   await expect(amdSale.getByText("Đã kết thúc", { exact: true })).toHaveCount(
     pricing[0].length,
   );
   await expect(introCodes).toHaveCount(0);
   await expect(amdCodes).toHaveCount(0);
+  await expect(saleTimer).toHaveAccessibleName("Flash Sale đã kết thúc");
+  await expect(saleTimer.locator("strong")).toHaveText(Array(4).fill("00"));
   await saleContext.close();
 
   assert.deepEqual(errors, []);

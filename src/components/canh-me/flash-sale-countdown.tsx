@@ -7,34 +7,41 @@ import { useCanhMeSaleClock, useCanhMeSaleOffers } from "./flash-sale-release";
 import styles from "./flash-sale.module.css";
 
 const units = ["Ngày", "Giờ", "Phút", "Giây"];
+const [morning, afternoon] = canhMeSaleSlots;
+const afternoonEndTime = new Intl.DateTimeFormat("vi-VN", {
+  timeZone: "Asia/Ho_Chi_Minh",
+  hour: "2-digit",
+  minute: "2-digit",
+}).format(new Date(afternoon.endsAt));
 
 export function CanhMeFlashSaleCountdown() {
   const { release, remainingSeconds } = useCanhMeSaleClock();
   const { status } = useCanhMeSaleOffers();
-  const [morning, afternoon] = canhMeSaleSlots;
+  const live = status === "live";
   const ended = status === "ended";
+  const morningLive = live && Boolean(release?.nextStartsAt);
   const waitingForAfternoon =
     status === "upcoming" &&
     (release?.startsAt === afternoon.startsAt || release?.status === "live");
   let heading = `Đếm ngược đến khung ${waitingForAfternoon ? afternoon.label : morning.label}`;
-  if (status === "live") {
-    heading = release?.nextStartsAt
+  if (live) {
+    heading = morningLive
       ? `Khung ${morning.label} đang diễn ra · Tiếp theo ${afternoon.label}`
-      : `Khung ${afternoon.label} đang diễn ra`;
+      : `Flash Sale kết thúc lúc ${afternoonEndTime}`;
   }
   if (ended) heading = "Flash Sale đã kết thúc";
+  const countingDown = !morningLive && !ended;
+  const countdownSeconds = countingDown ? remainingSeconds : 0;
   const values =
-    ended || remainingSeconds !== null
-      ? splitCountdown(remainingSeconds ?? 0)
-      : null;
+    countdownSeconds === null ? null : splitCountdown(countdownSeconds);
   const timerLabel =
-    values && !ended
+    countingDown && values
       ? `${heading}, còn ${values.map((value, index) => `${Number(value)} ${units[index].toLowerCase()}`).join(", ")}`
       : heading;
 
   return (
     <div className={flashStyles.clock}>
-      {(status === "live" || ended) && (
+      {(live || ended) && (
         <p className={`${flashStyles.clockHeading} ${styles.clockHeading}`}>
           {heading}
         </p>
