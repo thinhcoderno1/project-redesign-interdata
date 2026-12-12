@@ -23,9 +23,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   blackFridayPlatinumDeal,
+  canhMeAmdGid,
   getDealProgramId,
   ORIGINAL_PRICE_BY_PID,
   type DealHighlight,
@@ -43,6 +44,7 @@ import {
 import { CheckIcon } from "./Icons";
 import { withAssetPrefix } from "./assets";
 import { CanhMeEyebrow } from "./eyebrow";
+import { CanhMeCoupon, useCanhMeSaleOffers } from "./flash-sale-release";
 import { VpsDealCard, type VpsPlanStyle } from "./vps-deal-card";
 import introStyles from "./program-intro.module.css";
 import vpsStyles from "./vps-deal-card.module.css";
@@ -257,6 +259,7 @@ function DealCard({
     variant: VpsPlanStyle;
     campaignProduct?: BlackFridayProduct;
     reserveReferencePrice: boolean;
+    coupon?: ReactNode;
   };
 }) {
   const collapsedSpecCount = getCollapsedSpecCount(specs);
@@ -346,6 +349,7 @@ export default function HotDeals({
   deals: DealProgram[];
   pricingByGid: Record<number, CanhMeProduct[]>;
 }) {
+  const { offers, ended } = useCanhMeSaleOffers();
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>(
     {},
   );
@@ -377,6 +381,7 @@ export default function HotDeals({
       </div>
       {deals.map((program) => {
         const programId = getDealProgramId(program);
+        const isAmdHyperSpeed = program.gid === canhMeAmdGid;
         const isBlackFridayPlatinum =
           program.gid === blackFridayPlatinumDeal.gid;
         const programKey = program.id
@@ -397,6 +402,7 @@ export default function HotDeals({
           selectedPeriod && availablePeriods.includes(selectedPeriod)
             ? selectedPeriod
             : getDefaultProgramPeriod(program);
+        const amdOffer = isAmdHyperSpeed ? offers?.amd[period] : undefined;
         const periodSuffix = program.showMonthlyEquivalentPrice
           ? PERIOD_SUFFIX.monthly
           : PERIOD_SUFFIX[period];
@@ -557,6 +563,21 @@ export default function HotDeals({
                                     ? product
                                     : undefined,
                                 reserveReferencePrice,
+                                coupon: isAmdHyperSpeed ? (
+                                  <>
+                                    <CanhMeCoupon
+                                      code={amdOffer?.code}
+                                      label={`${product.name} ${PERIOD_LABEL[period]}`}
+                                      ended={ended}
+                                    />
+                                    {amdOffer && (
+                                      <p className={vpsStyles.couponBenefits}>
+                                        Giảm thêm {amdOffer.discount}% +{" "}
+                                        {amdOffer.ssd}GB SSD
+                                      </p>
+                                    )}
+                                  </>
+                                ) : undefined,
                               }
                             : undefined
                         }

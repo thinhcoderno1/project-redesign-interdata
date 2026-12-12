@@ -1,5 +1,6 @@
-// The release API supplies codes, configurations, cycles and checkout links at opening.
+import type { TimedSaleRelease } from "@/lib/flash-sale";
 
+// The release API supplies codes, configurations, cycles and checkout links at opening.
 export const blackFridayFlashSaleFreeOffers = [
   {
     id: "freeAmd",
@@ -78,11 +79,6 @@ export type PublishedFlashSaleOffer = {
   cycle?: string;
 };
 
-export type FlashSaleRelease = {
-  serverNow: number;
-  startsAt: string;
-  nextStartsAt: string | null;
-  endsAt: string | null;
-  status: "upcoming" | "live" | "ended";
+export type FlashSaleRelease = TimedSaleRelease & {
   offers: Partial<Record<FlashSaleOfferId, PublishedFlashSaleOffer>>;
 };

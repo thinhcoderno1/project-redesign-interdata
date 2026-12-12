@@ -79,6 +79,19 @@
   line-height: 1.5;
 }
 
+.coupon {
+  margin-top: 8px;
+}
+
+.card .couponBenefits {
+  margin-top: 4px;
+  color: #0042a6;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
 .details {
   display: inline-flex;
   align-items: center;

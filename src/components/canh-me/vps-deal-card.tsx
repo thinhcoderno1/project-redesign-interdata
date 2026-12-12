@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { ArrowRight, ChevronDown, Crown } from "lucide-react";
+import type { ReactNode } from "react";
 import {
   blackFridayAmdBestPlans,
   blackFridayPlatinumBestPlans,
@@ -35,6 +36,7 @@ export function VpsDealCard({
   period,
   billingSummary,
   href,
+  coupon,
   isExpanded,
   onToggle,
 }: {
@@ -50,6 +52,7 @@ export function VpsDealCard({
   period: string;
   billingSummary?: string;
   href: string;
+  coupon?: ReactNode;
   isExpanded: boolean;
   onToggle?: () => void;
 }) {
@@ -130,6 +133,7 @@ export function VpsDealCard({
         {price ? "Đăng ký ngay" : "Liên hệ tư vấn"}
         <ArrowRight size={17} aria-hidden="true" />
       </a>
+      {coupon && <div className={styles.coupon}>{coupon}</div>}
     </article>
   );
 }

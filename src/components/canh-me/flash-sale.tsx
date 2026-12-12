@@ -1,3 +1,5 @@
+"use client";
+
 import {
   ArrowRight,
   ArrowUpRight,
@@ -6,70 +8,68 @@ import {
   Cpu,
   Gift,
   HardDrive,
+  Info,
   Layers,
-  LockKeyhole,
   Server,
   Zap,
 } from "lucide-react";
 import flashStyles from "@/components/black-friday/flash-sale-offers.module.css";
 import blackFridayStyles from "@/components/black-friday/black-friday.module.css";
 import { links } from "@/data/content";
-import {
-  flashSale1212SecondStartsAt,
-  flashSale1212StartsAt,
-} from "@/data/promotions";
+import { canhMeSaleSlots } from "@/data/canh-me-flash-sale";
 import theme from "./canh-me-theme.module.css";
 import { CanhMeFlashSaleCountdown } from "./flash-sale-countdown";
+import { CanhMeCoupon, useCanhMeSaleOffers } from "./flash-sale-release";
 import styles from "./flash-sale.module.css";
-
-const saleSlots = [
-  { label: "11h", startsAt: flashSale1212StartsAt },
-  { label: "15h", startsAt: flashSale1212SecondStartsAt },
-];
 
 const fixedPricePlans = [
   {
+    id: "amd",
     name: "VPS AMD",
     icon: Cpu,
     checkoutHref: "https://support.interdata.vn/index.php?rp=/store/amd-g3-vps",
   },
   {
+    id: "platinum",
     name: "VPS PLATINUM",
     icon: Server,
     checkoutHref:
       "https://support.interdata.vn/index.php?rp=/store/vps-platinum-viettel-hcm",
   },
   {
+    id: "gold",
     name: "VPS GOLD",
     icon: HardDrive,
     checkoutHref: "https://support.interdata.vn/index.php?rp=/store/vps-gold",
   },
   {
+    id: "vibe",
     name: "VPS VIBE CODING",
     icon: CodeXml,
     checkoutHref:
       "https://support.interdata.vn/index.php?rp=/store/vps-vibe-coding-2026",
   },
-];
+] as const;
 const discounts = [
   { percent: 68, cycle: "2 năm" },
   { percent: 60, cycle: "1 năm" },
-];
+] as const;
 
-function CouponPlaceholder({ className = "" }: { className?: string }) {
-  return (
-    <div className={`${flashStyles.locked} ${className}`}>
-      <LockKeyhole size={14} aria-hidden="true" />
-      Đang cập nhật
-    </div>
-  );
-}
+const conditions = [
+  "Mã giảm ONETIME. Ưu tiên khách hàng thanh toán nhanh và sớm nhất.",
+  "Các hóa đơn không được thanh toán sau 15 phút kể từ khi khởi tạo sẽ bị xóa.",
+  "Chương trình không áp dụng cho thanh toán qua tài khoản credit tại InterData.",
+  "Dung lượng cộng thêm sẽ được đối soát và xử lý trước 22h00 cùng ngày.",
+  "Trong mọi trường hợp, quyết định của InterData là quyết định cuối cùng.",
+];
 
 export function CanhMeFlashSale({
   amdPricingHref,
 }: {
   amdPricingHref: string;
 }) {
+  const { offers, ended } = useCanhMeSaleOffers();
+
   return (
     <section
       id="flash-sale"
@@ -93,18 +93,18 @@ export function CanhMeFlashSale({
             <p className={flashStyles.event}>
               <CalendarDays size={17} aria-hidden="true" />
               <span>
-                <time dateTime={saleSlots[0].startsAt}>
-                  {saleSlots[0].label}
+                <time dateTime={canhMeSaleSlots[0].startsAt}>
+                  {canhMeSaleSlots[0].label}
                 </time>
                 {" và "}
-                <time dateTime={saleSlots[1].startsAt}>
-                  {saleSlots[1].label}
+                <time dateTime={canhMeSaleSlots[1].startsAt}>
+                  {canhMeSaleSlots[1].label}
                 </time>
                 {" · Ngày 12/12/2026"}
               </span>
             </p>
           </div>
-          <CanhMeFlashSaleCountdown slots={saleSlots} />
+          <CanhMeFlashSaleCountdown />
         </header>
 
         <section
@@ -118,10 +118,10 @@ export function CanhMeFlashSale({
             <h3 id="canhme-12k-title">VPS ĐỒNG GIÁ 12K</h3>
           </div>
           <div className={styles.fixedPriceGrid}>
-            {fixedPricePlans.map(({ name, icon: Icon, checkoutHref }) => (
+            {fixedPricePlans.map(({ id, name, icon: Icon, checkoutHref }) => (
               <article
                 className={`${flashStyles.giftTicket} ${styles.fixedPriceOffer}`}
-                key={name}
+                key={id}
               >
                 <div className={`${flashStyles.freeInfo} ${styles.offerInfo}`}>
                   <span
@@ -134,8 +134,21 @@ export function CanhMeFlashSale({
                 <p className={`${flashStyles.freePrice} ${styles.offerPrice}`}>
                   12<span>K</span>
                 </p>
+                <ul className={styles.offerDetails}>
+                  <li>
+                    {offers?.fixedPrice.plans[id].specs ??
+                      "?? vCPU - ?? GB RAM - ?? GB SSD"}
+                  </li>
+                  <li>Chu kỳ {offers?.fixedPrice.cycleMonths ?? "??"} tháng</li>
+                  <li>Số lượng: {offers?.fixedPrice.quantity ?? "??"}</li>
+                </ul>
                 <div className={styles.offerEnd}>
-                  <CouponPlaceholder className={styles.offerCode} />
+                  <CanhMeCoupon
+                    className={styles.offerCode}
+                    code={offers?.fixedPrice.plans[id].code}
+                    label={`${name} 12K`}
+                    ended={ended}
+                  />
                   <a
                     className={flashStyles.register}
                     href={checkoutHref}
@@ -205,6 +218,12 @@ export function CanhMeFlashSale({
                     Giảm <strong>{percent}%</strong>
                   </h4>
                   <p className={flashStyles.cycle}>Chu kỳ {cycle}</p>
+                  {offers?.vps[percent] && (
+                    <p className={styles.discountNote}>
+                      (*) Không áp dụng chung / cộng dồn với các khuyến mãi
+                      khác.
+                    </p>
+                  )}
                 </div>
                 <div
                   className={`${flashStyles.ticketEnd} ${styles.discountActions}`}
@@ -212,12 +231,27 @@ export function CanhMeFlashSale({
                   <a className={flashStyles.register} href={links.vps}>
                     XEM PLANS VPS <ArrowRight size={16} aria-hidden="true" />
                   </a>
-                  <CouponPlaceholder />
+                  <CanhMeCoupon
+                    code={offers?.vps[percent]}
+                    label={`VPS đại trà giảm ${percent}%`}
+                    ended={ended}
+                  />
                 </div>
               </article>
             ))}
           </div>
         </section>
+
+        <details className={flashStyles.flashTerms} open>
+          <summary>
+            <Info size={18} aria-hidden="true" /> Điều kiện áp dụng
+          </summary>
+          <ul>
+            {conditions.map((condition) => (
+              <li key={condition}>{condition}</li>
+            ))}
+          </ul>
+        </details>
       </div>
     </section>
   );

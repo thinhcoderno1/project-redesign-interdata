@@ -1,9 +1,10 @@
-import { Gift, Percent } from "lucide-react";
+import { Gift } from "lucide-react";
 import Image from "next/image";
 
 import { FreeTrialLink } from "@/components/ui/free-trial-link";
 import { withAssetPrefix } from "./assets";
 import { CanhMeEyebrow } from "./eyebrow";
+import { FlyingVouchers } from "./flying-vouchers";
 import styles from "./hero.module.css";
 
 export default function Hero() {
@@ -36,18 +37,15 @@ export default function Hero() {
             sizes="(max-width: 540px) calc(100vw - 40px), (max-width: 739px) 500px, (max-width: 1344px) 54vw, 680px"
             fetchPriority="high"
           />
-          <div className={styles.vouchers} aria-hidden="true">
-            {["upperLeft", "right", "foreground", "lowerRight", "nearBase"].map(
-              (position) => (
-                <span
-                  key={position}
-                  className={`${styles.ticket} ${styles.voucher} ${styles[position]}`}
-                >
-                  <Percent />
-                </span>
-              ),
-            )}
-          </div>
+          <FlyingVouchers
+            positions={[
+              styles.upperLeft,
+              styles.right,
+              styles.foreground,
+              styles.lowerRight,
+              styles.nearBase,
+            ]}
+          />
           <div className={`${styles.ticket} ${styles.savings}`}>
             <span>TIẾT KIỆM</span>
             <strong>-80%</strong>

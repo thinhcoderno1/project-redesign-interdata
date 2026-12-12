@@ -6,6 +6,14 @@ export type FlashSaleSchedule = {
   endsAt: string | null;
 };
 
+export type TimedSaleRelease = {
+  serverNow: number;
+  startsAt: string;
+  nextStartsAt: string | null;
+  endsAt: string | null;
+  status: "upcoming" | "live" | "ended";
+};
+
 export function getFlashSaleState(schedule: FlashSaleSchedule, now: number) {
   if (schedule.mode === "preview")
     return { visible: true, phase: "preview", remainingSeconds: 0 } as const;

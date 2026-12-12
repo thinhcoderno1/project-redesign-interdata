@@ -177,6 +177,77 @@
   mask-image: radial-gradient(ellipse farthest-side, transparent 20%, #000);
   pointer-events: none;
 }
+
+.communityVouchers {
+  z-index: -1;
+}
+
+.communityVoucherTop {
+  --size: clamp(34px, 4.8vw, 66px);
+  --tilt: -22deg;
+  --drift: 7px;
+  --blur: 0px;
+  --alpha: 0.78;
+  --light: #ffe9a1;
+  --dark: #f8a34c;
+  --duration: 5.4s;
+  --delay: -1.8s;
+  top: 17px;
+  left: 34%;
+}
+
+.communityVoucherRight {
+  --size: clamp(28px, 3.5vw, 48px);
+  --tilt: 18deg;
+  --drift: -4px;
+  --blur: 0.4px;
+  --alpha: 0.71;
+  --light: #ade4ff;
+  --dark: #67a4ff;
+  --ink: #102c58;
+  --duration: 6.1s;
+  --delay: -3.2s;
+  top: 14px;
+  right: 1.4%;
+}
+
+.communityVoucherBottom {
+  --size: clamp(30px, 4.3vw, 60px);
+  --tilt: 13deg;
+  --drift: -7px;
+  --blur: 0.25px;
+  --alpha: 0.65;
+  --light: #ffd58f;
+  --dark: #ff8b67;
+  --duration: 5.8s;
+  --delay: -0.9s;
+  bottom: 13px;
+  left: 43%;
+}
+
+@media (min-width: 741px) and (max-width: 959px) {
+  .communityVoucherRight {
+    top: 9px;
+    right: 0;
+  }
+}
+
+@media (max-width: 740px) {
+  .communityVoucherTop {
+    --size: clamp(29px, 8vw, 46px);
+    left: 14px;
+  }
+
+  .communityVoucherRight {
+    --size: clamp(26px, 7vw, 40px);
+    right: 14px;
+  }
+
+  .communityVoucherBottom {
+    display: none;
+  }
+}
+
 .theme.theme :global(.cm-section-heading h2) {
   font-size: clamp(28px, 3.1vw, 40px);
   font-weight: 800;

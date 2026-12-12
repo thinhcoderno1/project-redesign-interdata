@@ -32,7 +32,7 @@
 .fixedPriceOffer {
   container-type: inline-size;
   display: grid;
-  grid-template-rows: 1fr auto auto;
+  grid-template-rows: 1fr auto auto auto;
   text-align: center;
 }
 
@@ -68,6 +68,17 @@
 .fixedPriceOffer .offerPrice {
   padding: 4px 8px clamp(12px, 1.4vw, 20px);
   font-size: clamp(2.5rem, 5vw, 4.25rem);
+}
+
+.offerDetails {
+  display: grid;
+  gap: 3px;
+  padding: 0 8px 12px;
+  color: #eef5ff;
+  font-size: clamp(0.75rem, 1.2vw, 0.875rem);
+  font-weight: 600;
+  line-height: 1.45;
+  list-style: none;
 }
 
 .offerEnd {
@@ -211,6 +222,14 @@
 
 .discountGrid .discount {
   margin: 0;
+}
+
+.discountNote {
+  margin-top: 4px;
+  color: #4b5970;
+  font-size: 0.8125rem;
+  font-style: italic;
+  line-height: 1.45;
 }
 
 .discountGrid .discountActions {

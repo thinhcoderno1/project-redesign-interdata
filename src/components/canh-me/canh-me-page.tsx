@@ -8,6 +8,8 @@ import HotDeals from "./HotDeals";
 import InfoSection from "./InfoSection";
 import { CanhMeEyebrow } from "./eyebrow";
 import { CanhMeFlashSale } from "./flash-sale";
+import { CanhMeSaleProvider } from "./flash-sale-release";
+import { FlyingVouchers } from "./flying-vouchers";
 import { CanhMeSectionNav } from "./section-nav";
 import {
   canhMeAmdGid,
@@ -60,12 +62,26 @@ export function CanhMePage({
           description="THÊM TÀI NGUYÊN - GIẢM CHI PHÍ"
         />
       )}
-      <HotDeals deals={visibleDeals} pricingByGid={pricingByGid} />
-      {amdDeal && (
-        <CanhMeFlashSale amdPricingHref={`#${getDealProgramId(amdDeal)}`} />
-      )}
+      <CanhMeSaleProvider>
+        <HotDeals deals={visibleDeals} pricingByGid={pricingByGid} />
+        {amdDeal && (
+          <CanhMeFlashSale amdPricingHref={`#${getDealProgramId(amdDeal)}`} />
+        )}
+      </CanhMeSaleProvider>
       <div id="zalo-hot-deals" className="cm-zalo-section">
-        <PromotionGroupsCta patternClassName={theme.communityPattern} />
+        <PromotionGroupsCta
+          patternClassName={theme.communityPattern}
+          decoration={
+            <FlyingVouchers
+              className={theme.communityVouchers}
+              positions={[
+                theme.communityVoucherTop,
+                theme.communityVoucherRight,
+                theme.communityVoucherBottom,
+              ]}
+            />
+          }
+        />
       </div>
       <FaqSection
         id="cau-hoi-thuong-gap"

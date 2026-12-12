@@ -7,6 +7,20 @@ import { loadProjectModule } from "./load-project-typescript.mjs";
 const { shouldShowBuyTwoGetOne } = loadProjectModule(
   "src/components/canh-me/data.ts",
 );
+const { getCanhMeSaleRelease } = loadProjectModule(
+  "src/lib/canh-me-flash-sale.ts",
+);
+const {
+  flashSale1212StartsAt,
+  flashSale1212SecondStartsAt,
+  flashSale1212EndsAt,
+} = loadProjectModule("src/data/promotions.ts");
+
+const firstOpening = Date.parse(flashSale1212StartsAt);
+const secondOpening = Date.parse(flashSale1212SecondStartsAt);
+const closing = Date.parse(flashSale1212EndsAt);
+const saleEndpoint = "**/api/canh-me-flash-sale/";
+const upcomingTime = firstOpening - 2 * 60 * 60 * 1000;
 
 const base = process.env.TEST_BASE_URL || "http://localhost:3100";
 const directory = "artifacts/canh-me";
@@ -68,6 +82,10 @@ try {
     viewport: { width: 1440, height: 1000 },
   });
   const page = await context.newPage();
+  await page.clock.setFixedTime(new Date(upcomingTime));
+  await page.route(saleEndpoint, (route) =>
+    route.fulfill({ json: getCanhMeSaleRelease(upcomingTime) }),
+  );
   page.on("pageerror", (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal((await page.goto(`${base}/canhme/`)).status(), 200);
@@ -195,22 +213,38 @@ try {
       exact: true,
     }),
   ).toHaveCount(0);
-  await expect(
-    page.locator("#renewal-bonus, .cm-service-coupons"),
-  ).toHaveCount(0);
+  await expect(page.locator("#renewal-bonus, .cm-service-coupons")).toHaveCount(
+    0,
+  );
   const flashSale = page.locator("#flash-sale");
-  await page.getByRole("link", { name: "Flash Sale 12.12", exact: true }).click();
+  await page
+    .getByRole("link", { name: "Flash Sale 12.12", exact: true })
+    .click();
   await expect(page).toHaveURL(/#flash-sale$/);
   await expect(flashSale.locator("time")).toHaveText(["11h", "15h"]);
   await expect(flashSale.getByText("Ngày 12/12/2026")).toBeVisible();
-  const fixedPrice = flashSale.getByRole("region", { name: "VPS ĐỒNG GIÁ 12K" });
+  const fixedPrice = flashSale.getByRole("region", {
+    name: "VPS ĐỒNG GIÁ 12K",
+  });
   await expect(fixedPrice.locator("h4")).toHaveText([
     "VPS AMD",
     "VPS PLATINUM",
     "VPS GOLD",
     "VPS VIBE CODING",
   ]);
-  await expect(fixedPrice.locator("article p")).toHaveText(Array(4).fill("12K"));
+  await expect(fixedPrice.locator("article p")).toHaveText(
+    Array(4).fill("12K"),
+  );
+  for (const detail of [
+    "?? vCPU - ?? GB RAM - ?? GB SSD",
+    "Chu kỳ ?? tháng",
+    "Số lượng: ??",
+  ]) {
+    await expect(fixedPrice.getByText(detail, { exact: true })).toHaveCount(4);
+  }
+  await expect(amdGrid.getByText("Đang cập nhật", { exact: true })).toHaveCount(
+    pricing[0].length,
+  );
   for (const [name, storefront] of [
     ["VPS AMD", "amd-g3-vps"],
     ["VPS PLATINUM", "vps-platinum-viettel-hcm"],
@@ -224,9 +258,9 @@ try {
       `https://support.interdata.vn/index.php?rp=/store/${storefront}`,
     );
   }
-  await expect(flashSale.getByText("Đang cập nhật", { exact: true })).toHaveCount(
-    6,
-  );
+  await expect(
+    flashSale.getByText("Đang cập nhật", { exact: true }),
+  ).toHaveCount(6);
   const stack = flashSale.getByRole("region", { name: "DEAL CHỒNG DEAL" });
   await expect(stack).toContainText("TIẾT KIỆM ĐẾN 80%");
   await expect(stack).toContainText("NHẬN THÊM ĐẾN 50GB SSD");
@@ -440,9 +474,14 @@ try {
   });
   const staticPage = await noJs.newPage();
   await staticPage.goto(`${base}/canhme/`);
-  await expect(staticPage.locator("#flash-sale time")).toHaveText(["11h", "15h"]);
+  await expect(staticPage.locator("#flash-sale time")).toHaveText([
+    "11h",
+    "15h",
+  ]);
   await expect(
-    staticPage.locator("#flash-sale").getByText("Đang cập nhật", { exact: true }),
+    staticPage
+      .locator("#flash-sale")
+      .getByText("Đang cập nhật", { exact: true }),
   ).toHaveCount(6);
   await expect(staticPage.locator(".cm-deal-card")).toHaveCount(
     pricing.flat().length,
@@ -453,6 +492,9 @@ try {
   await expect(firstStaticAmdCard.getByRole("heading")).toHaveText(
     pricing[0][0].name,
   );
+  await expect(
+    firstStaticAmdCard.getByText("Đang cập nhật", { exact: true }),
+  ).toBeVisible();
   await expect(firstStaticAmdCard.locator(".cm-price")).toContainText(
     `${Number(pricing[0][0].pricing.VND.annually).toLocaleString("vi-VN")}\u0111`,
   );
@@ -465,9 +507,129 @@ try {
   const staticInfo = staticPage.locator("#thong-tin-uu-dai details");
   await staticInfo.locator("summary").click();
   await expect(staticInfo.locator("h3").last()).toBeVisible();
+
+  const saleContext = await browser.newContext({
+    permissions: ["clipboard-read", "clipboard-write"],
+  });
+  const salePage = await saleContext.newPage();
+  salePage.on("pageerror", (error) => errors.push(error.message));
+  await salePage.clock.install({ time: new Date(closing + 1000) });
+  let releaseTime = firstOpening - 1500;
+  await salePage.route(saleEndpoint, (route) =>
+    route.fulfill({ json: getCanhMeSaleRelease(releaseTime) }),
+  );
+  await Promise.all([
+    salePage.waitForResponse((response) =>
+      response.url().endsWith("/api/canh-me-flash-sale/"),
+    ),
+    salePage.goto(`${base}/canhme/`),
+  ]);
+  await salePage
+    .getByRole("button", { name: "Đóng banner Flash Sale" })
+    .click();
+  const sale = salePage.locator("#flash-sale");
+  const amdSale = salePage.locator("#canhme-amd");
+  const introCodes = sale.getByRole("button", { name: /^Sao chép mã/ });
+  const amdCodes = amdSale.getByRole("button", { name: /^Sao chép mã/ });
+  const amdPeriodsInSale = amdSale.locator(".cm-period-tabs");
+  await expect(sale.getByText("Đang cập nhật", { exact: true })).toHaveCount(6);
+  await expect(amdCodes).toHaveCount(0);
+  assert.equal(getCanhMeSaleRelease(firstOpening - 1).offers, null);
+
+  releaseTime = firstOpening;
+  await salePage.clock.fastForward(2000);
+  await expect(introCodes).toHaveText([
+    "AMD12K-FLASH26",
+    "PLA12K-FLASH26",
+    "GOLD12K-FLASH26",
+    "VIBE12K-FLASH26",
+    "VPS68-FLASHDAY2026",
+    "VPS60-FLASHDAY2026",
+  ]);
+  await expect(
+    sale.getByText("2 vCPU - 2 GB RAM - 30 GB SSD", { exact: true }),
+  ).toHaveCount(3);
+  await expect(
+    sale.getByText("2 vCPU - 4 GB RAM - 30 GB SSD", { exact: true }),
+  ).toHaveCount(1);
+  await expect(sale.getByText("Chu kỳ 3 tháng", { exact: true })).toHaveCount(
+    4,
+  );
+  await expect(
+    sale.getByText("Số lượng: 01 suất/mã", { exact: true }),
+  ).toHaveCount(4);
+  for (const [term, code, benefit] of [
+    ["1 năm", "VPS10-INTERDAY2026", "Giảm thêm 10% + 10GB SSD"],
+    ["2 năm", "VPS15-INTERDAY2026", "Giảm thêm 15% + 30GB SSD"],
+    ["3 năm", "VPS20-INTERDAY2026", "Giảm thêm 20% + 50GB SSD"],
+  ]) {
+    await amdPeriodsInSale
+      .getByRole("button", { name: term, exact: true })
+      .click();
+    await expect(amdCodes).toHaveText(Array(pricing[0].length).fill(code));
+    await expect(amdSale.getByText(benefit, { exact: true })).toHaveCount(
+      pricing[0].length,
+    );
+  }
+  await expect(
+    amdSale
+      .locator(".cm-deal-card > a + div button")
+      .filter({ hasText: "VPS20-INTERDAY2026" }),
+  ).toHaveCount(pricing[0].length);
+  await amdCodes.first().click();
+  await expect(amdSale.getByText("Đã sao chép", { exact: true })).toBeVisible();
+  assert.equal(
+    await salePage.evaluate(() => navigator.clipboard.readText()),
+    "VPS20-INTERDAY2026",
+  );
+
+  assert.equal(
+    getCanhMeSaleRelease(secondOpening - 1).offers.fixedPrice.plans.amd.code,
+    "AMD12K-FLASH26",
+  );
+  releaseTime = secondOpening;
+  await salePage.clock.fastForward(secondOpening - firstOpening + 500);
+  await expect(introCodes).toHaveText([
+    "FLASHSALE26-AMD12K",
+    "FLASHSALE26-PLA12K",
+    "FLASHSALE26-GOLD12K",
+    "FLASHSALE26-VIBE12K",
+    "FLASHDAY2026-VPS68",
+    "FLASHDAY2026-VPS60",
+  ]);
+  for (const [term, code] of [
+    ["3 năm", "INTERDAY26-VPS20"],
+    ["2 năm", "INTERDAY26-VPS15"],
+    ["1 năm", "INTERDAY26-VPS10"],
+  ]) {
+    await amdPeriodsInSale
+      .getByRole("button", { name: term, exact: true })
+      .click();
+    await expect(amdCodes).toHaveText(Array(pricing[0].length).fill(code));
+  }
+  await expect(
+    salePage
+      .locator("#canhme-deal-87")
+      .getByRole("button", { name: /^Sao chép mã/ }),
+  ).toHaveCount(0);
+
+  assert.equal(
+    getCanhMeSaleRelease(closing - 1).offers.vps[68],
+    "FLASHDAY2026-VPS68",
+  );
+  releaseTime = closing;
+  await salePage.clock.fastForward(closing - secondOpening + 500);
+  await expect(sale.getByText("Đã kết thúc", { exact: true })).toHaveCount(6);
+  await expect(amdSale.getByText("Đã kết thúc", { exact: true })).toHaveCount(
+    pricing[0].length,
+  );
+  await expect(introCodes).toHaveCount(0);
+  await expect(amdCodes).toHaveCount(0);
+  await saleContext.close();
+
   assert.deepEqual(errors, []);
   console.log(
-    "Canh Me: AMD Hyper Speed, independent billing cycles, live prices and checkout, disclosures, images, 7 viewport widths, Axe and no-JavaScript pricing/FAQ passed.",
+    "Canh Me: both Flash Sale releases, clipboard, pricing and checkout, disclosures, images, 7 viewport widths, Axe and no-JavaScript pricing/FAQ passed.",
   );
 } finally {
   await browser.close();
