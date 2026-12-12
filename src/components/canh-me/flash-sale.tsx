@@ -140,7 +140,6 @@ export function CanhMeFlashSale({
                       "?? vCPU - ?? GB RAM - ?? GB SSD"}
                   </li>
                   <li>Chu kỳ {offers?.fixedPrice.cycleMonths ?? "??"} tháng</li>
-                  <li>Số lượng: {offers?.fixedPrice.quantity ?? "??"}</li>
                 </ul>
                 <div className={styles.offerEnd}>
                   <CanhMeCoupon

@@ -235,13 +235,10 @@ try {
   await expect(fixedPrice.locator("article p")).toHaveText(
     Array(4).fill("12K"),
   );
-  for (const detail of [
-    "?? vCPU - ?? GB RAM - ?? GB SSD",
-    "Chu kỳ ?? tháng",
-    "Số lượng: ??",
-  ]) {
+  for (const detail of ["?? vCPU - ?? GB RAM - ?? GB SSD", "Chu kỳ ?? tháng"]) {
     await expect(fixedPrice.getByText(detail, { exact: true })).toHaveCount(4);
   }
+  await expect(fixedPrice.getByText(/^Số lượng:/)).toHaveCount(0);
   await expect(amdGrid.getByText("Đang cập nhật", { exact: true })).toHaveCount(
     pricing[0].length,
   );
@@ -556,8 +553,10 @@ try {
     4,
   );
   await expect(
-    sale.getByText("Số lượng: 01 suất/mã", { exact: true }),
-  ).toHaveCount(4);
+    sale
+      .getByRole("region", { name: "VPS ĐỒNG GIÁ 12K" })
+      .getByText(/^Số lượng:/),
+  ).toHaveCount(0);
   for (const [term, code, benefit] of [
     ["1 năm", "VPS10-INTERDAY2026", "Giảm thêm 10% + 10GB SSD"],
     ["2 năm", "VPS15-INTERDAY2026", "Giảm thêm 15% + 30GB SSD"],
