@@ -15,6 +15,7 @@ const {
   flashSale1212FirstEndsAt,
   flashSale1212SecondStartsAt,
   flashSale1212EndsAt,
+  flashSale1212Visible,
 } = loadProjectModule("src/data/promotions.ts");
 
 const firstOpening = Date.parse(flashSale1212StartsAt);
@@ -92,17 +93,21 @@ try {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal((await page.goto(`${base}/canhme/`)).status(), 200);
-  const banner = page.getByRole("dialog", { name: "FLASH SALE 12.12" });
-  await expect(
-    banner.getByText("15H · Ngày 12/12/2026", { exact: true }),
-  ).toBeVisible();
-  await expect(banner.getByRole("timer").locator("strong")).toHaveText([
-    "00",
-    "06",
-    "00",
-    "00",
-  ]);
-  await banner.getByRole("button", { name: "Đóng banner Flash Sale" }).click();
+  const banner = page.locator('dialog[aria-labelledby="flash-sale-1212-title"]');
+  if (flashSale1212Visible) {
+    await expect(
+      banner.getByText("15H · Ngày 12/12/2026", { exact: true }),
+    ).toBeVisible();
+    await expect(banner.getByRole("timer").locator("strong")).toHaveText([
+      "00",
+      "06",
+      "00",
+      "00",
+    ]);
+    await banner.getByRole("button", { name: "Đóng banner Flash Sale" }).click();
+  } else {
+    await expect(banner).toHaveCount(0);
+  }
   await expect(page.locator("h1")).toHaveCount(1);
   const hero = page.locator('section[aria-labelledby="canhme-title"]');
   await expect(hero.getByRole("link")).toHaveCount(1);
@@ -229,80 +234,86 @@ try {
   await expect(page.locator("#renewal-bonus, .cm-service-coupons")).toHaveCount(
     0,
   );
-  const flashSale = page.locator("#flash-sale");
-  await page
-    .getByRole("link", { name: "Flash Sale 12.12", exact: true })
-    .click();
-  await expect(page).toHaveURL(/#flash-sale$/);
-  await expect(flashSale.locator("time")).toHaveAttribute(
-    "datetime",
-    flashSale1212SecondStartsAt,
-  );
-  await expect(
-    flashSale.getByText("15H · Ngày 12/12/2026", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    flashSale.getByText(
-      "Mã giảm giá không có khoảng trống. Khuyến nghị khách hàng nhập thủ công.",
-      { exact: true },
-    ),
-  ).toBeVisible();
-  const fixedPrice = flashSale.getByRole("region", {
-    name: "VPS ĐỒNG GIÁ 12K",
-  });
-  await expect(fixedPrice.locator("h4")).toHaveText([
-    "VPS AMD",
-    "VPS PLATINUM",
-    "VPS GOLD",
-    "VPS VIBE CODING",
-  ]);
-  await expect(fixedPrice.locator("article p")).toHaveText(
-    Array(4).fill("12K"),
-  );
-  for (const detail of ["?? vCPU - ?? GB RAM - ?? GB SSD", "Chu kỳ ?? tháng"]) {
-    await expect(fixedPrice.getByText(detail, { exact: true })).toHaveCount(4);
-  }
-  await expect(fixedPrice.getByText(/^Số lượng:/)).toHaveCount(0);
   await expect(amdGrid.getByText("Đang cập nhật", { exact: true })).toHaveCount(
     pricing[0].length,
   );
-  for (const [name, storefront] of [
-    ["VPS AMD", "amd-g3-vps"],
-    ["VPS PLATINUM", "vps-platinum-viettel-hcm"],
-    ["VPS GOLD", "vps-gold"],
-    ["VPS VIBE CODING", "vps-vibe-coding-2026"],
-  ]) {
-    await expect(
-      fixedPrice.getByRole("link", { name: `Đăng ký ${name}`, exact: true }),
-    ).toHaveAttribute(
-      "href",
-      `https://support.interdata.vn/index.php?rp=/store/${storefront}`,
+  if (flashSale1212Visible) {
+    const flashSale = page.locator("#flash-sale");
+    await page
+      .getByRole("link", { name: "Flash Sale 12.12", exact: true })
+      .click();
+    await expect(page).toHaveURL(/#flash-sale$/);
+    await expect(flashSale.locator("time")).toHaveAttribute(
+      "datetime",
+      flashSale1212SecondStartsAt,
     );
-  }
-  await expect(
-    flashSale.getByText("Đang cập nhật", { exact: true }),
-  ).toHaveCount(6);
-  const stack = flashSale.getByRole("region", { name: "DEAL CHỒNG DEAL" });
-  await expect(stack).toContainText("TIẾT KIỆM ĐẾN 80%");
-  await expect(stack).toContainText("NHẬN THÊM ĐẾN 50GB SSD");
-  await stack.getByRole("link", { name: "Xem bảng giá" }).click();
-  await expect(page).toHaveURL(/#canhme-amd$/);
-  const discounts = flashSale.getByRole("region", {
-    name: "Flash Sale VPS Giảm Đến 68%",
-  });
-  for (const [percent, cycle] of [
-    [68, "2 năm"],
-    [60, "1 năm"],
-  ]) {
-    const ticket = discounts
-      .getByRole("article")
-      .filter({ hasText: `Giảm ${percent}%` });
     await expect(
-      ticket.getByText(`Chu kỳ ${cycle}`, { exact: true }),
+      flashSale.getByText("15H · Ngày 12/12/2026", { exact: true }),
     ).toBeVisible();
     await expect(
-      ticket.getByRole("link", { name: "XEM PLANS VPS" }),
-    ).toHaveAttribute("href", "/thue-vps/");
+      flashSale.getByText(
+        "Mã giảm giá không có khoảng trống. Khuyến nghị khách hàng nhập thủ công.",
+        { exact: true },
+      ),
+    ).toBeVisible();
+    const fixedPrice = flashSale.getByRole("region", {
+      name: "VPS ĐỒNG GIÁ 12K",
+    });
+    await expect(fixedPrice.locator("h4")).toHaveText([
+      "VPS AMD",
+      "VPS PLATINUM",
+      "VPS GOLD",
+      "VPS VIBE CODING",
+    ]);
+    await expect(fixedPrice.locator("article p")).toHaveText(
+      Array(4).fill("12K"),
+    );
+    for (const detail of ["?? vCPU - ?? GB RAM - ?? GB SSD", "Chu kỳ ?? tháng"]) {
+      await expect(fixedPrice.getByText(detail, { exact: true })).toHaveCount(4);
+    }
+    await expect(fixedPrice.getByText(/^Số lượng:/)).toHaveCount(0);
+    for (const [name, storefront] of [
+      ["VPS AMD", "amd-g3-vps"],
+      ["VPS PLATINUM", "vps-platinum-viettel-hcm"],
+      ["VPS GOLD", "vps-gold"],
+      ["VPS VIBE CODING", "vps-vibe-coding-2026"],
+    ]) {
+      await expect(
+        fixedPrice.getByRole("link", { name: `Đăng ký ${name}`, exact: true }),
+      ).toHaveAttribute(
+        "href",
+        `https://support.interdata.vn/index.php?rp=/store/${storefront}`,
+      );
+    }
+    await expect(
+      flashSale.getByText("Đang cập nhật", { exact: true }),
+    ).toHaveCount(6);
+    const stack = flashSale.getByRole("region", { name: "DEAL CHỒNG DEAL" });
+    await expect(stack).toContainText("TIẾT KIỆM ĐẾN 80%");
+    await expect(stack).toContainText("NHẬN THÊM ĐẾN 50GB SSD");
+    await stack.getByRole("link", { name: "Xem bảng giá" }).click();
+    await expect(page).toHaveURL(/#canhme-amd$/);
+    const discounts = flashSale.getByRole("region", {
+      name: "Flash Sale VPS Giảm Đến 68%",
+    });
+    for (const [percent, cycle] of [
+      [68, "2 năm"],
+      [60, "1 năm"],
+    ]) {
+      const ticket = discounts
+        .getByRole("article")
+        .filter({ hasText: `Giảm ${percent}%` });
+      await expect(
+        ticket.getByText(`Chu kỳ ${cycle}`, { exact: true }),
+      ).toBeVisible();
+      await expect(
+        ticket.getByRole("link", { name: "XEM PLANS VPS" }),
+      ).toHaveAttribute("href", "/thue-vps/");
+    }
+  } else {
+    await expect(
+      page.locator('#flash-sale, a[href="#flash-sale"]'),
+    ).toHaveCount(0);
   }
   for (const [index, group] of groups.entries()) {
     const groupPricing = pricing[index];
@@ -495,12 +506,15 @@ try {
   });
   const staticPage = await noJs.newPage();
   await staticPage.goto(`${base}/canhme/`);
-  await expect(staticPage.locator("#flash-sale time")).toHaveText(["15H"]);
-  await expect(
-    staticPage
-      .locator("#flash-sale")
-      .getByText("Đang cập nhật", { exact: true }),
-  ).toHaveCount(6);
+  const staticSale = staticPage.locator("#flash-sale");
+  if (flashSale1212Visible) {
+    await expect(staticSale.locator("time")).toHaveText(["15H"]);
+    await expect(
+      staticSale.getByText("Đang cập nhật", { exact: true }),
+    ).toHaveCount(6);
+  } else {
+    await expect(staticSale).toHaveCount(0);
+  }
   await expect(staticPage.locator(".cm-deal-card")).toHaveCount(
     pricing.flat().length,
   );
@@ -546,9 +560,11 @@ try {
     ),
     salePage.goto(`${base}/canhme/`),
   ]);
-  await salePage
-    .getByRole("button", { name: "Đóng banner Flash Sale" })
-    .click();
+  if (flashSale1212Visible) {
+    await salePage
+      .getByRole("button", { name: "Đóng banner Flash Sale" })
+      .click();
+  }
   const sale = salePage.locator("#flash-sale");
   const saleTimer = sale.getByRole("timer");
   const saleNavStatus = salePage.locator(
@@ -560,34 +576,38 @@ try {
   const introCodes = sale.getByRole("button", { name: /^Sao chép mã/ });
   const amdCodes = amdSale.getByRole("button", { name: /^Sao chép mã/ });
   const amdPeriodsInSale = amdSale.locator(".cm-period-tabs");
-  await expect(sale.getByText("Đang cập nhật", { exact: true })).toHaveCount(6);
+  if (flashSale1212Visible) {
+    await expect(sale.getByText("Đang cập nhật", { exact: true })).toHaveCount(6);
+  }
   await expect(amdCodes).toHaveCount(0);
   assert.equal(getCanhMeSaleRelease(firstOpening - 1).offers, null);
 
   releaseTime = firstOpening;
   await salePage.clock.fastForward(2000);
-  await expect(introCodes).toHaveText([
-    "V P S 6 8 - F L A S H D A Y 2 0 2 6",
-    "V P S 6 0 - F L A S H D A Y 2 0 2 6",
-  ]);
-  await expect(soldOutLabels).toHaveCount(4);
-  await expect(saleNavStatus).toHaveText("Đang diễn ra");
-  await expect(saleTimer.locator("strong")).toHaveText(Array(4).fill("00"));
+  if (flashSale1212Visible) {
+    await expect(introCodes).toHaveText([
+      "V P S 6 8 - F L A S H D A Y 2 0 2 6",
+      "V P S 6 0 - F L A S H D A Y 2 0 2 6",
+    ]);
+    await expect(soldOutLabels).toHaveCount(4);
+    await expect(saleNavStatus).toHaveText("Đang diễn ra");
+    await expect(saleTimer.locator("strong")).toHaveText(Array(4).fill("00"));
+    await expect(
+      sale.getByText("2 vCPU - 2 GB RAM - 30 GB SSD", { exact: true }),
+    ).toHaveCount(3);
+    await expect(
+      sale.getByText("2 vCPU - 4 GB RAM - 30 GB SSD", { exact: true }),
+    ).toHaveCount(1);
+    await expect(sale.getByText("Chu kỳ 3 tháng", { exact: true })).toHaveCount(
+      4,
+    );
+    await expect(saleFixedPrice.getByText(/^Số lượng:/)).toHaveCount(0);
+  }
   assert(
     Object.values(
       getCanhMeSaleRelease(firstOpening).offers.fixedPrice.plans,
     ).every((plan) => !plan.code),
   );
-  await expect(
-    sale.getByText("2 vCPU - 2 GB RAM - 30 GB SSD", { exact: true }),
-  ).toHaveCount(3);
-  await expect(
-    sale.getByText("2 vCPU - 4 GB RAM - 30 GB SSD", { exact: true }),
-  ).toHaveCount(1);
-  await expect(sale.getByText("Chu kỳ 3 tháng", { exact: true })).toHaveCount(
-    4,
-  );
-  await expect(saleFixedPrice.getByText(/^Số lượng:/)).toHaveCount(0);
   for (const [term, code, benefit] of [
     [
       "1 năm",
@@ -644,18 +664,20 @@ try {
   await expect(introCodes).toHaveCount(0);
   await expect(amdCodes).toHaveCount(0);
   await expect(soldOutLabels).toHaveCount(0);
-  for (const placeholder of [
-    "Đang cập nhật",
-    "?? vCPU - ?? GB RAM - ?? GB SSD",
-    "Chu kỳ ?? tháng",
-  ]) {
-    await expect(
-      saleFixedPrice.getByText(placeholder, { exact: true }),
-    ).toHaveCount(4);
+  if (flashSale1212Visible) {
+    for (const placeholder of [
+      "Đang cập nhật",
+      "?? vCPU - ?? GB RAM - ?? GB SSD",
+      "Chu kỳ ?? tháng",
+    ]) {
+      await expect(
+        saleFixedPrice.getByText(placeholder, { exact: true }),
+      ).toHaveCount(4);
+    }
+    await expect(saleNavStatus).toHaveText("Sắp diễn ra");
+    await expect(saleTimer).toHaveAccessibleName(/^Đếm ngược đến khung 15h, còn/);
+    await expect(saleTimer.locator("strong").nth(1)).toHaveText(/^(02|03)$/);
   }
-  await expect(saleNavStatus).toHaveText("Sắp diễn ra");
-  await expect(saleTimer).toHaveAccessibleName(/^Đếm ngược đến khung 15h, còn/);
-  await expect(saleTimer.locator("strong").nth(1)).toHaveText(/^(02|03)$/);
   const syncedAtNoon = salePage.waitForResponse((response) =>
     response.url().endsWith("/api/canh-me-flash-sale/"),
   );
@@ -664,28 +686,32 @@ try {
 
   releaseTime = secondOpening;
   await salePage.clock.fastForward(secondOpening - firstClosing + 500);
-  await expect(introCodes).toHaveText([
-    "F L A S H D A Y 2 0 2 6 - V P S 6 8",
-    "F L A S H D A Y 2 0 2 6 - V P S 6 0",
-  ]);
-  await expect(soldOutLabels).toHaveCount(4);
+  if (flashSale1212Visible) {
+    await expect(introCodes).toHaveText([
+      "F L A S H D A Y 2 0 2 6 - V P S 6 8",
+      "F L A S H D A Y 2 0 2 6 - V P S 6 0",
+    ]);
+    await expect(soldOutLabels).toHaveCount(4);
+    await expect(saleNavStatus).toHaveText("Đang diễn ra");
+    await expect(saleTimer).toHaveAccessibleName(
+      /^Flash Sale kết thúc lúc 16:00, còn/,
+    );
+  }
   assert(
     Object.values(
       getCanhMeSaleRelease(secondOpening).offers.fixedPrice.plans,
     ).every((plan) => !plan.code),
   );
-  await expect(saleNavStatus).toHaveText("Đang diễn ra");
-  await expect(saleTimer).toHaveAccessibleName(
-    /^Flash Sale kết thúc lúc 16:00, còn/,
-  );
   const elapsedDuringAfternoon = 5000;
   await salePage.clock.fastForward(elapsedDuringAfternoon);
-  await expect(saleTimer.locator("strong")).toHaveText([
-    "00",
-    "00",
-    "59",
-    /^\d{2}$/,
-  ]);
+  if (flashSale1212Visible) {
+    await expect(saleTimer.locator("strong")).toHaveText([
+      "00",
+      "00",
+      "59",
+      /^\d{2}$/,
+    ]);
+  }
   for (const [term, code] of [
     ["3 năm", "I N T E R D A Y 2 6 - V P S 2 0"],
     ["2 năm", "I N T E R D A Y 2 6 - V P S 1 5"],
@@ -710,14 +736,19 @@ try {
   await salePage.clock.fastForward(
     closing - secondOpening - elapsedDuringAfternoon + 500,
   );
-  await expect(sale.getByText("Đã kết thúc", { exact: true })).toHaveCount(6);
-  await expect(amdSale.getByText("Đã kết thúc", { exact: true })).toHaveCount(
+  if (flashSale1212Visible) {
+    await expect(sale.getByText("Đã kết thúc", { exact: true })).toHaveCount(6);
+    await expect(saleTimer).toHaveAccessibleName("Flash Sale đã kết thúc");
+    await expect(saleTimer.locator("strong")).toHaveText(Array(4).fill("00"));
+  } else {
+    await expect(sale).toHaveCount(0);
+  }
+  await expect(amdSale.locator(".cm-deal-card > a + div")).toHaveCount(0);
+  await expect(amdSale.locator(".cm-deal-card > a")).toHaveCount(
     pricing[0].length,
   );
   await expect(introCodes).toHaveCount(0);
   await expect(amdCodes).toHaveCount(0);
-  await expect(saleTimer).toHaveAccessibleName("Flash Sale đã kết thúc");
-  await expect(saleTimer.locator("strong")).toHaveText(Array(4).fill("00"));
   await saleContext.close();
 
   assert.deepEqual(errors, []);

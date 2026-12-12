@@ -16,6 +16,7 @@ export type DealHighlight = {
     | "automation"
     | "bandwidth"
     | "billingCycle"
+    | "discount"
     | "firewall"
     | "ipv4"
     | "network"
@@ -366,13 +367,13 @@ const deals: DealProgram[] = [
     title: "Hiệu năng vượt trội - tối ưu chi phí",
     description: {
       highlights: [
-        { label: "Toàn quyền quản trị", icon: "access" },
-        { label: "IPv4 riêng", icon: "ipv4" },
-        { label: "Băng thông không giới hạn", icon: "unlimitedBandwidth" },
+        { label: "Cấu Hình Cao", icon: "processor" },
+        { label: "Tối Ưu Chi Phí", icon: "discount" },
+        { label: "Ổn Định", icon: "uptime" },
       ],
-      useCases: "web server, phần mềm nội bộ và công cụ tùy chỉnh.",
-      details:
-        "Dùng Intel Xeon Scalable và SSD NVMe U.2. VPS tự khởi tạo sau thanh toán, hỗ trợ Linux.",
+      useCasesLead: "Best Value Plans",
+      useCases:
+        "giúp bạn tối đa hóa tài nguyên trong ngân sách đầu tư. Phù hợp để chạy website, công cụ làm việc, ứng dụng nội bộ và dịch vụ tự lưu trữ (self-host).",
     },
   },
   {

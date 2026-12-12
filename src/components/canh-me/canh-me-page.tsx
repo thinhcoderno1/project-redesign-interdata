@@ -3,6 +3,7 @@ import { BuyTwoGetOne } from "@/components/black-friday/buy-two-get-one";
 import { FaqSection } from "@/components/black-friday/faq-section";
 import { PromotionGroupsCta } from "@/components/black-friday/promotion-groups-cta";
 import { links } from "@/data/content";
+import { flashSale1212Visible } from "@/data/promotions";
 import Hero from "./Hero";
 import HotDeals from "./HotDeals";
 import InfoSection from "./InfoSection";
@@ -30,7 +31,9 @@ export function CanhMePage({
   pricingByGid: Record<number, CanhMeProduct[]>;
 }) {
   const showBuyTwoGetOne = shouldShowBuyTwoGetOne();
-  const amdDeal = visibleDeals.find(({ gid }) => gid === canhMeAmdGid);
+  const amdDeal = flashSale1212Visible
+    ? visibleDeals.find(({ gid }) => gid === canhMeAmdGid)
+    : undefined;
 
   return (
     <main id="main-content" className={`${styles.page} ${theme.theme} cm-page`}>

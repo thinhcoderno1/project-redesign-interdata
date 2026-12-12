@@ -72,6 +72,7 @@ const highlightIcons = {
   automation: Workflow,
   bandwidth: Gauge,
   billingCycle: CalendarDays,
+  discount: TicketPercent,
   firewall: Shield,
   ipv4: Globe,
   network: Network,
@@ -381,7 +382,7 @@ export default function HotDeals({
       </div>
       {deals.map((program) => {
         const programId = getDealProgramId(program);
-        const isAmdHyperSpeed = program.gid === canhMeAmdGid;
+        const showAmdCoupon = program.gid === canhMeAmdGid && status !== "ended";
         const isBlackFridayPlatinum =
           program.gid === blackFridayPlatinumDeal.gid;
         const programKey = program.id
@@ -402,7 +403,7 @@ export default function HotDeals({
           selectedPeriod && availablePeriods.includes(selectedPeriod)
             ? selectedPeriod
             : getDefaultProgramPeriod(program);
-        const amdOffer = isAmdHyperSpeed ? offers?.amd[period] : undefined;
+        const amdOffer = showAmdCoupon ? offers?.amd[period] : undefined;
         const periodSuffix = program.showMonthlyEquivalentPrice
           ? PERIOD_SUFFIX.monthly
           : PERIOD_SUFFIX[period];
@@ -563,12 +564,12 @@ export default function HotDeals({
                                     ? product
                                     : undefined,
                                 reserveReferencePrice,
-                                coupon: isAmdHyperSpeed ? (
+                                coupon: showAmdCoupon ? (
                                   <>
                                     <CanhMeCoupon
                                       code={amdOffer?.code}
                                       label={`${product.name} ${PERIOD_LABEL[period]}`}
-                                      ended={status === "ended"}
+                                      ended={false}
                                     />
                                     {amdOffer && (
                                       <p className={vpsStyles.couponBenefits}>
