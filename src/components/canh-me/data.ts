@@ -372,7 +372,7 @@ const deals: DealProgram[] = [
       ],
       useCases: "web server, phần mềm nội bộ và công cụ tùy chỉnh.",
       details:
-        "Dùng Intel Xeon Scalable và SSD NVMe U.2. VPS tự khởi tạo sau thanh toán, hỗ trợ Linux và Windows.",
+        "Dùng Intel Xeon Scalable và SSD NVMe U.2. VPS tự khởi tạo sau thanh toán, hỗ trợ Linux.",
     },
   },
   {
