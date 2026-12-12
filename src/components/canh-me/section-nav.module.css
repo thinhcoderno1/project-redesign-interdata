@@ -13,7 +13,6 @@
 .tickerTrack {
   display: flex;
   width: max-content;
-  animation: ticker-scroll 35s linear infinite;
 }
 
 .tickerGroup {
@@ -22,10 +21,6 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(240px, 1fr);
   min-width: 100vw;
-}
-
-.ticker:hover .tickerTrack {
-  animation-play-state: paused;
 }
 
 @keyframes ticker-scroll {
@@ -156,8 +151,11 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .tickerTrack {
-    animation: none;
+@media (prefers-reduced-motion: no-preference) {
+  .ticker[data-motion-visible] .tickerTrack {
+    animation: ticker-scroll 35s linear infinite;
+  }
+  .ticker:hover .tickerTrack {
+    animation-play-state: paused;
   }
 }

@@ -83,25 +83,21 @@
   --closing-glow-y: 380px;
 }
 .theme :global(.cm-hotdeals) {
-  --offers-background-fade: linear-gradient(
-    transparent,
-    #000 110px calc(100% - 120px),
-    transparent
-  );
+  --offer-wave-width: max(1600px, 100%);
   position: relative;
   isolation: isolate;
 }
-.theme :global(.cm-hotdeals)::before,
-.theme :global(.cm-hotdeals)::after {
+.theme :global(.cm-hotdeals)::before {
   content: "";
   position: absolute;
   inset-block: 0;
   inset-inline: calc(50% - 50vw);
   z-index: -1;
   pointer-events: none;
-}
-.theme :global(.cm-hotdeals)::before {
   background:
+    linear-gradient(#070d1a, transparent 110px calc(100% - 120px), #070d1a),
+    url("/images/canh-me/offer-data-wave.webp") center top /
+      var(--offer-wave-width) auto repeat-y,
     radial-gradient(
       ellipse min(59vw, 850px) 445px at 7% 220px,
       #2169ff38,
@@ -137,19 +133,6 @@
       #1686e832,
       transparent 80%
     );
-  mask-image: var(--offers-background-fade);
-}
-.theme :global(.cm-hotdeals)::after {
-  background: linear-gradient(115deg, #5d88ff, #79baff 52%, #9b84ff);
-  mask-image:
-    url("/images/home/infrastructure-data-wave.svg"),
-    var(--offers-background-fade);
-  mask-size:
-    max(1600px, 100%) auto,
-    100% 100%;
-  mask-position: center top;
-  mask-repeat: repeat-y, no-repeat;
-  mask-composite: intersect;
 }
 
 @media (max-width: 639px) {
@@ -157,10 +140,8 @@
     flex-direction: row;
   }
 
-  .theme :global(.cm-hotdeals)::after {
-    mask-size:
-      900px auto,
-      100% 100%;
+  .theme :global(.cm-hotdeals) {
+    --offer-wave-width: 900px;
   }
 }
 

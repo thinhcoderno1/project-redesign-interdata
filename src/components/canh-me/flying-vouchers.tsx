@@ -1,5 +1,6 @@
 import { Percent } from "lucide-react";
 import styles from "./hero.module.css";
+import { VisibleDecoration } from "./visible-decoration";
 
 export function FlyingVouchers({
   positions,
@@ -9,7 +10,7 @@ export function FlyingVouchers({
   className?: string;
 }) {
   return (
-    <div className={`${styles.vouchers} ${className}`} aria-hidden="true">
+    <VisibleDecoration className={`${styles.vouchers} ${className}`}>
       {positions.map((position) => (
         <span
           key={position}
@@ -18,6 +19,6 @@ export function FlyingVouchers({
           <Percent focusable="false" />
         </span>
       ))}
-    </div>
+    </VisibleDecoration>
   );
 }

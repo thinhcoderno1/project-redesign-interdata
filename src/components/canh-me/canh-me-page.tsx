@@ -4,6 +4,8 @@ import { FaqSection } from "@/components/black-friday/faq-section";
 import { PromotionGroupsCta } from "@/components/black-friday/promotion-groups-cta";
 import { links } from "@/data/content";
 import { flashSale1212Visible } from "@/data/promotions";
+import { getCanhMeSaleRelease } from "@/lib/canh-me-flash-sale";
+import type { CanhMeProduct } from "@/lib/canh-me-pricing";
 import Hero from "./Hero";
 import HotDeals from "./HotDeals";
 import InfoSection from "./InfoSection";
@@ -19,7 +21,6 @@ import {
   shouldShowBuyTwoGetOne,
   visibleDeals,
 } from "./data";
-import type { CanhMeProduct } from "@/lib/canh-me-pricing";
 import styles from "./canh-me.module.css";
 import theme from "./canh-me-theme.module.css";
 
@@ -38,7 +39,9 @@ export function CanhMePage({
   return (
     <main id="main-content" className={`${styles.page} ${theme.theme} cm-page`}>
       <Hero />
-      <CanhMeSaleProvider>
+      <CanhMeSaleProvider
+        initiallyEnded={getCanhMeSaleRelease().status === "ended"}
+      >
         <CanhMeSectionNav
           sectionLinks={[
             ...(showBuyTwoGetOne

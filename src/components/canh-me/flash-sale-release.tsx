@@ -20,10 +20,16 @@ const SaleOffersContext = createContext<{
   status: CanhMeSaleRelease["status"] | null;
 }>({ offers: null, status: null });
 
-export function CanhMeSaleProvider({ children }: { children: ReactNode }) {
+export function CanhMeSaleProvider({
+  children,
+  initiallyEnded,
+}: {
+  children: ReactNode;
+  initiallyEnded: boolean;
+}) {
   const { release, remainingSeconds, boundaryReached } =
     useTimedSaleRelease<CanhMeSaleRelease>("/api/canh-me-flash-sale/");
-  let status = release?.status ?? null;
+  let status = release?.status ?? (initiallyEnded ? "ended" : null);
   if (release?.status === "live" && boundaryReached) {
     status = release.nextStartsAt ? "upcoming" : "ended";
   }

@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { useCanhMeSaleOffers } from "./flash-sale-release";
 import styles from "./section-nav.module.css";
+import { VisibleDecoration } from "./visible-decoration";
 
 const tickerMessages = [
   "Canh Me InterData",
@@ -50,7 +51,7 @@ export function CanhMeSectionNav({
 
   return (
     <>
-      <div className={styles.ticker} aria-hidden="true">
+      <VisibleDecoration className={styles.ticker}>
         <div className={styles.tickerTrack}>
           {[0, 1].map((copy) => (
             <div className={styles.tickerGroup} key={copy}>
@@ -63,7 +64,7 @@ export function CanhMeSectionNav({
             </div>
           ))}
         </div>
-      </div>
+      </VisibleDecoration>
       {sectionLinks.length > 0 && (
         <nav className={styles.nav} aria-label="Chương trình ưu đãi Canh Me">
           <div className={`container ${styles.links}`}>

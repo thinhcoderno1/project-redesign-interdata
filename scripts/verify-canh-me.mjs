@@ -506,12 +506,17 @@ try {
   });
   const staticPage = await noJs.newPage();
   await staticPage.goto(`${base}/canhme/`);
+  const staticRelease = await staticPage.request.get(
+    `${base}/api/canh-me-flash-sale/`,
+  );
+  assert(staticRelease.ok());
+  const { status: staticStatus } = await staticRelease.json();
   const staticSale = staticPage.locator("#flash-sale");
   if (flashSale1212Visible) {
     await expect(staticSale.locator("time")).toHaveText(["15H"]);
     await expect(
       staticSale.getByText("Đang cập nhật", { exact: true }),
-    ).toHaveCount(6);
+    ).toHaveCount(staticStatus === "ended" ? 0 : 6);
   } else {
     await expect(staticSale).toHaveCount(0);
   }
@@ -526,7 +531,7 @@ try {
   );
   await expect(
     firstStaticAmdCard.getByText("Đang cập nhật", { exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(staticStatus === "ended" ? 0 : 1);
   await expect(firstStaticAmdCard.locator(".cm-price")).toContainText(
     `${Number(pricing[0][0].pricing.VND.annually).toLocaleString("vi-VN")}\u0111`,
   );

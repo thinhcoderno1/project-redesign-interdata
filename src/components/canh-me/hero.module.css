@@ -250,7 +250,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .voucher {
+  .vouchers[data-motion-visible] .voucher {
     animation: voucherFloat var(--duration) ease-in-out var(--delay) infinite
       alternate;
   }
