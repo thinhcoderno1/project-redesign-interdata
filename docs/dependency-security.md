@@ -6,14 +6,14 @@ dependency chain used only by the development lint tooling:
 `eslint-config-next -> @next/eslint-plugin-next -> fast-glob -> micromatch -> braces`
 
 The advisory [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm)
-affects `braces <=3.0.3` and has no published patched version. The latest stable
-Next.js ESLint plugin checked (16.4.2) still depends on `fast-glob@3.3.1`.
+affects `braces <=3.0.3`. The Next.js ESLint plugin at 16.5.1 still depends on
+`fast-glob@3.3.1`.
 The audit's suggested downgrade to `eslint-config-next@14.2.35` would change the
 Next.js major version of the lint configuration.
 
 ## Temporary scoped replacement
 
-`package.json` overrides `fast-glob` only under `@next/eslint-plugin-next@16.3.8`
+`package.json` overrides `fast-glob` only under `@next/eslint-plugin-next@16.5.1`
 with the local package at `tools/next-eslint-glob`. This removes the vulnerable
 chain while retaining the current Next.js lint rules and framework version.
 The direct `fast-glob` development dependency points to that directory; the

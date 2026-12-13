@@ -61,14 +61,14 @@
     "entities": "8.1.0",
     "htmlparser2": "^12.0.0",
     "lucide-react": "1.52.0",
-    "markdown-it": "15.0.2",
-    "next": "16.3.8",
+    "markdown-it": "15.0.3",
+    "next": "16.5.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "sanitize-html": "^2.18.1"
   },
   "overrides": {
-    "@next/eslint-plugin-next@16.3.8": {
+    "@next/eslint-plugin-next@16.5.1": {
       "fast-glob": "$fast-glob"
     }
   },
@@ -80,7 +80,7 @@
     "@types/react-dom": "^19",
     "@types/sanitize-html": "^2.16.2",
     "eslint": "^9",
-    "eslint-config-next": "16.3.8",
+    "eslint-config-next": "16.5.1",
     "fast-glob": "file:tools/next-eslint-glob",
     "prettier": "^3.9.9",
     "typescript": "^5"
