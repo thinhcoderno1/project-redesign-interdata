@@ -382,7 +382,7 @@ function Gift({
         </g>
       </svg>
       <span className={styles.giftBadge}>
-        <small>Giảm</small>
+        <small>Tiết kiệm</small>
         {discount}%
       </span>
     </div>
