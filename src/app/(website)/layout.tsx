@@ -2,7 +2,10 @@ import { Navigation } from "@/components/layout/navigation";
 import { Footer } from "@/components/layout/footer";
 import { FlashSaleBanner } from "@/components/layout/flash-sale-banner";
 import { StructuredData } from "@/components/seo/structured-data";
-import { flashSale1212Visible } from "@/data/promotions";
+import {
+  christmasNavigationVisible,
+  flashSale1212Visible,
+} from "@/data/promotions";
 import { buildSiteSchema } from "@/lib/structured-data";
 
 export default function WebsiteLayout({
@@ -13,7 +16,7 @@ export default function WebsiteLayout({
   return (
     <>
       <div id="trang-chu" aria-hidden="true" />
-      <Navigation />
+      <Navigation showChristmasDecorations={christmasNavigationVisible} />
       {children}
       <Footer />
       {flashSale1212Visible && <FlashSaleBanner />}

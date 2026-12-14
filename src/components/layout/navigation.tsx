@@ -148,7 +148,11 @@ function ServiceSubmenu({
   );
 }
 
-export function Navigation() {
+export function Navigation({
+  showChristmasDecorations,
+}: {
+  showChristmasDecorations: boolean;
+}) {
   const pathname = usePathname();
   const isHomepage = pathname === "/";
   const header = useRef<HTMLElement>(null);
@@ -262,7 +266,9 @@ export function Navigation() {
       <div className="container nav-row">
         <Link
           href="/"
-          className={isHomepage ? `logo ${christmasStyles.logo}` : "logo"}
+          className={
+            showChristmasDecorations ? `logo ${christmasStyles.logo}` : "logo"
+          }
           aria-label="InterData — Trang chủ"
         >
           <Image
@@ -273,7 +279,7 @@ export function Navigation() {
             priority
             sizes="(max-width: 359px) 120px, (max-width: 639px) 140px, (max-width: 1199px) 152px, 160px"
           />
-          {isHomepage && <ChristmasLogoDecoration />}
+          {showChristmasDecorations && <ChristmasLogoDecoration />}
         </Link>
         <nav className="desktop-nav" aria-label="Điều hướng chính">
           <Link
@@ -367,7 +373,7 @@ export function Navigation() {
           </button>
         </div>
       </div>
-      {isHomepage && <ChristmasSnow />}
+      {showChristmasDecorations && <ChristmasSnow />}
       <dialog
         id="mobile-navigation"
         ref={dialog}

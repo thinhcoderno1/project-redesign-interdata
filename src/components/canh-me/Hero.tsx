@@ -2,14 +2,21 @@ import { Gift } from "lucide-react";
 import Image from "next/image";
 
 import { FreeTrialLink } from "@/components/ui/free-trial-link";
+import { christmasNavigationVisible } from "@/data/promotions";
 import { withAssetPrefix } from "./assets";
 import { CanhMeEyebrow } from "./eyebrow";
 import { FlyingVouchers } from "./flying-vouchers";
+import { CanhMeHeroSnow } from "./hero-snow";
 import styles from "./hero.module.css";
 
 export default function Hero() {
   return (
-    <section className={styles.hero} aria-labelledby="canhme-title">
+    <section
+      id="canh-me-hero"
+      className={styles.hero}
+      aria-labelledby="canhme-title"
+    >
+      {christmasNavigationVisible && <CanhMeHeroSnow />}
       <div className={`container ${styles.inner}`}>
         <div className={styles.intro}>
           <CanhMeEyebrow icon={Gift} className={styles.eyebrow}>
