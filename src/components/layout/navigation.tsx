@@ -11,6 +11,8 @@ import {
   type CatalogService,
 } from "@/data/service-catalog";
 import { Icon } from "@/components/ui/icon";
+import { ChristmasLogoDecoration, ChristmasSnow } from "./christmas-navigation";
+import christmasStyles from "./christmas-navigation.module.css";
 import { TopbarMenu } from "./topbar-menu";
 
 const serviceMenus = [
@@ -148,6 +150,7 @@ function ServiceSubmenu({
 
 export function Navigation() {
   const pathname = usePathname();
+  const isHomepage = pathname === "/";
   const header = useRef<HTMLElement>(null);
   const [solutionsOpen, setSolutionsOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -257,7 +260,11 @@ export function Navigation() {
         </div>
       </div>
       <div className="container nav-row">
-        <Link href="/" className="logo" aria-label="InterData — Trang chủ">
+        <Link
+          href="/"
+          className={isHomepage ? `logo ${christmasStyles.logo}` : "logo"}
+          aria-label="InterData — Trang chủ"
+        >
           <Image
             src="/images/logo.webp"
             width={500}
@@ -266,13 +273,14 @@ export function Navigation() {
             priority
             sizes="(max-width: 359px) 120px, (max-width: 639px) 140px, (max-width: 1199px) 152px, 160px"
           />
+          {isHomepage && <ChristmasLogoDecoration />}
         </Link>
         <nav className="desktop-nav" aria-label="Điều hướng chính">
           <Link
             href="/"
             aria-label="Trang chủ"
             className="home-link"
-            aria-current={pathname === "/" ? "page" : undefined}
+            aria-current={isHomepage ? "page" : undefined}
           >
             <Icon name="home" />
           </Link>
@@ -359,6 +367,7 @@ export function Navigation() {
           </button>
         </div>
       </div>
+      {isHomepage && <ChristmasSnow />}
       <dialog
         id="mobile-navigation"
         ref={dialog}
