@@ -5,6 +5,12 @@
   font-weight: 800;
 }
 
+@property --christmas-discount-count {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
 @font-face {
   font-family: "JetBrains Mono";
   src: url("/fonts/jetbrains-mono-medium-vietnamese.woff2") format("woff2");
@@ -66,7 +72,7 @@
 
 .copy {
   width: 100%;
-  padding: 24px clamp(16px, 2.2vw, 40px);
+  padding: 8px clamp(16px, 2.2vw, 40px);
   text-align: center;
 }
 
@@ -165,17 +171,22 @@
   opacity: 0;
 }
 
-.circuit {
+.trace {
   stroke-width: 1.4px;
-  stroke-opacity: 0.25;
+  stroke-opacity: 0.18;
 }
 
-.circuit .signal {
-  stroke-width: 2.5px;
-  stroke-opacity: 1;
+.signal {
+  visibility: hidden;
+  stroke-width: 2.4px;
   stroke-linecap: round;
-  stroke-dasharray: 3 97;
-  stroke-dashoffset: 6;
+  stroke-dasharray: 14 600;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+
+.circuitNode {
+  stroke-width: 1.4px;
+  stroke-opacity: 0.5;
 }
 
 .dotGrid::before {
@@ -280,75 +291,198 @@
 .gifts {
   grid-area: gifts;
   background: #eaf2ff;
+  container-type: inline-size;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.gifts:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -4px;
 }
 
 .pattern {
   --gift-cycle: 7s;
+  --pattern-padding: clamp(12px, calc((100cqw - 264px) / 6), 24px);
+  --pattern-gap: clamp(
+    12px,
+    calc((100cqw - 264px - 2 * var(--pattern-padding)) / 3),
+    34px
+  );
+  --item-size: min(
+    66px,
+    calc((100cqw - 2 * var(--pattern-padding) - 3 * var(--pattern-gap)) / 4)
+  );
+  --badge-width: min(96px, calc(var(--item-size) + 2 * var(--pattern-padding)));
 
   display: grid;
   width: min(100%, 414px);
   grid-template-columns: repeat(4, minmax(0, 1fr));
   justify-items: center;
-  gap: clamp(15px, 1.5vw, 28px) clamp(8px, 1.8vw, 34px);
-  padding: 50px clamp(12px, 1.25vw, 24px) 8px;
+  gap: 28px var(--pattern-gap);
+  padding: 50px var(--pattern-padding) 8px;
 }
 
 .patternItem {
   position: relative;
-  width: min(100%, 66px);
+  width: var(--item-size);
   aspect-ratio: 1;
-  perspective: 400px;
 }
 
-.patternItem svg {
+.patternItem > svg,
+.giftBox > svg,
+.starFace {
   display: block;
   width: 100%;
   height: 100%;
 }
 
 .giftBox,
-.confetti,
+.giftBody,
+.giftLid,
+.giftScan,
+.orb,
+.star,
 .starCard {
   position: absolute;
   inset: 0;
 }
 
+.giftBody {
+  z-index: 2;
+}
+
 .giftLid {
+  z-index: 3;
   transform-origin: 85% 28%;
 }
 
 .giftBadge {
+  --christmas-discount-count: var(--discount);
+
   position: absolute;
-  top: 22%;
+  top: 14%;
   left: 50%;
-  display: grid;
-  gap: 2px;
-  padding: 5px 9px 6px;
-  border: 1.5px solid #ffffffd9;
-  border-radius: 10px;
-  background: linear-gradient(#ff4d56, #cf1d29);
+  z-index: 1;
+  display: flex;
+  width: var(--badge-width);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  overflow: hidden;
+  padding: 8px clamp(6px, 2.6cqw, 10px) 10px;
+  border: 1.5px solid #5fb6ff;
+  border-radius: 8px;
+  background: #0a1d4f;
   color: #fff;
-  box-shadow: 0 8px 18px -6px #c41f2ab3;
+  box-shadow: 0 6px 16px -6px #06102cbf;
   font-family: "InterData Christmas Display", "Be Vietnam Pro", sans-serif;
-  font-size: clamp(16px, 1.2vw, 19px);
   font-weight: 800;
-  font-variant-numeric: tabular-nums;
   line-height: 1;
-  text-align: center;
   white-space: nowrap;
   opacity: 0;
-  transform: translate(-50%, 10px) scale(0.3);
+  transform: translate(-50%, 14px);
 }
 
-.giftBadge small {
-  font-size: 8.5px;
-  letter-spacing: 0.14em;
+.giftScan {
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 40%,
+    #5fb6ff29 50%,
+    transparent 60%
+  );
+  background-size: 250% 100%;
+}
+
+.giftBadge::before,
+.giftBadge::after {
+  position: absolute;
+  z-index: 3;
+  width: 8px;
+  height: 8px;
+  border: 2px solid #9fe8ff;
+  content: "";
+  pointer-events: none;
+}
+
+.giftBadge::before {
+  inset: 3px auto auto 3px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.giftBadge::after {
+  inset: auto 3px 3px auto;
+  border-top: 0;
+  border-left: 0;
+}
+
+.giftBadgeLabel,
+.giftAmount {
+  position: relative;
+  z-index: 2;
+}
+
+.giftBadgeLabel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #bff0ff;
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: clamp(8px, 2.8cqw, 10.5px);
+  font-weight: 700;
+  letter-spacing: clamp(0.3px, calc(1cqw - 2.4px), 0.9px);
   text-transform: uppercase;
 }
 
-.confetti rect {
-  transform-box: fill-box;
-  transform-origin: center;
+.giftBadgeLabel svg {
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+
+.giftAmount {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.4px;
+}
+
+.giftAmount::before {
+  counter-reset: gift-discount var(--christmas-discount-count);
+  content: counter(gift-discount);
+}
+
+.giftAmount small {
+  margin-left: 1px;
+  color: #bff0ff;
+  font-size: 14px;
+}
+
+.giftMeter {
+  position: absolute;
+  inset: auto 10px 4px;
+  z-index: 2;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #9fe8ff33;
+}
+
+.giftMeter::before {
+  display: block;
+  width: calc(var(--christmas-discount-count) * 2%);
+  height: 100%;
+  background: linear-gradient(90deg, #2f6bff, #9fe8ff);
+  content: "";
+}
+
+.confetti {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
   opacity: 0;
 }
 
@@ -358,15 +492,15 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 10px;
+  padding: 7px 11px;
   border: 1px solid #ffffff25;
   border-radius: 9px;
   background: var(--navy);
   color: #fff;
-  box-shadow: 0 8px 18px -6px #08184099;
-  font-size: clamp(9px, 0.9vw, 13px);
+  box-shadow: 0 8px 18px -6px #0b1d4a99;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 1px;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
@@ -378,6 +512,10 @@
   height: 7px;
   border-radius: 50%;
   box-shadow: 0 0 0 3px #ffffff26;
+}
+
+.star {
+  perspective: 400px;
 }
 
 .starCard {
@@ -393,30 +531,39 @@
 
 .medallion {
   display: grid;
-  place-content: center;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffe9a3, #f5b324 65%, #d48d0c);
-  box-shadow:
-    inset 0 0 0 3px #fff6d8,
-    inset 0 0 0 4.5px #d48d0c,
-    0 8px 18px -6px #d48d0caa;
-  color: #5a1206;
-  font-family: "InterData Christmas Display", "Be Vietnam Pro", sans-serif;
-  font-size: clamp(9px, 0.85vw, 12.5px);
-  font-weight: 800;
-  letter-spacing: 0.055em;
-  line-height: 1.1;
-  text-align: center;
-  text-transform: uppercase;
-  white-space: nowrap;
+  place-items: center;
   transform: rotateY(180deg);
 }
 
-.medallion small {
+.medallionBadge {
+  display: grid;
+  width: min(64px, calc(var(--item-size) + 6px));
+  aspect-ratio: 1;
+  place-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe9a3, #f5b324 60%, #d48d0c);
+  box-shadow:
+    inset 0 0 0 3px #fff6d8,
+    inset 0 0 0 4.5px #d48d0c,
+    0 8px 18px -6px #d48d0cd9;
+  color: #5a1206;
+  font-family: "InterData Christmas Display", "Be Vietnam Pro", sans-serif;
+  font-size: clamp(9px, 3.4cqw, 12.5px);
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  line-height: 1.05;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.medallionBadge small {
   margin-bottom: 2px;
-  font-size: 0.72em;
-  letter-spacing: 0.16em;
-  opacity: 0.8;
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  opacity: 0.75;
 }
 
 .ribbon {
@@ -455,10 +602,6 @@
 @media (1100px < width <= 1550px) {
   .copy {
     padding-inline: 16px;
-  }
-
-  .giftBadge small {
-    letter-spacing: 0.1em;
   }
 }
 
@@ -509,17 +652,53 @@
   }
 
   .pattern {
-    width: min(100%, 318px);
-    gap: 26px clamp(12px, 5vw, 22px);
-    padding: 44px 10px 16px;
-  }
+    --pattern-padding: 10px;
+    --pattern-gap: 22px;
+    --item-size: min(58px, calc((100cqw - 86px) / 4));
+    --badge-width: min(
+      96px,
+      calc(var(--item-size) + 20px + max(0px, 100cqw - 318px))
+    );
 
-  .patternItem {
-    max-width: 58px;
+    width: min(100%, 318px);
+    row-gap: 26px;
+    padding-block: 44px 16px;
   }
 
   .ribbon {
     min-height: 180px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tile:hover {
+    --tile-zoom: 1.04;
+  }
+
+  .copyTile:hover,
+  .status:hover,
+  .gifts:hover {
+    --tile-zoom: 1.025;
+  }
+
+  .tile
+    > :is(
+      .copy,
+      .treeArt,
+      .cloudArt,
+      .ornamentArt,
+      .shieldArt,
+      .terminal,
+      .flake,
+      .pattern,
+      .tag
+    ) {
+    scale: var(--tile-zoom, none);
+    transition: scale 320ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+
+  .ornamentArt {
+    transform-origin: center top;
   }
 }
 
@@ -578,11 +757,10 @@
   }
 
   .signal {
-    animation: trace 3.4s linear infinite;
-  }
-
-  .signal:nth-child(even) {
-    animation-delay: 0.7s;
+    visibility: visible;
+    animation-name: runSignal;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
   }
 
   .snow i {
@@ -623,6 +801,10 @@
     animation-delay: 2.8s;
   }
 
+  .gifts {
+    animation: showGiftTile 0.7s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
   .giftBox {
     animation: shakeGift var(--gift-cycle) linear var(--delay) infinite;
   }
@@ -632,8 +814,14 @@
   }
 
   .giftBadge {
-    animation: showGiftBadge var(--gift-cycle) cubic-bezier(0.3, 1.6, 0.5, 1)
-      var(--delay) infinite;
+    animation:
+      showGiftBadge var(--gift-cycle) cubic-bezier(0.2, 0.9, 0.3, 1.2)
+        var(--delay) infinite,
+      countGift var(--gift-cycle) linear var(--delay) infinite backwards;
+  }
+
+  .giftScan {
+    animation: scanGiftBadge 2.6s linear var(--delay) infinite;
   }
 
   .starCard {
@@ -649,8 +837,9 @@
       var(--delay) infinite;
   }
 
-  .confetti rect {
-    animation: scatterConfetti var(--gift-cycle) ease-out var(--delay) infinite;
+  .confetti {
+    animation: scatterConfetti var(--gift-cycle) cubic-bezier(0.1, 0.7, 0.3, 1)
+      var(--delay) infinite;
   }
 
   .ribbon {
@@ -719,12 +908,12 @@
   }
 }
 
-@keyframes trace {
+@keyframes runSignal {
   from {
-    stroke-dashoffset: 106;
+    stroke-dashoffset: 614;
   }
   to {
-    stroke-dashoffset: 6;
+    stroke-dashoffset: 0;
   }
 }
 
@@ -758,24 +947,43 @@
   }
 }
 
+@keyframes showGiftTile {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes shakeGift {
+  0%,
   22%,
-  31% {
-    rotate: 0deg;
+  31%,
+  100% {
+    transform: none;
   }
-  24%,
+  24% {
+    transform: rotate(-7deg);
+  }
+  26% {
+    transform: rotate(7deg);
+  }
   28% {
-    rotate: -6deg;
+    transform: rotate(-5deg);
   }
-  26%,
   30% {
-    rotate: 6deg;
+    transform: rotate(4deg);
   }
 }
 
 @keyframes openLid {
+  0%,
   30%,
-  88% {
+  88%,
+  100% {
     transform: none;
   }
   38%,
@@ -785,15 +993,42 @@
 }
 
 @keyframes showGiftBadge {
-  32%,
-  86% {
+  0%,
+  32% {
     opacity: 0;
-    transform: translate(-50%, 10px) scale(0.3);
+    transform: translate(-50%, 14px);
   }
   42%,
   80% {
+    z-index: 4;
     opacity: 1;
-    transform: translate(-50%, clamp(-40px, -2.15vw, -30px)) scale(1);
+    transform: translate(-50%, -40px);
+  }
+  86%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+
+@keyframes countGift {
+  0%,
+  34% {
+    --christmas-discount-count: 0;
+    animation-timing-function: cubic-bezier(0.333333, 1, 0.666667, 1);
+  }
+  48%,
+  100% {
+    --christmas-discount-count: var(--discount);
+  }
+}
+
+@keyframes scanGiftBadge {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
   }
 }
 
@@ -813,17 +1048,22 @@
 }
 
 @keyframes burstOrnament {
+  0%,
   20%,
   92%,
   100% {
     opacity: 1;
     transform: none;
   }
+  22%,
+  26% {
+    transform: translateX(-3px);
+  }
   24% {
     transform: translateX(3px);
   }
-  26% {
-    transform: translateX(-3px);
+  28% {
+    transform: scale(1.12);
   }
   31% {
     opacity: 0;
@@ -836,8 +1076,10 @@
 }
 
 @keyframes showOrbLabel {
+  0%,
   30%,
-  86% {
+  86%,
+  100% {
     transform: translate(-50%, -50%) scale(0);
   }
   38%,
@@ -847,22 +1089,31 @@
 }
 
 @keyframes scatterConfetti {
+  0%,
   30% {
     opacity: 0;
-    transform: none;
+    transform: translate(-50%, -50%);
   }
   31% {
     opacity: 1;
-    transform: none;
+    transform: translate(-50%, -50%);
   }
   52% {
     opacity: 1;
-    transform: translateY(-44px) rotate(220deg);
+    transform: translate(
+        calc(-50% + var(--confetti-x)),
+        calc(-50% + var(--confetti-y))
+      )
+      rotate(220deg);
   }
   62%,
   100% {
     opacity: 0;
-    transform: translateY(-56px) rotate(300deg);
+    transform: translate(
+        calc(-50% + var(--confetti-x)),
+        calc(-50% + var(--confetti-y) + 14px)
+      )
+      rotate(300deg);
   }
 }
 

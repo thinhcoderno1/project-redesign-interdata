@@ -322,6 +322,17 @@ const confettiColors = [
   "var(--navy)",
 ];
 
+const confettiPieces = Array.from({ length: 12 }, (_, index) => {
+  const angle = (index * Math.PI) / 6;
+  const distance = 34 + ((index * 7) % 17);
+
+  return {
+    x: `${(Math.cos(angle) * distance).toFixed(2)}px`,
+    y: `${(Math.sin(angle) * distance).toFixed(2)}px`,
+    color: confettiColors[index % confettiColors.length],
+  };
+});
+
 function Ornament({ color, label }: { color: string; label: string }) {
   return (
     <>
@@ -330,22 +341,19 @@ function Ornament({ color, label }: { color: string; label: string }) {
         <circle cx="30" cy="34" r="24" fill={color} />
         <ellipse cx="22" cy="26" rx="5" ry="8" fill="#fff" opacity=".45" />
       </svg>
-      <svg className={styles.confetti} viewBox="0 0 66 66" overflow="visible">
-        <g transform="translate(33 33)">
-          {Array.from({ length: 12 }, (_, index) => (
-            <g key={index} transform={`rotate(${index * 30})`}>
-              <rect
-                x="-3.5"
-                y="-3.5"
-                width="7"
-                height="7"
-                rx="2"
-                fill={confettiColors[index % confettiColors.length]}
-              />
-            </g>
-          ))}
-        </g>
-      </svg>
+      {confettiPieces.map((piece) => (
+        <span
+          key={`${piece.x},${piece.y}`}
+          className={styles.confetti}
+          style={
+            {
+              "--confetti-x": piece.x,
+              "--confetti-y": piece.y,
+              backgroundColor: piece.color,
+            } as CSSProperties
+          }
+        />
+      ))}
       <span className={styles.orbLabel}>
         <i style={{ backgroundColor: color }} />
         {label}
@@ -365,25 +373,37 @@ function Gift({
 }) {
   return (
     <div className={styles.giftBox}>
-      <svg viewBox="0 0 60 60" overflow="visible">
+      <svg className={styles.giftBody} viewBox="0 0 60 60">
         <rect x="4" y="21" width="52" height="35" rx="5" fill={box} />
         <rect x="26" y="21" width="8" height="35" fill={ribbon} />
         <rect x="4" y="21" width="52" height="5" fill="#000" opacity=".18" />
-        <g className={styles.giftLid}>
-          <rect x="2" y="10" width="56" height="12" rx="4" fill={box} />
-          <rect x="26" y="10" width="8" height="12" fill={ribbon} />
-          <path
-            d="M30 10 C20-2 10 6 20 10 M30 10 C40-2 50 6 40 10"
-            stroke={ribbon}
-            strokeWidth="4"
-            fill="none"
-            strokeLinecap="round"
-          />
-        </g>
       </svg>
-      <span className={styles.giftBadge}>
-        <small>Tiết kiệm</small>
-        {discount}%
+      <svg className={styles.giftLid} viewBox="0 0 60 60" overflow="visible">
+        <rect x="2" y="10" width="56" height="12" rx="4" fill={box} />
+        <rect x="26" y="10" width="8" height="12" fill={ribbon} />
+        <path
+          d="M30 10 C20-2 10 6 20 10 M30 10 C40-2 50 6 40 10"
+          stroke={ribbon}
+          strokeWidth="4"
+          fill="none"
+          strokeLinecap="round"
+        />
+      </svg>
+      <span
+        className={styles.giftBadge}
+        style={{ "--discount": discount } as CSSProperties}
+      >
+        <span className={styles.giftScan} />
+        <span className={styles.giftBadgeLabel}>
+          <svg viewBox="0 0 10 10">
+            <path d="M6 0 1 6h3l-1 4 5-6H5z" fill="var(--gold)" />
+          </svg>
+          Tiết kiệm
+        </span>
+        <span className={styles.giftAmount}>
+          <small>%</small>
+        </span>
+        <span className={styles.giftMeter} />
       </span>
     </div>
   );
@@ -391,92 +411,59 @@ function Gift({
 
 function StarMedallion() {
   return (
-    <div className={styles.starCard}>
-      <svg className={styles.starFace} viewBox="0 0 60 60">
-        <path d={star} fill="var(--gold)" />
-      </svg>
-      <span className={styles.medallion}>
-        <small>Noel</small>Ưu đãi
-      </span>
+    <div className={styles.star}>
+      <div className={styles.starCard}>
+        <svg className={styles.starFace} viewBox="0 0 60 60">
+          <path d={star} fill="var(--gold)" />
+        </svg>
+        <span className={styles.medallion}>
+          <span className={styles.medallionBadge}>
+            <small>Noel</small>Ưu đãi
+          </span>
+        </span>
+      </div>
     </div>
   );
 }
 
 export function GiftPattern() {
   const items = [
-    <Gift key="red-gold" box="var(--red)" ribbon="var(--gold)" discount={35} />,
+    <Gift key="red-gold" box="var(--red)" ribbon="var(--gold)" discount={30} />,
     <Ornament key="vps" color="var(--brand)" label="VPS" />,
-    <Gift key="blue-white" box="var(--brand)" ribbon="#fff" discount={45} />,
+    <Gift key="blue-white" box="var(--brand)" ribbon="#fff" discount={40} />,
     <StarMedallion key="star-top" />,
     <StarMedallion key="star-middle" />,
-    <Gift key="gold-red" box="var(--gold)" ribbon="var(--red)" discount={55} />,
+    <Gift key="gold-red" box="var(--gold)" ribbon="var(--red)" discount={45} />,
     <Ornament key="cloud" color="var(--red)" label="Cloud" />,
     <Gift
       key="navy-gold"
       box="var(--navy)"
       ribbon="var(--gold)"
-      discount={66}
+      discount={50}
     />,
     <Gift
       key="blue-gold"
       box="var(--brand)"
       ribbon="var(--gold)"
-      discount={45}
+      discount={40}
     />,
     <Ornament key="hosting" color="#e8a50f" label="Hosting" />,
     <StarMedallion key="star-bottom" />,
-    <Gift key="red-white" box="var(--red)" ribbon="#fff" discount={66} />,
+    <Gift key="red-white" box="var(--red)" ribbon="#fff" discount={50} />,
   ];
 
   return (
-    <div className={styles.pattern}>
+    <div className={styles.pattern} aria-hidden="true">
       {items.map((item, index) => (
         <div
           className={styles.patternItem}
           key={item.key}
-          style={{ "--delay": `${index * -550}ms` } as CSSProperties}
+          style={{ "--delay": `${index * 550}ms` } as CSSProperties}
         >
           {item}
         </div>
       ))}
     </div>
-  );
-}
-
-const circuitPaths = [
-  "M-8 19H29L51 37H76",
-  "M108 7H72L58 21H31",
-  "M-4 44H22L38 31H48",
-  "M0 58H35L52 70H87",
-  "M105 50H68L56 44H39",
-  "M105 64H87L72 56H58",
-  "M-5 85H20L38 74H54",
-  "M110 95H73L59 85H36",
-  "M-6 98H29L37 92H58",
-];
-
-export function Circuit({ color }: { color: string }) {
-  return (
-    <svg
-      className={styles.circuit}
-      viewBox="0 0 100 100"
-      preserveAspectRatio="none"
-      fill="none"
-      stroke={color}
-    >
-      {circuitPaths.map((path) => (
-        <path key={path} d={path} vectorEffect="non-scaling-stroke" />
-      ))}
-      {circuitPaths.slice(2, 7).map((path) => (
-        <path
-          key={path}
-          className={styles.signal}
-          d={path}
-          pathLength="100"
-          vectorEffect="non-scaling-stroke"
-        />
-      ))}
-    </svg>
   );
 }
 

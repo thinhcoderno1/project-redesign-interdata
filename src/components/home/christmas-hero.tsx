@@ -1,6 +1,6 @@
 import { FreeTrialLink } from "@/components/ui/free-trial-link";
+import { links } from "@/data/content";
 import {
-  Circuit,
   Cloud,
   Garland,
   GiftPattern,
@@ -10,6 +10,7 @@ import {
   Snow,
   Snowflakes,
 } from "./christmas-hero-art";
+import { Circuit } from "./christmas-hero-circuit";
 import { NetworkMesh } from "./christmas-hero-network";
 import styles from "./christmas-hero.module.css";
 
@@ -54,7 +55,7 @@ export function ChristmasHero() {
         className={`${styles.tile} ${styles.tree} ${styles.dotGrid}`}
         aria-hidden="true"
       >
-        <Circuit color="#5fb6ff" />
+        <Circuit color="#5fb6ff" portrait />
         <Snow />
         <ServerTree />
       </div>
@@ -98,13 +99,18 @@ export function ChristmasHero() {
         className={`${styles.tile} ${styles.flakes} ${styles.dotGrid}`}
         aria-hidden="true"
       >
-        <Circuit color="#9fe8ff" />
+        <Circuit color="#9fe8ff" portrait />
         <Snow />
         <Snowflakes />
       </div>
-      <div className={`${styles.tile} ${styles.gifts}`} aria-hidden="true">
+      <a
+        className={`${styles.tile} ${styles.gifts}`}
+        href={links.promotion}
+        aria-label="Xem ưu đãi Tiết kiệm mùa Noel – InterData"
+      >
+        <Circuit color="#2f6bff" />
         <GiftPattern />
-      </div>
+      </a>
       <div className={`${styles.tile} ${styles.ribbon}`} aria-hidden="true">
         <div className={styles.tag}>
           Merry Christmas
