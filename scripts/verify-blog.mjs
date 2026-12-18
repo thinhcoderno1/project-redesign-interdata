@@ -191,21 +191,39 @@ try {
   await expect(page.locator("article [data-blog-promotion]")).toHaveCount(
     blackFridayBannerVisibility.blog ? 1 : 0,
   );
-  const { getAmdProducts } = loadProjectModule("src/lib/vps-amd-pricing.ts");
-  const { createAmdReferencePriceLookup } = loadProjectModule(
-    "src/lib/black-friday-pricing.ts",
-  );
-  const [amdResponse, amdReferencePlans] = await Promise.all([
-    fetch("https://support.interdata.vn/packages.php?gid=108", {
-      signal: AbortSignal.timeout(15000),
-    }),
-    getAmdProducts(),
-  ]);
-  assert.ok(amdResponse.ok);
-  const { products: amdPlans } = await amdResponse.json();
-  const getAmdReferencePrices = createAmdReferencePriceLookup(amdReferencePlans);
-  const plansTitle =
+  const amdTitle =
     "VPS AMD Hyper Speed - Xung Nhịp Cao 2.9GHz Base - Firewall 40Gbps";
+  const cyberWeekTitle = "VPS Hiệu Năng Cao Cho Developer & Business";
+  const showAmd = process.env.BLOG_BEST_PLANS_CAMPAIGN === "amd-hyper-speed";
+  const plansTitle = showAmd ? amdTitle : cyberWeekTitle;
+  const hiddenPlansTitle = showAmd ? cyberWeekTitle : amdTitle;
+  const pricingResponse = await fetch(
+    `https://support.interdata.vn/packages.php?gid=${showAmd ? 108 : 87}`,
+    { signal: AbortSignal.timeout(15000) },
+  );
+  assert.ok(pricingResponse.ok);
+  const { products } = await pricingResponse.json();
+  const expectedPlans = showAmd
+    ? products
+    : products.filter(({ product_url }) =>
+        product_url.startsWith(
+          "https://support.interdata.vn/index.php?rp=/store/cyber-week-2026/",
+        ),
+      );
+  const { vpsPremiumOriginalPrices } = loadProjectModule(
+    "src/data/vps-pricing.ts",
+  );
+  let getAmdReferencePrices;
+  if (showAmd) {
+    const { getAmdProducts } = loadProjectModule("src/lib/vps-amd-pricing.ts");
+    const { createAmdReferencePriceLookup } = loadProjectModule(
+      "src/lib/black-friday-pricing.ts",
+    );
+    getAmdReferencePrices = createAmdReferencePriceLookup(await getAmdProducts());
+  }
+  await expect(
+    page.getByRole("region", { name: hiddenPlansTitle }),
+  ).toHaveCount(0);
   const plans = page.getByRole("region", { name: plansTitle });
   assert.ok(
     await plans.evaluate((section) => {
@@ -232,21 +250,33 @@ try {
   await expect(plans).toHaveCSS("border-top-color", planNameColor);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(planCards.locator("h3")).toHaveText(
-    amdPlans.map(({ name }) => name),
+    expectedPlans.map(({ name }) => name),
   );
-  for (const [index, product] of amdPlans.entries()) {
+  for (const [index, product] of expectedPlans.entries()) {
     const card = planCards.nth(index);
     await expect(card.getByRole("list", { name: "Cấu hình" })).toContainText(
-      "FIREWALL 40 Gbps",
+      showAmd ? "FIREWALL 40 Gbps" : "Intel Xeon Scalable",
     );
-    const reference = getAmdReferencePrices(product).annually;
-    assert.ok(reference, `Reference price is available for ${product.name}`);
     const referencePrice = card.locator("p > del");
-    await expect(referencePrice).toContainText(
-      `${reference.amount.toLocaleString("vi-VN")}đ / 1 năm`,
-    );
-    await expect(referencePrice).toHaveCSS("text-decoration-line", "line-through");
-    await expect(card.locator("p > del + strong")).toHaveText(
+    let originalPrice = vpsPremiumOriginalPrices[product.pid]?.annually;
+    if (getAmdReferencePrices) {
+      const reference = getAmdReferencePrices(product).annually;
+      assert.ok(reference, `Reference price is available for ${product.name}`);
+      originalPrice = `${reference.amount.toLocaleString("vi-VN")}đ`;
+    }
+    if (originalPrice) {
+      await expect(referencePrice).toContainText(`${originalPrice} / 1 năm`);
+      await expect(referencePrice).toHaveCSS(
+        "text-decoration-line",
+        "line-through",
+      );
+      if (!showAmd) {
+        await expect(referencePrice).toHaveAttribute("title", "Giá gốc VPS Premium");
+      }
+    } else {
+      await expect(referencePrice).toHaveCount(0);
+    }
+    await expect(card.locator("p > strong")).toHaveText(
       `${Number(product.pricing.VND.annually).toLocaleString("vi-VN")}đ`,
     );
     await expect(card.locator("p > span")).toHaveText("/ 1 năm");
@@ -269,7 +299,7 @@ try {
         })
         .map((card) => card.dataset.planId);
     });
-  const planIds = amdPlans.map(({ pid }) => String(pid));
+  const planIds = expectedPlans.map(({ pid }) => String(pid));
   const firstSlideIds = planIds.slice(0, 3);
   const lastSlideIds = planIds.slice(-3);
   await expect(previousSlide).toBeDisabled();
@@ -475,7 +505,7 @@ try {
     JSON.stringify({ results, accessibility: "passed", errors }, null, 2),
   );
   console.log(
-    "Blog UI: live posts, search, TOC, CTA, service UX Block removal, AMD Hyper Speed carousel, responsive layout and accessibility passed.",
+    `Blog UI: live posts, search, TOC, CTA, service UX Block removal, ${plansTitle} carousel, responsive layout and accessibility passed.`,
   );
 } finally {
   await context.close();

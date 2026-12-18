@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { ArrowRight } from "lucide-react";
 import {
   canhMeAmdGid,
   getDealProgramId,
+  ORIGINAL_PRICE_BY_PID,
   visibleDeals,
 } from "@/components/canh-me/data";
 import { CanhMePlanSpecs } from "@/components/canh-me/plan-specs";
@@ -21,9 +23,12 @@ import { BlogPlanCarousel } from "./blog-plan-carousel";
 import styles from "./blog-best-plans.module.css";
 
 const amdDeal = visibleDeals.find(({ gid }) => gid === canhMeAmdGid);
-const bestPlansHref = amdDeal
+const amdPlansHref = amdDeal
   ? `${links.promotion}#${getDealProgramId(amdDeal)}`
   : links.promotion;
+const cyberWeekGid = 87;
+const cyberWeekStore =
+  "https://support.interdata.vn/index.php?rp=/store/cyber-week-2026";
 const billingCycle = "annually";
 
 export function BlogBestPlansLoading() {
@@ -31,39 +36,63 @@ export function BlogBestPlansLoading() {
 }
 
 export async function BlogBestPlans() {
+  await connection();
+  const showAmd = process.env.BLOG_BEST_PLANS_CAMPAIGN === "amd-hyper-speed";
+  const gid = showAmd ? canhMeAmdGid : cyberWeekGid;
+  const title = showAmd
+    ? "VPS AMD Hyper Speed - Xung Nhịp Cao 2.9GHz Base - Firewall 40Gbps"
+    : "VPS Hiệu Năng Cao Cho Developer & Business";
+  const bestPlansHref = showAmd ? amdPlansHref : cyberWeekStore;
   const [pricingByGid, amdReferencePlans] = await Promise.all([
-    fetchAllGroupPricing([canhMeAmdGid]),
-    getAmdProducts().catch(() => []),
+    fetchAllGroupPricing([gid]),
+    showAmd ? getAmdProducts().catch(() => []) : [],
   ]);
-  const products = pricingByGid[canhMeAmdGid] ?? [];
-  if (!products.length)
+  const groupProducts = pricingByGid[gid] ?? [];
+  const products = showAmd
+    ? groupProducts
+    : groupProducts.filter(
+        ({ product_url }) =>
+          typeof product_url === "string" &&
+          product_url.startsWith(`${cyberWeekStore}/`),
+      );
+  if (!products.length) {
+    const fallbackLabel = showAmd
+      ? amdDeal
+        ? "Xem ưu đãi VPS AMD Gen 2 Hyper Speed"
+        : "Xem ưu đãi tại Canh Me"
+      : "Xem ưu đãi Cyber Week 2026";
     return (
       <div className={styles.fallback}>
         <Link href={bestPlansHref}>
-          {amdDeal
-            ? "Xem ưu đãi VPS AMD Gen 2 Hyper Speed"
-            : "Xem ưu đãi tại Canh Me"}{" "}
+          {fallbackLabel}{" "}
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
     );
+  }
 
-  const getAmdReferencePrices =
-    createAmdReferencePriceLookup(amdReferencePlans);
+  const getAmdReferencePrices = showAmd
+    ? createAmdReferencePriceLookup(amdReferencePlans)
+    : undefined;
 
   return (
     <section aria-labelledby="blog-best-plans-title" className={styles.section}>
       <h2 id="blog-best-plans-title" className={styles.heading}>
-        VPS AMD Hyper Speed - Xung Nhịp Cao 2.9GHz Base - Firewall 40Gbps
+        {title}
       </h2>
       <BlogPlanCarousel>
         {products.map((product) => {
           const price = formatVNDPrice(product.pricing.VND[billingCycle] ?? "");
-          const referencePrice = getAmdReferencePrices(product)[billingCycle];
-          const referenceLabel =
-            referencePrice?.source === "estimate"
+          const amdReferencePrice =
+            getAmdReferencePrices?.(product)[billingCycle];
+          const originalPrice = showAmd
+            ? amdReferencePrice && formatVnd(amdReferencePrice.amount)
+            : ORIGINAL_PRICE_BY_PID[product.pid]?.[billingCycle];
+          const originalPriceLabel = showAmd
+            ? amdReferencePrice?.source === "estimate"
               ? "Giá gốc ước tính theo VPS AMD Gen 3 và chênh lệch tài nguyên"
-              : "Giá gốc VPS AMD Gen 3";
+              : "Giá gốc VPS AMD Gen 3"
+            : "Giá gốc VPS Premium";
           return (
             <li
               key={product.pid}
@@ -77,14 +106,13 @@ export async function BlogBestPlans() {
               />
               <div className={styles.footer}>
                 <p className={styles.price}>
-                  {price && referencePrice && (
+                  {price && originalPrice && (
                     <del
                       className={styles.referencePrice}
-                      title={referenceLabel}
+                      title={originalPriceLabel}
                     >
-                      <span className="sr-only">{referenceLabel} </span>
-                      {formatVnd(referencePrice.amount)} /{" "}
-                      {PERIOD_LABEL[billingCycle]}
+                      <span className="sr-only">{originalPriceLabel} </span>
+                      {originalPrice} / {PERIOD_LABEL[billingCycle]}
                     </del>
                   )}
                   <strong>{price || "Liên hệ"}</strong>

@@ -37,7 +37,11 @@ The data check covers repeated and nested carousels, the legacy carousel, standa
 
 ## Best Plans carousel
 
-Single posts render the VPS AMD Gen 2 Hyper Speed catalog directly below the post header. The carousel shares its Portal product data, specifications, and checkout links with Canh Me. Cards list specifications in one column and show the 1-year total and checkout link. When available, the Canh Me reference price appears struck through above the checkout price. The carousel displays three cards from 1024px, two from 640px, and one on narrower screens. On mobile, the panel spans the article container and the navigation buttons sit below the card. The track supports native swipe and keyboard navigation. If the catalog is unavailable, the section links to the AMD offers on Canh Me.
+Single posts render the VPS Premium catalog from Cyber Week 2026 directly below the post header by default. The heading reads “VPS Hiệu Năng Cao Cho Developer & Business.” The carousel uses Portal data for the specifications, 1-year totals and checkout links. Each plan shows its original annual price from the shared VPS Premium price list when available. If the catalog is unavailable, the section links to the active campaign. [Cyber Week 2026 store](https://support.interdata.vn/index.php?rp=/store/cyber-week-2026)
+
+Set `BLOG_BEST_PLANS_CAMPAIGN=amd-hyper-speed` and restart the Next.js server to restore VPS AMD Gen 2 Hyper Speed. Set it to `cyber-week-2026` or unset it and restart to return to Cyber Week 2026. Both settings work with the same production build. Run `npm run test:blog` with the same campaign setting as the server under test.
+
+The AMD catalog uses Canh Me reference prices when available. The carousel displays three cards from 1024px, two from 640px, and one on narrower screens. The track supports native swipe and keyboard navigation. On mobile, the panel spans the article container and the navigation buttons sit below the card.
 
 ## Verification
 
