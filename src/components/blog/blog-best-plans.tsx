@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { canhMeAmdGid } from "@/components/canh-me/data";
+import {
+  canhMeAmdGid,
+  getDealProgramId,
+  visibleDeals,
+} from "@/components/canh-me/data";
 import { CanhMePlanSpecs } from "@/components/canh-me/plan-specs";
+import { links } from "@/data/content";
 import { formatVnd } from "@/data/vps-pricing";
 import { createAmdReferencePriceLookup } from "@/lib/black-friday-pricing";
 import {
@@ -15,7 +20,10 @@ import { getAmdProducts } from "@/lib/vps-amd-pricing";
 import { BlogPlanCarousel } from "./blog-plan-carousel";
 import styles from "./blog-best-plans.module.css";
 
-const bestPlansHref = "/canhme/#canhme-amd";
+const amdDeal = visibleDeals.find(({ gid }) => gid === canhMeAmdGid);
+const bestPlansHref = amdDeal
+  ? `${links.promotion}#${getDealProgramId(amdDeal)}`
+  : links.promotion;
 const billingCycle = "annually";
 
 export function BlogBestPlansLoading() {
@@ -32,7 +40,9 @@ export async function BlogBestPlans() {
     return (
       <div className={styles.fallback}>
         <Link href={bestPlansHref}>
-          Xem ưu đãi VPS AMD Gen 2 Hyper Speed{" "}
+          {amdDeal
+            ? "Xem ưu đãi VPS AMD Gen 2 Hyper Speed"
+            : "Xem ưu đãi tại Canh Me"}{" "}
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>

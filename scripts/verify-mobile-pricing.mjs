@@ -1,5 +1,8 @@
 import { chromium, expect } from "@playwright/test";
 import fs from "node:fs/promises";
+import { loadProjectModule } from "./load-project-typescript.mjs";
+
+const { visibleDeals } = loadProjectModule("src/components/canh-me/data.ts");
 
 const base = process.env.TEST_BASE_URL || "http://localhost:3100";
 const routes = [
@@ -80,7 +83,9 @@ try {
       const tracks = page
         .locator("[data-pricing-slider]")
         .filter({ visible: true });
-      await expect(tracks).toHaveCount(route === "/canhme/" ? 4 : 1);
+      await expect(tracks).toHaveCount(
+        route === "/canhme/" ? visibleDeals.length : 1,
+      );
       const grids = [];
       for (const track of await tracks.all()) {
         const layout = await geometry(track);

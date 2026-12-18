@@ -234,6 +234,7 @@ const deals: DealProgram[] = [
   {
     id: "canhme-amd",
     gid: canhMeAmdGid,
+    hidden: true,
     eyebrow: "VPS AMD GEN 2 HYPER SPEED",
     navigationLabel: "VPS AMD Hyper Speed",
     vpsCard: "amd",

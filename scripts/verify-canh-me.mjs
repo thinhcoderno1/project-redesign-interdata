@@ -4,7 +4,7 @@ import { chromium, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { loadProjectModule } from "./load-project-typescript.mjs";
 
-const { shouldShowBuyTwoGetOne } = loadProjectModule(
+const { canhMeAmdGid, shouldShowBuyTwoGetOne, visibleDeals } = loadProjectModule(
   "src/components/canh-me/data.ts",
 );
 const { getCanhMeSaleRelease } = loadProjectModule(
@@ -18,6 +18,8 @@ const {
   flashSale1212Visible,
 } = loadProjectModule("src/data/promotions.ts");
 
+const showAmd = visibleDeals.some(({ gid }) => gid === canhMeAmdGid);
+const showPageFlashSale = flashSale1212Visible && showAmd;
 const firstOpening = Date.parse(flashSale1212StartsAt);
 const firstClosing = Date.parse(flashSale1212FirstEndsAt);
 const secondOpening = Date.parse(flashSale1212SecondStartsAt);
@@ -43,13 +45,13 @@ const months = {
 };
 const groups = [
   {
-    gid: 108,
+    gid: canhMeAmdGid,
     periods: ["annually", "biennially", "triennially"],
     selected: 0,
   },
   { gid: 87, periods: ["annually", "biennially", "triennially"], selected: 0 },
   { gid: 96, periods: Object.keys(months), selected: 4 },
-];
+].filter(({ gid }) => showAmd || gid !== canhMeAmdGid);
 async function fetchProducts(gid) {
   const moduleQuery = gid === 96 ? "&module" : "";
   const response = await fetch(
@@ -65,7 +67,7 @@ async function fetchProducts(gid) {
 
 const [pricing, amdReferenceProducts] = await Promise.all([
   Promise.all(groups.map(({ gid }) => fetchProducts(gid))),
-  fetchProducts(67),
+  showAmd ? fetchProducts(67) : [],
 ]);
 // Each entry gives the Gen 3 PID and monthly cost of the additional resources.
 const amdReferencePlans = {
@@ -188,43 +190,50 @@ try {
   await expect(
     page.locator('#canhme-platinum-clone, a[href="#canhme-platinum-clone"]'),
   ).toHaveCount(0);
-  const amd = programs.nth(0);
-  await expect(amd).toHaveAttribute("id", "canhme-amd");
-  await expect(amd.locator(".cm-program-eyebrow")).toHaveText(
-    "VPS AMD GEN 2 HYPER SPEED",
-  );
-  await expect(page.locator('nav a[href="#canhme-amd"]')).toHaveText(
-    "VPS AMD Hyper Speed",
-  );
-  const amdIntro = amd.locator(".cm-program-intro");
-  await expect(
-    amdIntro.getByText("HIỆU NĂNG BỨT PHÁ - TỐI ƯU CHI PHÍ", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    amdIntro.getByRole("list", { name: "Điểm nổi bật" }).getByRole("listitem"),
-  ).toHaveText([
-    "AMD 2.9GHz Base",
-    "NVMe U.2 Gen 4",
-    "Firewall 40Gbps",
-    "Uptime 99.9%",
-  ]);
-  const amdGrid = amd.locator(".cm-deal-grid");
-  await expect(amdGrid).toHaveAttribute("id", "canhme-amd-pricing");
-  await expect(amdGrid.locator("article")).toHaveCount(6);
-  await expect(amdGrid.getByText(/\d+ vCPU AMD 2\.9GHz Base/)).toHaveCount(6);
-  await expect(amdGrid.locator("del.cm-original-price")).toHaveCount(6);
-  const featuredAmd = amdGrid.locator(".cm-deal-card.is-featured");
-  await expect(featuredAmd.getByRole("heading")).toHaveText("AMD Boost");
-  await expect(featuredAmd.locator(".cm-featured-label")).toHaveText(
-    "Đăng ký nhiều",
-  );
-  const amdPeriods = amd.locator(".cm-period-tabs button");
-  await expect(amdPeriods).toHaveCount(3);
-  await amdPeriods.nth(1).click();
-  await expect(
-    page.locator("#canhme-deal-87 .cm-period-tabs button").first(),
-  ).toHaveAttribute("aria-pressed", "true");
-  await amdPeriods.first().click();
+  const amd = page.locator("#canhme-amd");
+  const amdLink = page.locator('nav a[href="#canhme-amd"]');
+  if (showAmd) {
+    await expect(programs.first()).toHaveAttribute("id", "canhme-amd");
+    await expect(amd.locator(".cm-program-eyebrow")).toHaveText(
+      "VPS AMD GEN 2 HYPER SPEED",
+    );
+    await expect(amdLink).toHaveText("VPS AMD Hyper Speed");
+    const amdIntro = amd.locator(".cm-program-intro");
+    await expect(
+      amdIntro.getByText("HIỆU NĂNG BỨT PHÁ - TỐI ƯU CHI PHÍ", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      amdIntro.getByRole("list", { name: "Điểm nổi bật" }).getByRole("listitem"),
+    ).toHaveText([
+      "AMD 2.9GHz Base",
+      "NVMe U.2 Gen 4",
+      "Firewall 40Gbps",
+      "Uptime 99.9%",
+    ]);
+    const amdGrid = amd.locator(".cm-deal-grid");
+    await expect(amdGrid).toHaveAttribute("id", "canhme-amd-pricing");
+    await expect(amdGrid.locator("article")).toHaveCount(6);
+    await expect(amdGrid.getByText(/\d+ vCPU AMD 2\.9GHz Base/)).toHaveCount(6);
+    await expect(amdGrid.locator("del.cm-original-price")).toHaveCount(6);
+    const featuredAmd = amdGrid.locator(".cm-deal-card.is-featured");
+    await expect(featuredAmd.getByRole("heading")).toHaveText("AMD Boost");
+    await expect(featuredAmd.locator(".cm-featured-label")).toHaveText(
+      "Đăng ký nhiều",
+    );
+    const amdPeriods = amd.locator(".cm-period-tabs button");
+    await expect(amdPeriods).toHaveCount(3);
+    await amdPeriods.nth(1).click();
+    await expect(
+      page.locator("#canhme-deal-87 .cm-period-tabs button").first(),
+    ).toHaveAttribute("aria-pressed", "true");
+    await amdPeriods.first().click();
+    await expect(amdGrid.getByText("Đang cập nhật", { exact: true })).toHaveCount(
+      pricing[0].length,
+    );
+  } else {
+    await expect(amd).toHaveCount(0);
+    await expect(amdLink).toHaveCount(0);
+  }
   await expect(
     page.getByRole("heading", {
       name: "INTER PLATINUM SERIES 2026",
@@ -234,10 +243,7 @@ try {
   await expect(page.locator("#renewal-bonus, .cm-service-coupons")).toHaveCount(
     0,
   );
-  await expect(amdGrid.getByText("Đang cập nhật", { exact: true })).toHaveCount(
-    pricing[0].length,
-  );
-  if (flashSale1212Visible) {
+  if (showPageFlashSale) {
     const flashSale = page.locator("#flash-sale");
     await page
       .getByRole("link", { name: "Flash Sale 12.12", exact: true })
@@ -342,7 +348,7 @@ try {
         await expect(card.locator(".cm-price")).toContainText(
           `${shown.toLocaleString("vi-VN")}đ`,
         );
-        if (group.gid === 108) {
+        if (group.gid === canhMeAmdGid) {
           const [pid, monthlyUpgrade] = amdReferencePlans[product.pid];
           const basePlan = amdReferenceProducts.find(
             (plan) => plan.pid === pid,
@@ -361,7 +367,7 @@ try {
         }
         const checkout = new URL(await card.locator("a").getAttribute("href"));
         assert.equal(checkout.hostname, "support.interdata.vn");
-        if (group.gid === 108) {
+        if (group.gid === canhMeAmdGid) {
           const portal = new URL(product.product_url);
           assert.equal(checkout.pathname, portal.pathname);
           assert.equal(
@@ -444,30 +450,32 @@ try {
           .map((heading) => heading.textContent),
       );
     assert.deepEqual(wrappedTitles, [], `Plan names can wrap at ${width}`);
-    const cardSizes = await amd.locator(".cm-deal-card").evaluateAll((cards) =>
-      cards.map((card) => {
-        const box = card.getBoundingClientRect();
-        const checkout = card.querySelector("a").getBoundingClientRect();
-        return {
-          width: box.width,
-          height: box.height,
-          bottom: box.bottom - checkout.bottom,
-        };
-      }),
-    );
-    for (const dimension of ["width", "height", "bottom"]) {
-      const sizes = cardSizes.map((card) => card[dimension]);
-      assert(
-        Math.max(...sizes) - Math.min(...sizes) <= 1,
-        `AMD card ${dimension} differs at ${width}`,
+    if (showAmd) {
+      const cardSizes = await amd.locator(".cm-deal-card").evaluateAll((cards) =>
+        cards.map((card) => {
+          const box = card.getBoundingClientRect();
+          const checkout = card.querySelector("a").getBoundingClientRect();
+          return {
+            width: box.width,
+            height: box.height,
+            bottom: box.bottom - checkout.bottom,
+          };
+        }),
       );
+      for (const dimension of ["width", "height", "bottom"]) {
+        const sizes = cardSizes.map((card) => card[dimension]);
+        assert(
+          Math.max(...sizes) - Math.min(...sizes) <= 1,
+          `AMD card ${dimension} differs at ${width}`,
+        );
+      }
+      const amdTabRows = await amd
+        .locator(".cm-period-tabs button")
+        .evaluateAll(
+          (buttons) => new Set(buttons.map((button) => button.offsetTop)).size,
+        );
+      assert.equal(amdTabRows, 1, `AMD billing tabs wrap at ${width}`);
     }
-    const amdTabRows = await amd
-      .locator(".cm-period-tabs button")
-      .evaluateAll(
-        (buttons) => new Set(buttons.map((button) => button.offsetTop)).size,
-      );
-    assert.equal(amdTabRows, 1, `AMD billing tabs wrap at ${width}`);
     await page.screenshot({
       path: `${directory}/${width}.png`,
       fullPage: true,
@@ -512,7 +520,7 @@ try {
   assert(staticRelease.ok());
   const { status: staticStatus } = await staticRelease.json();
   const staticSale = staticPage.locator("#flash-sale");
-  if (flashSale1212Visible) {
+  if (showPageFlashSale) {
     await expect(staticSale.locator("time")).toHaveText(["15H"]);
     await expect(
       staticSale.getByText("Đang cập nhật", { exact: true }),
@@ -523,21 +531,25 @@ try {
   await expect(staticPage.locator(".cm-deal-card")).toHaveCount(
     pricing.flat().length,
   );
-  const firstStaticAmdCard = staticPage
-    .locator("#canhme-amd-pricing article")
-    .first();
-  await expect(firstStaticAmdCard.getByRole("heading")).toHaveText(
-    pricing[0][0].name,
-  );
-  await expect(
-    firstStaticAmdCard.getByText("Đang cập nhật", { exact: true }),
-  ).toHaveCount(staticStatus === "ended" ? 0 : 1);
-  await expect(firstStaticAmdCard.locator(".cm-price")).toContainText(
-    `${Number(pricing[0][0].pricing.VND.annually).toLocaleString("vi-VN")}\u0111`,
-  );
-  await expect(
-    firstStaticAmdCard.locator("del.cm-original-price"),
-  ).toContainText("/năm");
+  if (showAmd) {
+    const firstStaticAmdCard = staticPage
+      .locator("#canhme-amd-pricing article")
+      .first();
+    await expect(firstStaticAmdCard.getByRole("heading")).toHaveText(
+      pricing[0][0].name,
+    );
+    await expect(
+      firstStaticAmdCard.getByText("Đang cập nhật", { exact: true }),
+    ).toHaveCount(staticStatus === "ended" ? 0 : 1);
+    await expect(firstStaticAmdCard.locator(".cm-price")).toContainText(
+      `${Number(pricing[0][0].pricing.VND.annually).toLocaleString("vi-VN")}\u0111`,
+    );
+    await expect(
+      firstStaticAmdCard.locator("del.cm-original-price"),
+    ).toContainText("/năm");
+  } else {
+    await expect(staticPage.locator("#canhme-amd")).toHaveCount(0);
+  }
   const staticFaq = staticPage.locator("#cau-hoi-thuong-gap details").first();
   await staticFaq.locator("summary").click();
   await expect(staticFaq).toHaveAttribute("open", "");
@@ -581,7 +593,7 @@ try {
   const introCodes = sale.getByRole("button", { name: /^Sao chép mã/ });
   const amdCodes = amdSale.getByRole("button", { name: /^Sao chép mã/ });
   const amdPeriodsInSale = amdSale.locator(".cm-period-tabs");
-  if (flashSale1212Visible) {
+  if (showPageFlashSale) {
     await expect(sale.getByText("Đang cập nhật", { exact: true })).toHaveCount(6);
   }
   await expect(amdCodes).toHaveCount(0);
@@ -589,7 +601,7 @@ try {
 
   releaseTime = firstOpening;
   await salePage.clock.fastForward(2000);
-  if (flashSale1212Visible) {
+  if (showPageFlashSale) {
     await expect(introCodes).toHaveText([
       "V P S 6 8 - F L A S H D A Y 2 0 2 6",
       "V P S 6 0 - F L A S H D A Y 2 0 2 6",
@@ -613,42 +625,44 @@ try {
       getCanhMeSaleRelease(firstOpening).offers.fixedPrice.plans,
     ).every((plan) => !plan.code),
   );
-  for (const [term, code, benefit] of [
-    [
-      "1 năm",
-      "V P S 1 0 - I N T E R D A Y 2 0 2 6",
-      "Giảm thêm 10% + 10GB SSD",
-    ],
-    [
-      "2 năm",
-      "V P S 1 5 - I N T E R D A Y 2 0 2 6",
-      "Giảm thêm 15% + 30GB SSD",
-    ],
-    [
-      "3 năm",
+  if (showAmd) {
+    for (const [term, code, benefit] of [
+      [
+        "1 năm",
+        "V P S 1 0 - I N T E R D A Y 2 0 2 6",
+        "Giảm thêm 10% + 10GB SSD",
+      ],
+      [
+        "2 năm",
+        "V P S 1 5 - I N T E R D A Y 2 0 2 6",
+        "Giảm thêm 15% + 30GB SSD",
+      ],
+      [
+        "3 năm",
+        "V P S 2 0 - I N T E R D A Y 2 0 2 6",
+        "Giảm thêm 20% + 50GB SSD",
+      ],
+    ]) {
+      await amdPeriodsInSale
+        .getByRole("button", { name: term, exact: true })
+        .click();
+      await expect(amdCodes).toHaveText(Array(pricing[0].length).fill(code));
+      await expect(amdSale.getByText(benefit, { exact: true })).toHaveCount(
+        pricing[0].length,
+      );
+    }
+    await expect(
+      amdSale
+        .locator(".cm-deal-card > a + div button")
+        .filter({ hasText: "V P S 2 0 - I N T E R D A Y 2 0 2 6" }),
+    ).toHaveCount(pricing[0].length);
+    await amdCodes.first().click();
+    await expect(amdSale.getByText("Đã sao chép", { exact: true })).toBeVisible();
+    assert.equal(
+      await salePage.evaluate(() => navigator.clipboard.readText()),
       "V P S 2 0 - I N T E R D A Y 2 0 2 6",
-      "Giảm thêm 20% + 50GB SSD",
-    ],
-  ]) {
-    await amdPeriodsInSale
-      .getByRole("button", { name: term, exact: true })
-      .click();
-    await expect(amdCodes).toHaveText(Array(pricing[0].length).fill(code));
-    await expect(amdSale.getByText(benefit, { exact: true })).toHaveCount(
-      pricing[0].length,
     );
   }
-  await expect(
-    amdSale
-      .locator(".cm-deal-card > a + div button")
-      .filter({ hasText: "V P S 2 0 - I N T E R D A Y 2 0 2 6" }),
-  ).toHaveCount(pricing[0].length);
-  await amdCodes.first().click();
-  await expect(amdSale.getByText("Đã sao chép", { exact: true })).toBeVisible();
-  assert.equal(
-    await salePage.evaluate(() => navigator.clipboard.readText()),
-    "V P S 2 0 - I N T E R D A Y 2 0 2 6",
-  );
 
   assert.equal(
     getCanhMeSaleRelease(firstClosing - 1).offers.vps[68],
@@ -669,7 +683,7 @@ try {
   await expect(introCodes).toHaveCount(0);
   await expect(amdCodes).toHaveCount(0);
   await expect(soldOutLabels).toHaveCount(0);
-  if (flashSale1212Visible) {
+  if (showPageFlashSale) {
     for (const placeholder of [
       "Đang cập nhật",
       "?? vCPU - ?? GB RAM - ?? GB SSD",
@@ -691,7 +705,7 @@ try {
 
   releaseTime = secondOpening;
   await salePage.clock.fastForward(secondOpening - firstClosing + 500);
-  if (flashSale1212Visible) {
+  if (showPageFlashSale) {
     await expect(introCodes).toHaveText([
       "F L A S H D A Y 2 0 2 6 - V P S 6 8",
       "F L A S H D A Y 2 0 2 6 - V P S 6 0",
@@ -709,7 +723,7 @@ try {
   );
   const elapsedDuringAfternoon = 5000;
   await salePage.clock.fastForward(elapsedDuringAfternoon);
-  if (flashSale1212Visible) {
+  if (showPageFlashSale) {
     await expect(saleTimer.locator("strong")).toHaveText([
       "00",
       "00",
@@ -717,15 +731,17 @@ try {
       /^\d{2}$/,
     ]);
   }
-  for (const [term, code] of [
-    ["3 năm", "I N T E R D A Y 2 6 - V P S 2 0"],
-    ["2 năm", "I N T E R D A Y 2 6 - V P S 1 5"],
-    ["1 năm", "I N T E R D A Y 2 6 - V P S 1 0"],
-  ]) {
-    await amdPeriodsInSale
-      .getByRole("button", { name: term, exact: true })
-      .click();
-    await expect(amdCodes).toHaveText(Array(pricing[0].length).fill(code));
+  if (showAmd) {
+    for (const [term, code] of [
+      ["3 năm", "I N T E R D A Y 2 6 - V P S 2 0"],
+      ["2 năm", "I N T E R D A Y 2 6 - V P S 1 5"],
+      ["1 năm", "I N T E R D A Y 2 6 - V P S 1 0"],
+    ]) {
+      await amdPeriodsInSale
+        .getByRole("button", { name: term, exact: true })
+        .click();
+      await expect(amdCodes).toHaveText(Array(pricing[0].length).fill(code));
+    }
   }
   await expect(
     salePage
@@ -741,7 +757,7 @@ try {
   await salePage.clock.fastForward(
     closing - secondOpening - elapsedDuringAfternoon + 500,
   );
-  if (flashSale1212Visible) {
+  if (showPageFlashSale) {
     await expect(sale.getByText("Đã kết thúc", { exact: true })).toHaveCount(6);
     await expect(saleTimer).toHaveAccessibleName("Flash Sale đã kết thúc");
     await expect(saleTimer.locator("strong")).toHaveText(Array(4).fill("00"));
@@ -750,7 +766,7 @@ try {
   }
   await expect(amdSale.locator(".cm-deal-card > a + div")).toHaveCount(0);
   await expect(amdSale.locator(".cm-deal-card > a")).toHaveCount(
-    pricing[0].length,
+    showAmd ? pricing[0].length : 0,
   );
   await expect(introCodes).toHaveCount(0);
   await expect(amdCodes).toHaveCount(0);
@@ -758,7 +774,7 @@ try {
 
   assert.deepEqual(errors, []);
   console.log(
-    "Canh Me: both Flash Sale releases, clipboard, pricing and checkout, disclosures, images, 7 viewport widths, Axe and no-JavaScript pricing/FAQ passed.",
+    "Canh Me: offer visibility, pricing and checkout, disclosures, images, 7 viewport widths, Axe and no-JavaScript rendering passed.",
   );
 } finally {
   await browser.close();

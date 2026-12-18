@@ -43,26 +43,29 @@ async function Page() {
   const platinumGid = blackFridayPlatinumDeal.gid;
   const groupIds = visibleDeals.map(({ gid }) => gid);
   const showPlatinum = groupIds.includes(platinumGid);
+  const showAmd = groupIds.includes(canhMeAmdGid);
   const [pricingByGid, platinumProducts, amdReferencePlans] = await Promise.all(
     [
       fetchAllGroupPricing(groupIds.filter((gid) => gid !== platinumGid)),
       showPlatinum ? getBlackFridayProducts().catch(() => []) : [],
-      getAmdProducts().catch(() => []),
+      showAmd ? getAmdProducts().catch(() => []) : [],
     ],
   );
-  const getAmdReferencePrices =
-    createAmdReferencePriceLookup(amdReferencePlans);
-  const amdProducts = (pricingByGid[canhMeAmdGid] ?? []).map((product) => ({
-    ...product,
-    amdReferencePrices: getAmdReferencePrices(product),
-  }));
+  if (showAmd) {
+    const getAmdReferencePrices = createAmdReferencePriceLookup(amdReferencePlans);
+    pricingByGid[canhMeAmdGid] = (pricingByGid[canhMeAmdGid] ?? []).map(
+      (product) => ({
+        ...product,
+        amdReferencePrices: getAmdReferencePrices(product),
+      }),
+    );
+  }
 
   return (
     <CanhMePage
       pricingByGid={{
         ...pricingByGid,
         ...(showPlatinum ? { [platinumGid]: platinumProducts } : {}),
-        [canhMeAmdGid]: amdProducts,
       }}
     />
   );
