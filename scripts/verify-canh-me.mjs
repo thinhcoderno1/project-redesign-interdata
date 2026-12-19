@@ -147,6 +147,9 @@ try {
     await expect(bundle.locator("h2 + p")).toHaveText(
       "THÊM TÀI NGUYÊN - GIẢM CHI PHÍ",
     );
+    const consultationMessage =
+      "Tư vấn giúp tôi chương trình Mua 2 Tặng 1 - Giảm 35% định kỳ";
+    const messengerHref = `https://m.me/interdata.com.vn?text=${encodeURIComponent(consultationMessage)}`;
     for (const [service, href] of [
       ["VPS", "/thue-vps/"],
       ["CLOUD SERVER", "/cloud-server/"],
@@ -170,13 +173,10 @@ try {
       ).toBeVisible();
       await expect(
         ticket.getByRole("link", {
-          name: "GỬI TICKET ĐẾN PHÒNG KINH DOANH",
+          name: "CHAT VỚI TƯ VẤN VIÊN",
           exact: true,
         }),
-      ).toHaveAttribute(
-        "href",
-        "https://support.interdata.vn/submitticket.php",
-      );
+      ).toHaveAttribute("href", messengerHref);
       await expect(
         ticket.getByRole("button", { name: /Sao chép mã/ }),
       ).toHaveCount(0);

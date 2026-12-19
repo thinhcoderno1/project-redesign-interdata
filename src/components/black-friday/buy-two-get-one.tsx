@@ -42,7 +42,7 @@ export function BuyTwoGetOne({
   discountLabel?: string;
   giftRenewalNote?: string;
   registration?: {
-    ticket: { href: string; label: string };
+    contact: { href: string; label: string };
     planHrefs: Record<(typeof offers)[number]["id"], string>;
   };
   className?: string;
@@ -124,10 +124,10 @@ export function BuyTwoGetOne({
                   {registration && (
                     <div className={styles.offerActions}>
                       <a
-                        href={registration.ticket.href}
-                        className={styles.ticketLink}
+                        href={registration.contact.href}
+                        className={styles.contactLink}
                       >
-                        {registration.ticket.label}
+                        {registration.contact.label}
                       </a>
                       <Link
                         href={registration.planHrefs[id]}

@@ -242,7 +242,7 @@
   margin-top: auto;
   padding: 0 20px 16px;
 }
-.root .ticketLink {
+.root .contactLink {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -259,7 +259,7 @@
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-.root .ticketLink:hover {
+.root .contactLink:hover {
   background: color-mix(in srgb, var(--offer-ink) 8%, var(--offer-tint));
 }
 .root .plansLink {
@@ -341,7 +341,7 @@
   }
 }
 @container (max-width: 479px) {
-  .root .ticketLink {
+  .root .contactLink {
     padding: 5px 4px;
     font-size: clamp(11px, 3cqi, 12px);
   }

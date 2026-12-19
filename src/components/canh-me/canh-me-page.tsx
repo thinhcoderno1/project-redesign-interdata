@@ -2,6 +2,7 @@ import { Gift } from "lucide-react";
 import { BuyTwoGetOne } from "@/components/black-friday/buy-two-get-one";
 import { FaqSection } from "@/components/black-friday/faq-section";
 import { PromotionGroupsCta } from "@/components/black-friday/promotion-groups-cta";
+import { contactDetails } from "@/data/contact";
 import { links } from "@/data/content";
 import { flashSale1212Visible } from "@/data/promotions";
 import { getCanhMeSaleRelease } from "@/lib/canh-me-flash-sale";
@@ -25,6 +26,8 @@ import styles from "./canh-me.module.css";
 import theme from "./canh-me-theme.module.css";
 
 const bundleDiscount = "35%";
+const bundleConsultationMessage = `Tư vấn giúp tôi chương trình Mua 2 Tặng 1 - Giảm ${bundleDiscount} định kỳ`;
+const bundleMessengerHref = `${contactDetails.messenger}?text=${encodeURIComponent(bundleConsultationMessage)}`;
 
 export function CanhMePage({
   pricingByGid,
@@ -64,9 +67,9 @@ export function CanhMePage({
             discountLabel={`-${bundleDiscount} ĐỊNH KỲ / DỊCH VỤ`}
             giftRenewalNote={`Gia hạn giảm ${bundleDiscount} định kỳ`}
             registration={{
-              ticket: {
-                href: links.ticket,
-                label: "GỬI TICKET ĐẾN PHÒNG KINH DOANH",
+              contact: {
+                href: bundleMessengerHref,
+                label: "CHAT VỚI TƯ VẤN VIÊN",
               },
               planHrefs: { vps: links.vps, cloud: links.cloud },
             }}
