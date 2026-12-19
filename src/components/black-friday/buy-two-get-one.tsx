@@ -1,7 +1,6 @@
 import { ArrowRight, Cloud, Gift, Server } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CouponCopyButton } from "./coupon-copy-button";
 import { EyebrowBadge } from "./eyebrow-badge";
 import styles from "./buy-two-get-one.module.css";
 
@@ -42,10 +41,10 @@ export function BuyTwoGetOne({
   minimumPurchaseYears?: number;
   discountLabel?: string;
   giftRenewalNote?: string;
-  registration?: Record<
-    (typeof offers)[number]["id"],
-    { href: string; code: string }
-  >;
+  registration?: {
+    ticket: { href: string; label: string };
+    planHrefs: Record<(typeof offers)[number]["id"], string>;
+  };
   className?: string;
 }) {
   return (
@@ -70,82 +69,77 @@ export function BuyTwoGetOne({
 
           <div className={styles.offers}>
             {offers.map(
-              ({ id, service, purchaseLabel, giftLabel, icon: Icon }) => {
-                const order = registration?.[id];
-
-                return (
-                  <article
-                    key={id}
-                    className={`${styles.offer}${id === "cloud" ? ` ${styles.offerCloud}` : ""}`}
-                    aria-labelledby={`buy-two-get-one-${id}`}
-                  >
-                    <header className={styles.offerHeader}>
-                      <h3 id={`buy-two-get-one-${id}`}>
-                        <span className={styles.serviceIcon}>
-                          <Icon aria-hidden="true" />
-                        </span>
-                        {service}
-                      </h3>
-                    </header>
-                    <div className={styles.equation}>
-                      <p className={styles.term}>
-                        <span className={styles.label}>Đăng ký</span>{" "}
-                        <span
-                          className={
-                            discountLabel
-                              ? styles.discountedPurchase
-                              : undefined
-                          }
-                        >
-                          <strong className={styles.amount}>
-                            {purchaseLabel}
-                          </strong>
-                          {discountLabel && (
-                            <span className={styles.discount}>
-                              {discountLabel}
-                            </span>
-                          )}
-                        </span>
-                        <span className={styles.cycle}>
-                          Chu kỳ <strong>từ {minimumPurchaseYears} năm</strong>{" "}
-                          / dịch vụ
-                        </span>
-                      </p>
-                      <span className={styles.plus} aria-hidden="true">
-                        <ArrowRight />
+              ({ id, service, purchaseLabel, giftLabel, icon: Icon }) => (
+                <article
+                  key={id}
+                  className={`${styles.offer}${id === "cloud" ? ` ${styles.offerCloud}` : ""}`}
+                  aria-labelledby={`buy-two-get-one-${id}`}
+                >
+                  <header className={styles.offerHeader}>
+                    <h3 id={`buy-two-get-one-${id}`}>
+                      <span className={styles.serviceIcon}>
+                        <Icon aria-hidden="true" />
                       </span>
-                      <p className={`${styles.term} ${styles.reward}`}>
-                        <span className={styles.label}>Tặng thêm</span>{" "}
-                        <strong className={styles.amount}>{giftLabel}</strong>
-                        <span className={styles.cycle}>
-                          Chu kỳ <strong>1 năm</strong>
-                        </span>
-                        {giftRenewalNote && (
-                          <span className={styles.giftRenewalNote}>
-                            {giftRenewalNote}
+                      {service}
+                    </h3>
+                  </header>
+                  <div className={styles.equation}>
+                    <p className={styles.term}>
+                      <span className={styles.label}>Đăng ký</span>{" "}
+                      <span
+                        className={
+                          discountLabel ? styles.discountedPurchase : undefined
+                        }
+                      >
+                        <strong className={styles.amount}>
+                          {purchaseLabel}
+                        </strong>
+                        {discountLabel && (
+                          <span className={styles.discount}>
+                            {discountLabel}
                           </span>
                         )}
-                      </p>
+                      </span>
+                      <span className={styles.cycle}>
+                        Chu kỳ <strong>từ {minimumPurchaseYears} năm</strong> /
+                        dịch vụ
+                      </span>
+                    </p>
+                    <span className={styles.plus} aria-hidden="true">
+                      <ArrowRight />
+                    </span>
+                    <p className={`${styles.term} ${styles.reward}`}>
+                      <span className={styles.label}>Tặng thêm</span>{" "}
+                      <strong className={styles.amount}>{giftLabel}</strong>
+                      <span className={styles.cycle}>
+                        Chu kỳ <strong>1 năm</strong>
+                      </span>
+                      {giftRenewalNote && (
+                        <span className={styles.giftRenewalNote}>
+                          {giftRenewalNote}
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                  {registration && (
+                    <div className={styles.offerActions}>
+                      <a
+                        href={registration.ticket.href}
+                        className={styles.ticketLink}
+                      >
+                        {registration.ticket.label}
+                      </a>
+                      <Link
+                        href={registration.planHrefs[id]}
+                        className={`button primary ${styles.plansLink}`}
+                      >
+                        <span>XEM PLANS {service}</span>
+                        <ArrowRight size={16} aria-hidden="true" />
+                      </Link>
                     </div>
-                    {order && (
-                      <div className={styles.offerActions}>
-                        <CouponCopyButton
-                          code={order.code}
-                          label={service}
-                          className={styles.copyCoupon}
-                        />
-                        <Link
-                          href={order.href}
-                          className={`button primary ${styles.plansLink}`}
-                        >
-                          <span>XEM PLANS {service}</span>
-                          <ArrowRight size={16} aria-hidden="true" />
-                        </Link>
-                      </div>
-                    )}
-                  </article>
-                );
-              },
+                  )}
+                </article>
+              ),
             )}
           </div>
         </div>

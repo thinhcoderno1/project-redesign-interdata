@@ -242,22 +242,25 @@
   margin-top: auto;
   padding: 0 20px 16px;
 }
-.root .copyCoupon {
+.root .ticketLink {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: center;
   min-height: 44px;
-  height: 100%;
   padding: 6px 10px;
-  border: 1px dashed var(--offer-ink);
+  border: 1px solid var(--offer-ink);
   border-radius: 8px;
   background: var(--offer-tint);
   color: var(--offer-ink);
   font-size: clamp(12px, 1.5cqi, 14px);
   font-weight: 800;
-  text-align: start;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
   overflow-wrap: anywhere;
+}
+.root .ticketLink:hover {
+  background: color-mix(in srgb, var(--offer-ink) 8%, var(--offer-tint));
 }
 .root .plansLink {
   width: 100%;
@@ -338,13 +341,9 @@
   }
 }
 @container (max-width: 479px) {
-  .root .copyCoupon {
-    flex-direction: column;
-    justify-content: center;
-    gap: 2px;
+  .root .ticketLink {
     padding: 5px 4px;
     font-size: clamp(11px, 3cqi, 12px);
-    text-align: center;
   }
   .root .plansLink {
     padding-inline: 4px;

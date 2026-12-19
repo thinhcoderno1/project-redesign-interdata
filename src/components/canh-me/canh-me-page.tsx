@@ -64,8 +64,11 @@ export function CanhMePage({
             discountLabel={`-${bundleDiscount} ĐỊNH KỲ / DỊCH VỤ`}
             giftRenewalNote={`Gia hạn giảm ${bundleDiscount} định kỳ`}
             registration={{
-              vps: { href: links.vps, code: "DOUBLEDEAL35-VPS" },
-              cloud: { href: links.cloud, code: "DOUBLEDEAL35-CLOUD" },
+              ticket: {
+                href: links.ticket,
+                label: "GỬI TICKET ĐẾN PHÒNG KINH DOANH",
+              },
+              planHrefs: { vps: links.vps, cloud: links.cloud },
             }}
             className={theme.bundleOffer}
             description="THÊM TÀI NGUYÊN - GIẢM CHI PHÍ"

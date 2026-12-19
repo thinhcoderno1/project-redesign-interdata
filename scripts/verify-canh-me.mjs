@@ -147,9 +147,9 @@ try {
     await expect(bundle.locator("h2 + p")).toHaveText(
       "THÊM TÀI NGUYÊN - GIẢM CHI PHÍ",
     );
-    for (const [service, href, code] of [
-      ["VPS", "/thue-vps/", "DOUBLEDEAL35-VPS"],
-      ["CLOUD SERVER", "/cloud-server/", "DOUBLEDEAL35-CLOUD"],
+    for (const [service, href] of [
+      ["VPS", "/thue-vps/"],
+      ["CLOUD SERVER", "/cloud-server/"],
     ]) {
       const ticket = bundle.getByRole("article", {
         name: service,
@@ -169,11 +169,17 @@ try {
         ticket.getByText("Gia hạn giảm 35% định kỳ", { exact: true }),
       ).toBeVisible();
       await expect(
-        ticket.getByRole("button", {
-          name: `Sao chép mã ${service}: ${code}`,
+        ticket.getByRole("link", {
+          name: "GỬI TICKET ĐẾN PHÒNG KINH DOANH",
           exact: true,
         }),
-      ).toHaveText(code);
+      ).toHaveAttribute(
+        "href",
+        "https://support.interdata.vn/submitticket.php",
+      );
+      await expect(
+        ticket.getByRole("button", { name: /Sao chép mã/ }),
+      ).toHaveCount(0);
       await expect(
         ticket.getByRole("link", { name: `XEM PLANS ${service}`, exact: true }),
       ).toHaveAttribute("href", href);
