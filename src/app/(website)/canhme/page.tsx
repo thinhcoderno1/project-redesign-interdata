@@ -23,11 +23,11 @@ export const metadata: Metadata = {
   openGraph: {
     images: [
       {
-        url: "/images/canh-me/vps-premium.jpg",
+        url: "/images/canh-me/banner-tri-an-cuoi-nam-2026.jpg",
         width: 1200,
         height: 630,
         type: "image/jpeg",
-        alt: "VPS Premium của InterData",
+        alt: "Tri ân cuối năm 2026 của InterData",
       },
     ],
     title: "Canh Me - Khuyến Mãi, Siêu Ưu Đãi VPS & Cloud Server",

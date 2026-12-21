@@ -146,7 +146,7 @@ for (const path of [
       : "/images/og/interdata.png";
     const expectedImage =
       path === "/canhme/"
-        ? "/images/canh-me/vps-premium.jpg"
+        ? "/images/canh-me/banner-tri-an-cuoi-nam-2026.jpg"
         : defaultImage;
     assert.deepEqual(
       metadata.ogImages,
