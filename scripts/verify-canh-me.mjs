@@ -4,9 +4,12 @@ import { chromium, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { loadProjectModule } from "./load-project-typescript.mjs";
 
-const { canhMeAmdGid, shouldShowBuyTwoGetOne, visibleDeals } = loadProjectModule(
-  "src/components/canh-me/data.ts",
-);
+const {
+  canhMeAmdGid,
+  canhMePlatinumPerformanceGid,
+  shouldShowBuyTwoGetOne,
+  visibleDeals,
+} = loadProjectModule("src/components/canh-me/data.ts");
 const { getCanhMeSaleRelease } = loadProjectModule(
   "src/lib/canh-me-flash-sale.ts",
 );
@@ -46,6 +49,11 @@ const months = {
 const groups = [
   {
     gid: canhMeAmdGid,
+    periods: ["annually", "biennially", "triennially"],
+    selected: 0,
+  },
+  {
+    gid: canhMePlatinumPerformanceGid,
     periods: ["annually", "biennially", "triennially"],
     selected: 0,
   },
@@ -198,6 +206,17 @@ try {
   await expect(
     page.locator('#canhme-platinum-clone, a[href="#canhme-platinum-clone"]'),
   ).toHaveCount(0);
+  const platinum = page.locator("#canhme-platinum-performance-2026");
+  await expect(platinum.locator(".cm-program-eyebrow")).toHaveText(
+    "PLATINUM PERFORMANCE 2026",
+  );
+  await expect(
+    page.locator("#canhme-platinum-performance-2026 + #canhme-deal-96"),
+  ).toBeVisible();
+  await expect(
+    page.locator('nav a[href="#canhme-platinum-performance-2026"]'),
+  ).toHaveText("VPS Platinum Performance");
+  await expect(platinum.locator(".cm-deal-card")).toHaveCount(4);
   const amd = page.locator("#canhme-amd");
   const amdLink = page.locator('nav a[href="#canhme-amd"]');
   if (showAmd) {
@@ -375,7 +394,10 @@ try {
         }
         const checkout = new URL(await card.locator("a").getAttribute("href"));
         assert.equal(checkout.hostname, "support.interdata.vn");
-        if (group.gid === canhMeAmdGid) {
+        if (
+          group.gid === canhMeAmdGid ||
+          group.gid === canhMePlatinumPerformanceGid
+        ) {
           const portal = new URL(product.product_url);
           assert.equal(checkout.pathname, portal.pathname);
           assert.equal(
@@ -390,6 +412,21 @@ try {
           await expect(card.locator(".cm-price-summary")).toContainText(
             `${total.toLocaleString("vi-VN")}đ`,
           );
+      }
+    }
+    if (group.gid === canhMePlatinumPerformanceGid) {
+      await expect(program.locator(".cm-deal-toggle")).toHaveCount(0);
+      for (const [index, product] of groupPricing.entries()) {
+        const card = program.locator(".cm-deal-card").nth(index);
+        const specs = product.description
+          .replace(/<br\s*\/?\s*>/gi, "\n")
+          .replace(/<[^>]+>/g, "")
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean);
+        await expect(
+          card.getByRole("list", { name: "Cấu hình" }).getByRole("listitem"),
+        ).toHaveText(specs);
       }
     }
     const disclosure = program.locator(".cm-deal-toggle").first();
@@ -434,6 +471,16 @@ try {
   for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.evaluate(() => document.fonts.ready);
+    if (width >= 1024) {
+      const { rows, columns } = await platinum
+        .locator(".cm-deal-card")
+        .evaluateAll((cards) => ({
+          rows: new Set(cards.map((card) => card.offsetTop)).size,
+          columns: new Set(cards.map((card) => card.offsetLeft)).size,
+        }));
+      assert.equal(rows, 1, `Platinum Performance row count at ${width}`);
+      assert.equal(columns, 4, `Platinum Performance column count at ${width}`);
+    }
     assert(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

@@ -255,7 +255,7 @@ function DealCard({
   period: string;
   billingSummary?: string;
   isExpanded: boolean;
-  onToggle: () => void;
+  onToggle?: () => void;
   vpsCard?: {
     variant: VpsPlanStyle;
     campaignProduct?: BlackFridayProduct;
@@ -263,7 +263,9 @@ function DealCard({
     coupon?: ReactNode;
   };
 }) {
-  const collapsedSpecCount = getCollapsedSpecCount(specs);
+  const collapsedSpecCount = onToggle
+    ? getCollapsedSpecCount(specs)
+    : specs.length;
   const visibleSpecs = isExpanded ? specs : specs.slice(0, collapsedSpecCount);
   const hasDetails = specs.length > collapsedSpecCount;
 
@@ -554,7 +556,11 @@ export default function HotDeals({
                         featuredLabel={program.featuredLabel}
                         period={periodSuffix}
                         isExpanded={expandedCards[toggleKey] ?? false}
-                        onToggle={() => toggleCard(toggleKey)}
+                        onToggle={
+                          program.showFullSpecs
+                            ? undefined
+                            : () => toggleCard(toggleKey)
+                        }
                         vpsCard={
                           program.vpsCard
                             ? {
