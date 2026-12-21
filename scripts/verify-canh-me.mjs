@@ -49,7 +49,6 @@ const groups = [
     periods: ["annually", "biennially", "triennially"],
     selected: 0,
   },
-  { gid: 87, periods: ["annually", "biennially", "triennially"], selected: 0 },
   { gid: 96, periods: Object.keys(months), selected: 4 },
 ].filter(({ gid }) => showAmd || gid !== canhMeAmdGid);
 async function fetchProducts(gid) {
@@ -191,6 +190,9 @@ try {
   const programs = page.locator(".cm-deal-program");
   await expect(programs).toHaveCount(groups.length);
   await expect(
+    page.locator('#canhme-deal-87, a[href="#canhme-deal-87"]'),
+  ).toHaveCount(0);
+  await expect(
     page.locator('#canhme-deal-89, a[href="#canhme-deal-89"]'),
   ).toHaveCount(0);
   await expect(
@@ -230,7 +232,7 @@ try {
     await expect(amdPeriods).toHaveCount(3);
     await amdPeriods.nth(1).click();
     await expect(
-      page.locator("#canhme-deal-87 .cm-period-tabs button").first(),
+      page.locator("#canhme-deal-96 .cm-period-tabs button").nth(4),
     ).toHaveAttribute("aria-pressed", "true");
     await amdPeriods.first().click();
     await expect(amdGrid.getByText("Đang cập nhật", { exact: true })).toHaveCount(
@@ -397,10 +399,12 @@ try {
       await disclosure.click();
       await expect(disclosure).toHaveAttribute("aria-expanded", "false");
     }
-    const otherProgram = programs.nth(index === 0 ? 1 : 0);
     await program.locator(".cm-program-pricing-toggle").click();
     await expect(program.locator(".cm-deal-grid")).toHaveCount(0);
-    await expect(otherProgram.locator(".cm-deal-grid")).toBeVisible();
+    if (groups.length > 1) {
+      const otherProgram = programs.nth(index === 0 ? 1 : 0);
+      await expect(otherProgram.locator(".cm-deal-grid")).toBeVisible();
+    }
     await program.locator(".cm-program-pricing-toggle").click();
     await expect(program.locator(".cm-deal-grid")).toHaveCount(1);
   }
@@ -749,12 +753,6 @@ try {
       await expect(amdCodes).toHaveText(Array(pricing[0].length).fill(code));
     }
   }
-  await expect(
-    salePage
-      .locator("#canhme-deal-87")
-      .getByRole("button", { name: /^Sao chép mã/ }),
-  ).toHaveCount(0);
-
   assert.equal(
     getCanhMeSaleRelease(closing - 1).offers.vps[68],
     "FLASHDAY2026-VPS68",

@@ -360,6 +360,7 @@ const deals: DealProgram[] = [
   },
   {
     gid: 87,
+    hidden: true,
     pricingPeriods: ["annually", "biennially", "triennially"],
     featuredIndex: 1,
     eyebrow: "VPS Hiệu Năng Cao Cho Developer & Business",
