@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { GoogleTagManager } from "@/components/analytics/google-tag-manager";
+import { ChristmasMinigamePopup } from "@/components/layout/christmas-minigame-popup";
 import { FloatingContact } from "@/components/layout/floating-contact";
 import { defaultSocialImage } from "@/lib/social-image";
 import "./fonts.css";
@@ -35,6 +36,7 @@ export default function RootLayout({
         <GoogleTagManager />
         {children}
         <FloatingContact />
+        <ChristmasMinigamePopup />
       </body>
     </html>
   );
