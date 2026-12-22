@@ -5,6 +5,8 @@ import { vpsPremiumOriginalPrices } from "@/data/vps-pricing";
 const buyTwoGetOneStartsAt = Date.parse("2026-12-07T10:00:00+07:00");
 const yearEndOfferStartsAt = Date.parse("2026-12-21T00:00:00+07:00");
 export const yearEndOfferId = "tri-an-cuoi-nam-2026";
+export const yearEndSignupId = "uu-dai-dang-ky-moi";
+export const yearEndRenewalId = "uu-dai-khi-gia-han";
 export const yearEndOfferEndsAt = Date.parse("2026-12-30T00:00:00+07:00");
 
 export function shouldShowBuyTwoGetOne(now = Date.now()) {

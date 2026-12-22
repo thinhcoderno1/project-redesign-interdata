@@ -44,12 +44,20 @@ export function CanhMeSectionNav({
   useEffect(() => {
     if (!sectionLinks.length) return;
 
+    const intersecting = new Map<Element, IntersectionObserverEntry>();
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]) setActiveSection(visible[0].target.id);
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) intersecting.set(entry.target, entry);
+          else intersecting.delete(entry.target);
+        });
+        // Prefer the topmost section in the band so short blocks
+        // (e.g. "Ưu đãi đăng ký mới") stay active over the ones below them.
+        const topmost = [...intersecting.keys()].sort(
+          (a, b) =>
+            a.getBoundingClientRect().top - b.getBoundingClientRect().top,
+        )[0];
+        if (topmost) setActiveSection(topmost.id);
       },
       { rootMargin: "-20% 0px -40% 0px", threshold: [0, 0.2, 0.5] },
     );

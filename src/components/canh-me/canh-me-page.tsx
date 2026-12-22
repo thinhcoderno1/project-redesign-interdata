@@ -21,7 +21,8 @@ import {
   shouldShowBuyTwoGetOne,
   shouldShowYearEndOffer,
   visibleDeals,
-  yearEndOfferId,
+  yearEndRenewalId,
+  yearEndSignupId,
 } from "./data";
 import styles from "./canh-me.module.css";
 import theme from "./canh-me-theme.module.css";
@@ -66,13 +67,13 @@ export function CanhMePage({
               ? [
                   {
                     id: "uu-dai-50",
-                    targetId: yearEndOfferId,
+                    targetId: yearEndSignupId,
                     label: "ƯU ĐÃI 50%",
                     badge: { label: "Mới", tone: "new" as const },
                   },
                   {
                     id: "uu-dai-gia-han",
-                    targetId: yearEndOfferId,
+                    targetId: yearEndRenewalId,
                     label: "ƯU ĐÃI GIA HẠN",
                     badge: { label: "Mới", tone: "new" as const },
                   },

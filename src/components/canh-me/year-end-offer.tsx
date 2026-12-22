@@ -4,7 +4,12 @@ import type { CSSProperties } from "react";
 import { contactDetails } from "@/data/contact";
 import { links } from "@/data/content";
 import theme from "./canh-me-theme.module.css";
-import { yearEndOfferEndsAt, yearEndOfferId } from "./data";
+import {
+  yearEndOfferEndsAt,
+  yearEndOfferId,
+  yearEndRenewalId,
+  yearEndSignupId,
+} from "./data";
 import { YearEndCouponCopy } from "./year-end-coupon-copy";
 import { YearEndOfferCountdown } from "./year-end-offer-countdown";
 import styles from "./year-end-offer.module.css";
@@ -49,7 +54,7 @@ export function YearEndOffer() {
         <YearEndOfferCountdown endsAt={yearEndOfferEndsAt} />
       </header>
 
-      <div className={styles.signup}>
+      <div id={yearEndSignupId} className={styles.signup}>
         <div className={styles.blockHead}>
           <div className={styles.blockIntro}>
             <h3>Ưu đãi đăng ký mới</h3>
@@ -98,7 +103,7 @@ export function YearEndOffer() {
         </div>
       </div>
 
-      <div className={styles.renewal}>
+      <div id={yearEndRenewalId} className={styles.renewal}>
         <div className={styles.blockHead}>
           <div className={`${styles.blockIntro} ${styles.renewalIntro}`}>
             <h3>Ưu đãi khi gia hạn</h3>
