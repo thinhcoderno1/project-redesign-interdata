@@ -85,16 +85,28 @@ const amdReferencePlans = {
   598: [377, 520_000],
   599: [378, 1_560_000],
 };
-const amdPeriodSuffixes = {
+const yearlyPeriodSuffixes = {
   annually: "/năm",
   biennially: "/2 năm",
   triennially: "/3 năm",
 };
+const platinumOriginalPrices = {
+  "PLATINUM BASE": ["2.853.600", "5.416.800", "7.689.600"],
+  "PLATINUM PRO": ["8.476.800", "16.118.400", "22.924.800"],
+  "PLATINUM ULTRA": ["17.232.000", "32.976.000", "47.232.000"],
+  "PLATINUM TURBO": ["33.997.100", "64.594.600", "91.792.300"],
+};
+
+function dismissChristmasMinigame() {
+  sessionStorage.setItem("interdata:christmas-minigame-2026:dismissed", "1");
+}
+
 try {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
   });
   const page = await context.newPage();
+  await page.addInitScript(dismissChristmasMinigame);
   await page.clock.setFixedTime(new Date(upcomingTime));
   await page.route(saleEndpoint, (route) =>
     route.fulfill({ json: getCanhMeSaleRelease(upcomingTime) }),
@@ -385,7 +397,18 @@ try {
             monthlyUpgrade * months[cycle];
           const originalPrice = card.locator("del.cm-original-price");
           await expect(originalPrice).toContainText(
-            `${reference.toLocaleString("vi-VN")}đ ${amdPeriodSuffixes[cycle]}`,
+            `${reference.toLocaleString("vi-VN")}đ ${yearlyPeriodSuffixes[cycle]}`,
+          );
+          await expect(originalPrice).toHaveCSS(
+            "text-decoration-line",
+            "line-through",
+          );
+        }
+        if (group.gid === canhMePlatinumPerformanceGid) {
+          const reference = platinumOriginalPrices[product.name][cycleIndex];
+          const originalPrice = card.locator("del.cm-original-price");
+          await expect(originalPrice).toHaveText(
+            `${reference} đ ${yearlyPeriodSuffixes[cycle]}`,
           );
           await expect(originalPrice).toHaveCSS(
             "text-decoration-line",
@@ -618,6 +641,7 @@ try {
     permissions: ["clipboard-read", "clipboard-write"],
   });
   const salePage = await saleContext.newPage();
+  await salePage.addInitScript(dismissChristmasMinigame);
   salePage.on("pageerror", (error) => errors.push(error.message));
   await salePage.clock.install({ time: new Date(closing + 1000) });
   let releaseTime = firstOpening - 1500;

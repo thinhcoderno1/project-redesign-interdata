@@ -176,6 +176,26 @@ export const ORIGINAL_PRICE_BY_PID: Record<
     biennially: "28.776.000 \u0111",
     triennially: "40.932.000 \u0111",
   },
+  600: {
+    annually: "2.853.600 \u0111",
+    biennially: "5.416.800 \u0111",
+    triennially: "7.689.600 \u0111",
+  },
+  601: {
+    annually: "8.476.800 \u0111",
+    biennially: "16.118.400 \u0111",
+    triennially: "22.924.800 \u0111",
+  },
+  602: {
+    annually: "17.232.000 \u0111",
+    biennially: "32.976.000 \u0111",
+    triennially: "47.232.000 \u0111",
+  },
+  603: {
+    annually: "33.997.100 \u0111",
+    biennially: "64.594.600 \u0111",
+    triennially: "91.792.300 \u0111",
+  },
 };
 
 export const blackFridayPlatinumDeal: DealProgram = {
@@ -288,6 +308,8 @@ const deals: DealProgram[] = [
     gridColumns: 4,
     pricingPeriods: ["annually", "biennially", "triennially"],
     checkoutWithProductUrl: true,
+    featuredPid: 601,
+    featuredLabel: "Đăng ký nhiều",
     title: "VPS HIỆU SUẤT CAO - TIẾT KIỆM ĐẾN 68%",
     description: {
       highlights: [
