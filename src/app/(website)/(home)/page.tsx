@@ -5,9 +5,11 @@ import {
   BlackFridayCampaign,
   getBlackFridayMetadata,
 } from "@/components/black-friday/black-friday-campaign";
+import { ChristmasMinigamePopup } from "@/components/home/christmas-minigame-popup";
 import { HomePage } from "@/components/home/home-page";
 import { PageSchema } from "@/components/seo/page-schema";
 import { isHomepageCampaignActive } from "@/data/page-availability";
+import { christmasMinigameEndsAt } from "@/data/promotions";
 
 export const revalidate = 300;
 
@@ -20,7 +22,11 @@ const homepageMetadata: Metadata = {
 
 const getHomepageCampaignState = cache(async () => {
   await connection();
-  return isHomepageCampaignActive(Date.now());
+  const now = Date.now();
+  return {
+    blackFridayActive: isHomepageCampaignActive(now),
+    christmasMinigameActive: now < christmasMinigameEndsAt,
+  };
 });
 
 function getHomepageMetadata(campaignActive: boolean): Metadata {
@@ -30,16 +36,21 @@ function getHomepageMetadata(campaignActive: boolean): Metadata {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  return getHomepageMetadata(await getHomepageCampaignState());
+  const { blackFridayActive } = await getHomepageCampaignState();
+  return getHomepageMetadata(blackFridayActive);
 }
 
 export default async function Homepage() {
-  const campaignActive = await getHomepageCampaignState();
+  const { blackFridayActive, christmasMinigameActive } =
+    await getHomepageCampaignState();
 
   return (
     <>
-      {campaignActive ? <BlackFridayCampaign onHomepage /> : <HomePage />}
-      <PageSchema path="/" metadata={getHomepageMetadata(campaignActive)} />
+      {blackFridayActive ? <BlackFridayCampaign onHomepage /> : <HomePage />}
+      {!blackFridayActive && christmasMinigameActive && (
+        <ChristmasMinigamePopup />
+      )}
+      <PageSchema path="/" metadata={getHomepageMetadata(blackFridayActive)} />
     </>
   );
 }

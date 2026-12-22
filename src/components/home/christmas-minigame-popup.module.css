@@ -1,0 +1,508 @@
+.dialog {
+  --snow: #f7fbff;
+  --snow-base: #e9f2fc;
+  --navy: #14275d;
+  --gold: #ffcf58;
+  position: fixed;
+  inset: 0;
+  width: min(calc(100% - 24px), 840px);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: #152e50;
+  background: var(--snow);
+  border: 1px solid #c7dcf7;
+  border-radius: 24px;
+  box-shadow: 0 24px 80px rgb(6 22 65 / 48%);
+}
+
+.dialog::backdrop {
+  background: rgb(9 23 51 / 70%);
+  backdrop-filter: blur(4px);
+}
+
+:global(html):has(.dialog[open]) {
+  overflow: hidden;
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  max-height: calc(100dvh - 26px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  padding: 38px clamp(20px, 3.4vw, 36px) 66px;
+  color: #fff;
+  background:
+    url("/images/promotion/christmas-minigame-snow.webp") left top / 100% auto
+      no-repeat,
+    radial-gradient(ellipse at 94% 18%, #2865dc, transparent 62%),
+    linear-gradient(155deg, #0036c4, #1248ce 88%);
+}
+
+.hero::before,
+.hero::after {
+  position: absolute;
+  z-index: -1;
+  width: 128%;
+  height: 62px;
+  content: "";
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero::before {
+  right: -34%;
+  bottom: -34px;
+  background: #b7d8f4;
+  transform: rotate(-12deg);
+}
+
+.hero::after {
+  left: -22%;
+  bottom: -38px;
+  background: linear-gradient(180deg, #fff, #d9ebfb);
+  box-shadow: 0 -9px 0 rgb(219 239 255 / 66%);
+  transform: rotate(7deg);
+}
+
+.heroContent {
+  min-width: 0;
+}
+
+.campaign,
+.deadline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.campaign {
+  color: #ffe08a;
+}
+
+.title {
+  margin-top: 14px;
+  font-size: clamp(1.25rem, 3.35vw, 1.6875rem);
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.title span {
+  display: block;
+}
+
+.title span:last-child {
+  color: #ffdf72;
+}
+
+.schedule {
+  width: min(100%, 272px);
+  margin-top: 24px;
+}
+
+.deadline {
+  margin-bottom: 10px;
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.deadline svg,
+.campaign svg {
+  flex: none;
+  color: #ffe08a;
+}
+
+.timer {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.timeUnit {
+  display: grid;
+  gap: 4px;
+  padding: 9px 2px 8px;
+  color: var(--navy);
+  background: #fff;
+  border: 1px solid #c5dcfa;
+  border-radius: 9px;
+  font-size: 0.625rem;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.timeUnit strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.availability {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+  padding: 6px 8px;
+  color: #ffe08a;
+  background: rgb(255 207 88 / 8%);
+  border: 1px solid rgb(255 207 88 / 62%);
+  border-radius: 7px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.availability svg {
+  flex: none;
+}
+
+.rewards {
+  container-type: inline-size;
+  min-width: 0;
+  padding: 26px clamp(16px, 3vw, 28px);
+  background: linear-gradient(var(--snow), var(--snow-base));
+}
+
+.rewardsTitle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 42px 15px 0;
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+}
+
+.giftIcon {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  color: #fff;
+  background: #a5354e;
+  border-radius: 9px;
+}
+
+.prizes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.prize {
+  --prize-light: #2c64a0;
+  --prize-dark: #172f60;
+  --prize-edge: #5b8dc0;
+  --prize-ink: #fff;
+  --prize-detail: #e4ecff;
+  --prize-highlight: #c7f0ff;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 11px;
+  color: var(--prize-ink);
+  background: linear-gradient(
+    145deg,
+    var(--prize-light),
+    var(--prize-dark) 86%
+  );
+  border: 1px solid var(--prize-edge);
+  border-radius: 12px;
+  box-shadow: 0 5px 12px rgb(31 67 114 / 12%);
+}
+
+.prize[data-tone="pine"] {
+  --prize-light: #18705c;
+  --prize-dark: #0c433c;
+  --prize-edge: #4d9d88;
+  --prize-detail: #e5f9ec;
+  --prize-highlight: #d0f8be;
+}
+
+.prize[data-tone="berry"] {
+  --prize-light: #a5354e;
+  --prize-dark: #70213d;
+  --prize-edge: #c57381;
+  --prize-detail: #ffedf1;
+  --prize-highlight: #ffe1a5;
+}
+
+.prize[data-tone="gold"] {
+  --prize-light: #ffe5a6;
+  --prize-dark: #eeb34f;
+  --prize-edge: #ffe2a1;
+  --prize-ink: #3e2713;
+  --prize-highlight: #641f29;
+}
+
+.ornament {
+  position: absolute;
+  z-index: -1;
+  top: -13px;
+  right: -15px;
+  width: 81px;
+  height: 81px;
+  opacity: 0.13;
+  transform: rotate(16deg);
+  stroke-width: 1.2;
+}
+
+.prizeInfo {
+  display: grid;
+  gap: 5px;
+}
+
+.prizeHeading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.prizeHeading svg {
+  flex: none;
+  color: var(--prize-highlight);
+}
+
+.specs {
+  color: var(--prize-detail);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.rewardValue {
+  margin-top: auto;
+  color: var(--prize-highlight);
+  font-size: clamp(0.875rem, 2.4vw, 1.125rem);
+  line-height: 1.15;
+}
+
+.cta {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-top: 15px;
+  padding: 8px 12px;
+  color: var(--navy);
+  background: var(--gold);
+  border: 1px solid #e5a735;
+  border-radius: 10px;
+  box-shadow: inset 0 -2px rgb(115 62 0 / 20%);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.cta:hover {
+  background: #ffe08a;
+}
+
+.close {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  color: var(--navy);
+  background: var(--snow);
+  border: 1px solid #c2d4e8;
+  border-radius: 50%;
+}
+
+.close:hover {
+  background: #e3effc;
+}
+
+.close:focus-visible {
+  outline-width: 2px;
+  outline-offset: 2px;
+}
+
+@container (width < 24.5rem) {
+  .prizes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prize {
+    flex-flow: row wrap;
+    justify-content: space-between;
+    align-items: center;
+    column-gap: 12px;
+  }
+
+  .rewardValue {
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .dialog {
+    width: min(calc(100% - 48px), 960px);
+  }
+
+  .content {
+    max-height: calc(100dvh - clamp(26px, 5vh, 50px));
+  }
+
+  .hero {
+    padding: 44px clamp(30px, 4vw, 42px) 72px;
+  }
+
+  .title {
+    font-size: clamp(1.75rem, 3.05vw, 1.9375rem);
+  }
+
+  .schedule {
+    width: min(100%, 304px);
+  }
+
+  .deadline {
+    font-size: 0.8125rem;
+  }
+
+  .timer {
+    gap: 8px;
+  }
+
+  .timeUnit {
+    padding: 11px 2px 9px;
+    font-size: 0.6875rem;
+  }
+
+  .timeUnit strong {
+    font-size: 1.4375rem;
+  }
+
+  .availability {
+    font-size: 0.75rem;
+  }
+
+  .rewards {
+    display: flex;
+    flex-direction: column;
+    padding: 32px;
+  }
+
+  .rewardsTitle {
+    margin-bottom: 16px;
+    font-size: 1.375rem;
+  }
+
+  .prizes {
+    flex: 1;
+    gap: 12px;
+  }
+
+  .prize {
+    gap: 7px;
+    padding: 14px;
+  }
+
+  .prizeHeading {
+    font-size: 1rem;
+  }
+
+  .specs {
+    font-size: 0.75rem;
+  }
+
+  .rewardValue {
+    font-size: 1.25rem;
+  }
+
+  .cta {
+    min-height: 52px;
+    margin-top: 16px;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero {
+    padding: 30px 18px 33px;
+    background-size:
+      380px auto,
+      auto,
+      auto;
+  }
+
+  .hero::before {
+    bottom: -53px;
+    transform: rotate(-5deg);
+  }
+
+  .hero::after {
+    bottom: -54px;
+    transform: rotate(3deg);
+  }
+
+  .heroContent {
+    text-align: center;
+  }
+
+  .campaign,
+  .deadline,
+  .availability {
+    justify-content: center;
+  }
+
+  .campaign {
+    padding-inline: 38px;
+  }
+
+  .title {
+    margin-top: 12px;
+    font-size: clamp(1.25rem, 6.4vw, 1.875rem);
+  }
+
+  .schedule {
+    margin: 14px auto 0;
+  }
+
+  .rewards {
+    padding: 14px 13px;
+  }
+
+  .rewardsTitle {
+    margin: 0 0 10px;
+  }
+
+  .close:focus-visible {
+    outline-color: #ffdf72;
+  }
+}
