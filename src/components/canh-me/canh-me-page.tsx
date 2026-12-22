@@ -15,12 +15,15 @@ import { CanhMeFlashSale } from "./flash-sale";
 import { CanhMeSaleProvider } from "./flash-sale-release";
 import { FlyingVouchers } from "./flying-vouchers";
 import { CanhMeSectionNav } from "./section-nav";
+import { YearEndOffer } from "./year-end-offer";
 import {
   canhMeAmdGid,
   faqs,
   getDealProgramId,
   shouldShowBuyTwoGetOne,
+  shouldShowYearEndOffer,
   visibleDeals,
+  yearEndOfferId,
 } from "./data";
 import styles from "./canh-me.module.css";
 import theme from "./canh-me-theme.module.css";
@@ -35,6 +38,7 @@ export function CanhMePage({
   pricingByGid: Record<number, CanhMeProduct[]>;
 }) {
   const showBuyTwoGetOne = shouldShowBuyTwoGetOne();
+  const showYearEndOffer = shouldShowYearEndOffer();
   const amdDeal = flashSale1212Visible
     ? visibleDeals.find(({ gid }) => gid === canhMeAmdGid)
     : undefined;
@@ -56,6 +60,20 @@ export function CanhMePage({
             })),
             ...(amdDeal
               ? [{ id: "flash-sale", label: "Flash Sale 12.12" }]
+              : []),
+            ...(showYearEndOffer
+              ? [
+                  {
+                    id: "uu-dai-50",
+                    targetId: yearEndOfferId,
+                    label: "ƯU ĐÃI 50%",
+                  },
+                  {
+                    id: "uu-dai-gia-han",
+                    targetId: yearEndOfferId,
+                    label: "ƯU ĐÃI GIA HẠN",
+                  },
+                ]
               : []),
           ]}
         />
@@ -97,6 +115,7 @@ export function CanhMePage({
           }
         />
       </div>
+      {showYearEndOffer && <YearEndOffer />}
       <FaqSection
         id="cau-hoi-thuong-gap"
         className={theme.closingFaq}

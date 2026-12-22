@@ -8,10 +8,12 @@ export function CouponCopyButton({
   code,
   label,
   className,
+  showActionLabel = false,
 }: {
   code: string;
   label: string;
   className: string;
+  showActionLabel?: boolean;
 }) {
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -50,7 +52,13 @@ export function CouponCopyButton({
         onClick={copyCode}
       >
         <span>{code}</span>
-        <Icon size={16} aria-hidden="true" />
+        {showActionLabel ? (
+          <span>
+            <Icon size={16} aria-hidden="true" /> Sao chép
+          </span>
+        ) : (
+          <Icon size={16} aria-hidden="true" />
+        )}
       </button>
       <span
         className={styles.copyFeedback}

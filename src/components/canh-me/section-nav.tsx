@@ -21,9 +21,17 @@ const flashSaleLabels = {
 export function CanhMeSectionNav({
   sectionLinks,
 }: {
-  sectionLinks: { id: string; label: string }[];
+  sectionLinks: { id: string; targetId?: string; label: string }[];
 }) {
-  const [activeSection, setActiveSection] = useState(sectionLinks[0]?.id);
+  const [activeSection, setActiveSection] = useState(
+    sectionLinks[0]?.targetId ?? sectionLinks[0]?.id,
+  );
+  const [selectedLinkId, setSelectedLinkId] = useState<string>();
+  const activeLinks = sectionLinks.filter(
+    ({ id, targetId = id }) => targetId === activeSection,
+  );
+  const currentLink =
+    activeLinks.find(({ id }) => id === selectedLinkId) ?? activeLinks[0];
   const { status } = useCanhMeSaleOffers();
   const flashSaleStatus = status === "ended" ? null : status;
   const flashSaleStatusId = useId();
@@ -41,8 +49,11 @@ export function CanhMeSectionNav({
       { rootMargin: "-20% 0px -40% 0px", threshold: [0, 0.2, 0.5] },
     );
 
-    sectionLinks.forEach(({ id }) => {
-      const section = document.getElementById(id);
+    const targetIds = new Set(
+      sectionLinks.map(({ id, targetId = id }) => targetId),
+    );
+    targetIds.forEach((targetId) => {
+      const section = document.getElementById(targetId);
       if (section) observer.observe(section);
     });
 
@@ -68,10 +79,10 @@ export function CanhMeSectionNav({
       {sectionLinks.length > 0 && (
         <nav className={styles.nav} aria-label="Chương trình ưu đãi Canh Me">
           <div className={`container ${styles.links}`}>
-            {sectionLinks.map(({ id, label }) => (
+            {sectionLinks.map(({ id, targetId = id, label }) => (
               <a
                 key={id}
-                href={`#${id}`}
+                href={`#${targetId}`}
                 className={
                   id === "flash-sale" ? styles.flashSaleLink : undefined
                 }
@@ -80,8 +91,11 @@ export function CanhMeSectionNav({
                     ? flashSaleStatusId
                     : undefined
                 }
-                aria-current={activeSection === id ? "location" : undefined}
-                onClick={() => setActiveSection(id)}
+                aria-current={currentLink?.id === id ? "location" : undefined}
+                onClick={() => {
+                  setSelectedLinkId(id);
+                  setActiveSection(targetId);
+                }}
               >
                 {label}
                 {id === "flash-sale" && (

@@ -3,9 +3,16 @@ import { blackFridayPlatinumBestPlans } from "@/data/black-friday";
 import { vpsPremiumOriginalPrices } from "@/data/vps-pricing";
 
 const buyTwoGetOneStartsAt = Date.parse("2026-12-07T10:00:00+07:00");
+const yearEndOfferStartsAt = Date.parse("2026-12-21T00:00:00+07:00");
+export const yearEndOfferId = "tri-an-cuoi-nam-2026";
+export const yearEndOfferEndsAt = Date.parse("2026-12-30T00:00:00+07:00");
 
 export function shouldShowBuyTwoGetOne(now = Date.now()) {
   return now >= buyTwoGetOneStartsAt;
+}
+
+export function shouldShowYearEndOffer(now = Date.now()) {
+  return now >= yearEndOfferStartsAt && now < yearEndOfferEndsAt;
 }
 
 export type DealHighlight = {

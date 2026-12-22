@@ -66,6 +66,7 @@
 }
 .theme.theme :global(.cm-section.cm-hotdeals),
 .theme.theme :global(.cm-zalo-section),
+.yearEndOffer,
 .flashSaleContent,
 .theme :is(.closingFaq, .closingInfo) > :global(.container) {
   width: min(1344px, calc(100% - 48px));
@@ -73,6 +74,12 @@
 }
 .theme :global(.cm-zalo-section > .container) {
   width: 100%;
+}
+.theme :global(.cm-zalo-section):has(+ .yearEndOffer) {
+  margin-bottom: clamp(20px, 3vw, 40px);
+}
+.yearEndOffer {
+  margin-bottom: clamp(56px, 6vw, 76px);
 }
 .theme .closingFaq,
 .theme .closingInfo {
@@ -306,6 +313,7 @@
   }
   .theme.theme :global(.cm-section.cm-hotdeals),
   .theme.theme :global(.cm-zalo-section),
+  .yearEndOffer,
   .flashSaleContent,
   .theme :is(.closingFaq, .closingInfo) > :global(.container) {
     width: calc(100% - 24px);
