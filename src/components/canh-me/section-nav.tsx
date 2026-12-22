@@ -21,7 +21,12 @@ const flashSaleLabels = {
 export function CanhMeSectionNav({
   sectionLinks,
 }: {
-  sectionLinks: { id: string; targetId?: string; label: string }[];
+  sectionLinks: {
+    id: string;
+    targetId?: string;
+    label: string;
+    badge?: { label: string; tone: "featured" | "new" };
+  }[];
 }) {
   const [activeSection, setActiveSection] = useState(
     sectionLinks[0]?.targetId ?? sectionLinks[0]?.id,
@@ -79,12 +84,16 @@ export function CanhMeSectionNav({
       {sectionLinks.length > 0 && (
         <nav className={styles.nav} aria-label="Chương trình ưu đãi Canh Me">
           <div className={`container ${styles.links}`}>
-            {sectionLinks.map(({ id, targetId = id, label }) => (
+            {sectionLinks.map(({ id, targetId = id, label, badge }) => (
               <a
                 key={id}
                 href={`#${targetId}`}
                 className={
-                  id === "flash-sale" ? styles.flashSaleLink : undefined
+                  id === "flash-sale"
+                    ? styles.flashSaleLink
+                    : badge
+                      ? styles.badgeLink
+                      : undefined
                 }
                 aria-describedby={
                   id === "flash-sale" && flashSaleStatus
@@ -98,6 +107,11 @@ export function CanhMeSectionNav({
                 }}
               >
                 {label}
+                {badge && (
+                  <span className={styles.badge} data-tone={badge.tone}>
+                    {badge.label}
+                  </span>
+                )}
                 {id === "flash-sale" && (
                   <span
                     id={flashSaleStatusId}

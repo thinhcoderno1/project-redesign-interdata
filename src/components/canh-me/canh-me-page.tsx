@@ -1,5 +1,3 @@
-import { Gift } from "lucide-react";
-import { BuyTwoGetOne } from "@/components/black-friday/buy-two-get-one";
 import { FaqSection } from "@/components/black-friday/faq-section";
 import { PromotionGroupsCta } from "@/components/black-friday/promotion-groups-cta";
 import { contactDetails } from "@/data/contact";
@@ -8,9 +6,9 @@ import { flashSale1212Visible } from "@/data/promotions";
 import { getCanhMeSaleRelease } from "@/lib/canh-me-flash-sale";
 import type { CanhMeProduct } from "@/lib/canh-me-pricing";
 import Hero from "./Hero";
+import { CanhMeBuyTwoGetOne } from "./buy-two-get-one";
 import HotDeals from "./HotDeals";
 import InfoSection from "./InfoSection";
-import { CanhMeEyebrow } from "./eyebrow";
 import { CanhMeFlashSale } from "./flash-sale";
 import { CanhMeSaleProvider } from "./flash-sale-release";
 import { FlyingVouchers } from "./flying-vouchers";
@@ -57,6 +55,9 @@ export function CanhMePage({
             ...visibleDeals.map((deal) => ({
               id: getDealProgramId(deal),
               label: deal.navigationLabel ?? deal.eyebrow,
+              ...(deal.id === "canhme-platinum-performance-2026"
+                ? { badge: { label: "Nổi bật", tone: "featured" as const } }
+                : {}),
             })),
             ...(amdDeal
               ? [{ id: "flash-sale", label: "Flash Sale 12.12" }]
@@ -67,32 +68,24 @@ export function CanhMePage({
                     id: "uu-dai-50",
                     targetId: yearEndOfferId,
                     label: "ƯU ĐÃI 50%",
+                    badge: { label: "Mới", tone: "new" as const },
                   },
                   {
                     id: "uu-dai-gia-han",
                     targetId: yearEndOfferId,
                     label: "ƯU ĐÃI GIA HẠN",
+                    badge: { label: "Mới", tone: "new" as const },
                   },
                 ]
               : []),
           ]}
         />
         {showBuyTwoGetOne && (
-          <BuyTwoGetOne
-            eyebrow={<CanhMeEyebrow icon={Gift}>ƯU ĐÃI GẤP BỘI</CanhMeEyebrow>}
-            heading={`MUA 2 TẶNG 1 - GIẢM THÊM ${bundleDiscount} ĐỊNH KỲ`}
-            minimumPurchaseYears={1}
-            discountLabel={`-${bundleDiscount} ĐỊNH KỲ / DỊCH VỤ`}
-            giftRenewalNote={`Gia hạn giảm ${bundleDiscount} định kỳ`}
-            registration={{
-              contact: {
-                href: bundleMessengerHref,
-                label: "CHAT VỚI TƯ VẤN VIÊN",
-              },
-              planHrefs: { vps: links.vps, cloud: links.cloud },
-            }}
+          <CanhMeBuyTwoGetOne
+            discount={bundleDiscount}
+            contactHref={bundleMessengerHref}
+            planHrefs={{ vps: links.vps, cloud: links.cloud }}
             className={theme.bundleOffer}
-            description="THÊM TÀI NGUYÊN - GIẢM CHI PHÍ"
           />
         )}
         <HotDeals deals={visibleDeals} pricingByGid={pricingByGid} />

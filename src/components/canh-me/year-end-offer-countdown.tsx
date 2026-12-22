@@ -1,6 +1,5 @@
 "use client";
 
-import { Clock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { splitCountdown } from "@/lib/flash-sale";
 import styles from "./year-end-offer.module.css";
@@ -48,7 +47,6 @@ export function YearEndOfferCountdown({ endsAt }: { endsAt: number }) {
       className={`${styles.countdown}${expired ? ` ${styles.expired}` : ""}`}
     >
       <p className={styles.countdownLabel} aria-live="polite">
-        <Clock size={16} aria-hidden="true" />
         {label}
       </p>
       {values && (
