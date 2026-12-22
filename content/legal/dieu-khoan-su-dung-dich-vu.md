@@ -27,7 +27,7 @@ Các hành vi bị nghiêm cấm bao gồm nhưng không giới hạn:
 - Phát tán virus, malware, ransomware, trojan hoặc phần mềm độc hại;
 - Phishing, lừa đảo, giả mạo hoặc chiếm đoạt thông tin;
 - Tấn công, quét, khai thác trái phép hoặc phá hoại hệ thống của InterData hoặc bên thứ ba;
-- DoS hoặc các hình thức gây gián đoạn dịch vụ trái phép;
+- DDoS hoặc các hình thức gây gián đoạn dịch vụ trái phép;
 - Spam, phát tán thư điện tử rác hoặc các hình thức gửi thông tin trái quy định pháp luật;
 - Tổ chức hoặc hỗ trợ hoạt động đánh bạc, cá cược trái phép;
 - Lưu trữ, phân phối hoặc kinh doanh hàng hóa, dịch vụ bị pháp luật cấm;
