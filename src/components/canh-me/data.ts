@@ -233,6 +233,35 @@ export const blackFridayPlatinumDeal: DealProgram = {
 
 export const canhMeAmdGid = 108;
 export const canhMePlatinumPerformanceGid = 109;
+export const canhMePlatinumPerformanceStore =
+  "https://support.interdata.vn/index.php?rp=/store/platinum-performance-2026";
+
+export const canhMePlatinumPerformanceDeal: DealProgram = {
+  id: "canhme-platinum-performance-2026",
+  gid: canhMePlatinumPerformanceGid,
+  eyebrow: "PLATINUM PERFORMANCE 2026",
+  navigationLabel: "VPS Platinum Performance",
+  vpsCard: "platinum",
+  showFullSpecs: true,
+  gridColumns: 4,
+  pricingPeriods: ["annually", "biennially", "triennially"],
+  checkoutWithProductUrl: true,
+  featuredPid: 601,
+  featuredLabel: "Đăng ký nhiều",
+  title: "VPS HIỆU SUẤT CAO - TIẾT KIỆM ĐẾN 68%",
+  description: {
+    highlights: [
+      { label: "CPU Intel Thế Hệ Mới", icon: "processor" },
+      { label: "NVMe U.2 Gen 4", icon: "storage" },
+      { label: "Unlimited Bandwidth", icon: "unlimitedBandwidth" },
+      { label: "Gia Hạn Không Đổi Giá", icon: "billingCycle" },
+    ],
+    useCasesLead: "Best Value Plans",
+    useCases:
+      "cho hạ tầng số doanh nghiệp - Bình ổn giá và hỗ trợ chuyển đổi số - Hạ tầng ổn định, hỗ trợ tận tâm 24/7 nhanh chóng. Tối ưu cho Website, Web App, Docker, Tool, Ứng dụng doanh nghiệp, AI Agent, Automation đa workflow,...",
+  },
+  note: "Ưu đãi có hạn - Chương trình có thể kết thúc sớm",
+};
 
 const GID_ORDER = [
   canhMeAmdGid,
@@ -307,32 +336,7 @@ const deals: DealProgram[] = [
   //   description:
   //     'Tối ưu hiệu năng với Dedicated Server cấu hình cao, băng thông lớn, Anti DDoS và hạ tầng Datacenter đạt chuẩn. Toàn bộ tài nguyên dành riêng cho doanh nghiệp của bạn.',
   // },
-  {
-    id: "canhme-platinum-performance-2026",
-    gid: canhMePlatinumPerformanceGid,
-    eyebrow: "PLATINUM PERFORMANCE 2026",
-    navigationLabel: "VPS Platinum Performance",
-    vpsCard: "platinum",
-    showFullSpecs: true,
-    gridColumns: 4,
-    pricingPeriods: ["annually", "biennially", "triennially"],
-    checkoutWithProductUrl: true,
-    featuredPid: 601,
-    featuredLabel: "Đăng ký nhiều",
-    title: "VPS HIỆU SUẤT CAO - TIẾT KIỆM ĐẾN 68%",
-    description: {
-      highlights: [
-        { label: "CPU Intel Thế Hệ Mới", icon: "processor" },
-        { label: "NVMe U.2 Gen 4", icon: "storage" },
-        { label: "Unlimited Bandwidth", icon: "unlimitedBandwidth" },
-        { label: "Gia Hạn Không Đổi Giá", icon: "billingCycle" },
-      ],
-      useCasesLead: "Best Value Plans",
-      useCases:
-        "cho hạ tầng số doanh nghiệp - Bình ổn giá và hỗ trợ chuyển đổi số - Hạ tầng ổn định, hỗ trợ tận tâm 24/7 nhanh chóng. Tối ưu cho Website, Web App, Docker, Tool, Ứng dụng doanh nghiệp, AI Agent, Automation đa workflow,...",
-    },
-    note: "Ưu đãi có hạn - Chương trình có thể kết thúc sớm",
-  },
+  canhMePlatinumPerformanceDeal,
   {
     gid: 96,
     pricingPeriod: "monthly",

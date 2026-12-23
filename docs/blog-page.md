@@ -37,9 +37,9 @@ The data check covers repeated and nested carousels, the legacy carousel, standa
 
 ## Best Plans carousel
 
-Single posts render the VPS Premium catalog from Cyber Week 2026 directly below the post header by default. The heading reads “VPS Hiệu Năng Cao Cho Developer & Business.” The carousel uses Portal data for the specifications, 1-year totals and checkout links. Each plan shows its original annual price from the shared VPS Premium price list when available. If the catalog is unavailable, the section links to the active campaign. [Cyber Week 2026 store](https://support.interdata.vn/index.php?rp=/store/cyber-week-2026)
+By default, single posts show the four VPS Platinum Performance 2026 plans (Portal group `gid=109`) directly below the post header. The section reuses `canhMePlatinumPerformanceDeal` from `src/components/canh-me/data.ts`, so its heading (“VPS HIỆU SUẤT CAO - TIẾT KIỆM ĐẾN 68%”), its featured plan (`featuredPid` 601, labelled “Đăng ký nhiều”) and its struck-through original prices (`ORIGINAL_PRICE_BY_PID`) are the same as on `/canhme/`. Specifications, 1-year totals and checkout links come from `https://support.interdata.vn/packages.php?gid=109`. If the catalog is unavailable, the section links to the [Platinum Performance 2026 store](https://support.interdata.vn/index.php?rp=/store/platinum-performance-2026).
 
-Set `BLOG_BEST_PLANS_CAMPAIGN=amd-hyper-speed` and restart the Next.js server to restore VPS AMD Gen 2 Hyper Speed. Set it to `cyber-week-2026` or unset it and restart to return to Cyber Week 2026. Both settings work with the same production build. Run `npm run test:blog` with the same campaign setting as the server under test.
+To show VPS AMD Gen 2 Hyper Speed instead, set `BLOG_BEST_PLANS_CAMPAIGN=amd-hyper-speed` and restart the Next.js server. To return to Platinum Performance 2026, unset the variable and restart. Both settings work with the same production build. When you run `npm run test:blog`, use the same campaign setting as the server under test.
 
 The AMD catalog uses Canh Me reference prices when available. The carousel displays three cards from 1024px, two from 640px, and one on narrower screens. The track supports native swipe and keyboard navigation. On mobile, the panel spans the article container and the navigation buttons sit below the card.
 

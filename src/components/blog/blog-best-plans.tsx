@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Crown } from "lucide-react";
 import {
   canhMeAmdGid,
+  canhMePlatinumPerformanceDeal,
+  canhMePlatinumPerformanceStore,
   getDealProgramId,
   ORIGINAL_PRICE_BY_PID,
   visibleDeals,
@@ -26,9 +28,7 @@ const amdDeal = visibleDeals.find(({ gid }) => gid === canhMeAmdGid);
 const amdPlansHref = amdDeal
   ? `${links.promotion}#${getDealProgramId(amdDeal)}`
   : links.promotion;
-const cyberWeekGid = 87;
-const cyberWeekStore =
-  "https://support.interdata.vn/index.php?rp=/store/cyber-week-2026";
+const platinumDeal = canhMePlatinumPerformanceDeal;
 const billingCycle = "annually";
 
 export function BlogBestPlansLoading() {
@@ -38,29 +38,24 @@ export function BlogBestPlansLoading() {
 export async function BlogBestPlans() {
   await connection();
   const showAmd = process.env.BLOG_BEST_PLANS_CAMPAIGN === "amd-hyper-speed";
-  const gid = showAmd ? canhMeAmdGid : cyberWeekGid;
+  const gid = showAmd ? canhMeAmdGid : platinumDeal.gid;
   const title = showAmd
     ? "VPS AMD Hyper Speed - Xung Nhịp Cao 2.9GHz Base - Firewall 40Gbps"
-    : "VPS Hiệu Năng Cao Cho Developer & Business";
-  const bestPlansHref = showAmd ? amdPlansHref : cyberWeekStore;
+    : platinumDeal.title;
+  const bestPlansHref = showAmd ? amdPlansHref : canhMePlatinumPerformanceStore;
+  const featuredPid = showAmd ? undefined : platinumDeal.featuredPid;
+  const featuredLabel = platinumDeal.featuredLabel;
   const [pricingByGid, amdReferencePlans] = await Promise.all([
     fetchAllGroupPricing([gid]),
     showAmd ? getAmdProducts().catch(() => []) : [],
   ]);
-  const groupProducts = pricingByGid[gid] ?? [];
-  const products = showAmd
-    ? groupProducts
-    : groupProducts.filter(
-        ({ product_url }) =>
-          typeof product_url === "string" &&
-          product_url.startsWith(`${cyberWeekStore}/`),
-      );
+  const products = pricingByGid[gid] ?? [];
   if (!products.length) {
     const fallbackLabel = showAmd
       ? amdDeal
         ? "Xem ưu đãi VPS AMD Gen 2 Hyper Speed"
         : "Xem ưu đãi tại Canh Me"
-      : "Xem ưu đãi Cyber Week 2026";
+      : "Xem ưu đãi VPS Platinum Performance 2026";
     return (
       <div className={styles.fallback}>
         <Link href={bestPlansHref}>
@@ -92,14 +87,23 @@ export async function BlogBestPlans() {
             ? amdReferencePrice?.source === "estimate"
               ? "Giá gốc ước tính theo VPS AMD Gen 3 và chênh lệch tài nguyên"
               : "Giá gốc VPS AMD Gen 3"
-            : "Giá gốc VPS Premium";
+            : "Giá gốc VPS Platinum Performance";
+          const featured = product.pid === featuredPid;
           return (
             <li
               key={product.pid}
-              className={styles.card}
+              className={`${styles.card}${featured ? ` ${styles.featured}` : ""}`}
               data-plan-id={product.pid}
             >
-              <h3>{product.name}</h3>
+              <div className={styles.cardHeader}>
+                <h3>{product.name}</h3>
+                {featured && featuredLabel && (
+                  <span className={styles.badge}>
+                    <Crown size={12} aria-hidden="true" />
+                    {featuredLabel}
+                  </span>
+                )}
+              </div>
               <CanhMePlanSpecs
                 specs={parseDescriptionSpecs(product.description)}
                 className={styles.specs}

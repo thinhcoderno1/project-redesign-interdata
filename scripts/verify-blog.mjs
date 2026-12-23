@@ -193,26 +193,18 @@ try {
   );
   const amdTitle =
     "VPS AMD Hyper Speed - Xung Nhịp Cao 2.9GHz Base - Firewall 40Gbps";
-  const cyberWeekTitle = "VPS Hiệu Năng Cao Cho Developer & Business";
+  const { canhMePlatinumPerformanceDeal, ORIGINAL_PRICE_BY_PID } =
+    loadProjectModule("src/components/canh-me/data.ts");
+  const platinumTitle = canhMePlatinumPerformanceDeal.title;
   const showAmd = process.env.BLOG_BEST_PLANS_CAMPAIGN === "amd-hyper-speed";
-  const plansTitle = showAmd ? amdTitle : cyberWeekTitle;
-  const hiddenPlansTitle = showAmd ? cyberWeekTitle : amdTitle;
+  const plansTitle = showAmd ? amdTitle : platinumTitle;
+  const hiddenPlansTitle = showAmd ? platinumTitle : amdTitle;
   const pricingResponse = await fetch(
-    `https://support.interdata.vn/packages.php?gid=${showAmd ? 108 : 87}`,
+    `https://support.interdata.vn/packages.php?gid=${showAmd ? 108 : canhMePlatinumPerformanceDeal.gid}`,
     { signal: AbortSignal.timeout(15000) },
   );
   assert.ok(pricingResponse.ok);
-  const { products } = await pricingResponse.json();
-  const expectedPlans = showAmd
-    ? products
-    : products.filter(({ product_url }) =>
-        product_url.startsWith(
-          "https://support.interdata.vn/index.php?rp=/store/cyber-week-2026/",
-        ),
-      );
-  const { vpsPremiumOriginalPrices } = loadProjectModule(
-    "src/data/vps-pricing.ts",
-  );
+  const { products: expectedPlans } = await pricingResponse.json();
   let getAmdReferencePrices;
   if (showAmd) {
     const { getAmdProducts } = loadProjectModule("src/lib/vps-amd-pricing.ts");
@@ -257,8 +249,17 @@ try {
     await expect(card.getByRole("list", { name: "Cấu hình" })).toContainText(
       showAmd ? "FIREWALL 40 Gbps" : "Intel Xeon Scalable",
     );
+    const featuredBadge = card.getByText(
+      canhMePlatinumPerformanceDeal.featuredLabel,
+      { exact: true },
+    );
+    await expect(featuredBadge).toHaveCount(
+      !showAmd && product.pid === canhMePlatinumPerformanceDeal.featuredPid
+        ? 1
+        : 0,
+    );
     const referencePrice = card.locator("p > del");
-    let originalPrice = vpsPremiumOriginalPrices[product.pid]?.annually;
+    let originalPrice = ORIGINAL_PRICE_BY_PID[product.pid]?.annually;
     if (getAmdReferencePrices) {
       const reference = getAmdReferencePrices(product).annually;
       assert.ok(reference, `Reference price is available for ${product.name}`);
@@ -271,7 +272,10 @@ try {
         "line-through",
       );
       if (!showAmd) {
-        await expect(referencePrice).toHaveAttribute("title", "Giá gốc VPS Premium");
+        await expect(referencePrice).toHaveAttribute(
+          "title",
+          "Giá gốc VPS Platinum Performance",
+        );
       }
     } else {
       await expect(referencePrice).toHaveCount(0);
