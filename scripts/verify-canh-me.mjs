@@ -57,6 +57,7 @@ const groups = [
     periods: ["annually", "biennially", "triennially"],
     selected: 0,
   },
+  { gid: 87, periods: ["annually", "biennially", "triennially"], selected: 0 },
   { gid: 96, periods: Object.keys(months), selected: 4 },
 ].filter(({ gid }) => showAmd || gid !== canhMeAmdGid);
 async function fetchProducts(gid) {
@@ -210,8 +211,11 @@ try {
   const programs = page.locator(".cm-deal-program");
   await expect(programs).toHaveCount(groups.length);
   await expect(
-    page.locator('#canhme-deal-87, a[href="#canhme-deal-87"]'),
-  ).toHaveCount(0);
+    page.locator("#canhme-deal-87 .cm-program-eyebrow"),
+  ).toHaveText("VPS Hiệu Năng Cao Cho Developer & Business");
+  await expect(page.locator('nav a[href="#canhme-deal-87"]')).toHaveText(
+    "VPS Premium",
+  );
   await expect(
     page.locator('#canhme-deal-89, a[href="#canhme-deal-89"]'),
   ).toHaveCount(0);
@@ -223,7 +227,7 @@ try {
     "PLATINUM PERFORMANCE 2026",
   );
   await expect(
-    page.locator("#canhme-platinum-performance-2026 + #canhme-deal-96"),
+    page.locator("#canhme-platinum-performance-2026 + #canhme-deal-87 + #canhme-deal-96"),
   ).toBeVisible();
   await expect(
     page.locator('nav a[href="#canhme-platinum-performance-2026"]'),

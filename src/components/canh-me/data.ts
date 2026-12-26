@@ -267,12 +267,12 @@ const GID_ORDER = [
   canhMeAmdGid,
   blackFridayPlatinumDeal.gid,
   100,
-  87,
   97,
   95,
   93,
   89,
   canhMePlatinumPerformanceGid,
+  87,
   96,
   92,
 ] as const;
@@ -422,7 +422,6 @@ const deals: DealProgram[] = [
   },
   {
     gid: 87,
-    hidden: true,
     pricingPeriods: ["annually", "biennially", "triennially"],
     featuredIndex: 1,
     eyebrow: "VPS Hiệu Năng Cao Cho Developer & Business",
