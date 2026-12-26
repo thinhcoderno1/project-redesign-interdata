@@ -7,7 +7,7 @@ import { Icon } from "@/components/ui/icon";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { CapacitySection } from "@/components/shared/capacity-section";
 import { CompanyProofSections } from "@/components/shared/company-proof-sections";
-import { ChristmasHero } from "@/components/home/christmas-hero";
+import { HomeHero } from "@/components/home/hero";
 import { InfrastructureServices } from "@/components/home/infrastructure-services";
 import { HomeInfrastructure } from "@/components/home/infrastructure-section";
 import solutionStyles from "@/components/home/solutions.module.css";
@@ -21,7 +21,7 @@ export function HomePage() {
   return (
     <>
       <main id="noi-dung" className={homeStyles.home} data-standard-homepage>
-        <ChristmasHero />
+        <HomeHero />
         <div className={homeStyles.serviceJourney}>
           <section
             id="uu-dai"
