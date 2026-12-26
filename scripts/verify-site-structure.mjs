@@ -74,7 +74,7 @@ try {
       reducedMotion: "reduce",
     });
     await page.goto(base, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("#uu-dai [data-enhanced]")).toHaveCount(1);
+    await expect(page.locator("#uu-dai")).toHaveCount(1);
     await page.evaluate(() => document.fonts.ready);
     for (const section of await page.locator("main > section").all()) {
       await section.scrollIntoViewIfNeeded();

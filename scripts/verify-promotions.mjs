@@ -4,371 +4,267 @@ import fs from "node:fs/promises";
 import { loadProjectModule } from "./load-project-typescript.mjs";
 
 const base = process.env.TEST_BASE_URL || "http://localhost:3100";
-const { blackFridayBannerVisibility, blackFriday2026Banner } =
-  loadProjectModule("src/data/promotions.ts");
-const { blackFridayFlashSale } = loadProjectModule("src/data/black-friday.ts");
-const flashSaleStartsAt = blackFridayFlashSale.startsAt;
-const showBlackFriday = blackFridayBannerVisibility.homepage;
-const bannerLinks = (root) =>
-  root.getByRole("link").and(root.locator("[data-promotion-link]"));
-const expectedImages = [
-  ...(showBlackFriday ? [blackFriday2026Banner.image] : []),
-  "/images/promotion/vps-cloud-warm.webp",
-  "/images/promotion/vps-platinum-viettel-idc.jpg",
-  "/images/promotion/vps-n8n.jpg",
-  "/images/promotion/vps-vibe-coding.jpg",
-];
-const expectedHrefs = {
-  [blackFriday2026Banner.image]: "/blackfriday/",
-  "/images/promotion/vps-platinum-viettel-idc.jpg": "/vps-platinum/",
-};
+const { discountLabel, homePromotionCampaign, homePromotionOffers } =
+  loadProjectModule("src/data/home-promotion.ts");
+const { codes, endsAt, plansHref } = homePromotionCampaign;
+// 3 days, 14 hours, 2 minutes and a few seconds before the deadline.
+const activeTime = endsAt - ((3 * 24 + 14) * 60 + 2) * 60_000 - 5_000;
+
+expect(discountLabel(50)).toBe("Giảm 50%");
+expect(discountLabel(51)).toBe("Tiết kiệm 51%");
+
 await fs.mkdir("artifacts", { recursive: true });
 const browser = await chromium.launch({ headless: true });
-const results = [];
-try {
-  for (const width of [320, 390, 768, 1024, 1100, 1440, 1920]) {
-    const context = await browser.newContext({
-      viewport: { width, height: 960 },
-      reducedMotion: "reduce",
-    });
-    const page = await context.newPage();
-    const errors = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.route("**/api/black-friday-flash-sale/", (route) =>
-      route.fulfill({
-        json: {
-          serverNow: Date.parse(flashSaleStartsAt) - 86400000,
-          startsAt: flashSaleStartsAt,
-          status: "upcoming",
-          offers: {},
+
+async function openPage({ time, clipboard = "allow", ...options }) {
+  const context = await browser.newContext({
+    reducedMotion: "reduce",
+    ...options,
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (/hydrat/i.test(message.text())) errors.push(message.text());
+  });
+  await page.route(/googletagmanager\.com/, (route) => route.abort());
+  await page.clock.install({ time });
+  await page.addInitScript((mode) => {
+    window.dataLayer = [];
+    window.copied = [];
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          if (mode === "deny") throw new Error("denied");
+          window.copied.push(text);
         },
-      }),
-    );
-    await page.goto(base, { waitUntil: "domcontentloaded" });
-    const root = page.locator('#uu-dai [aria-roledescription="slideshow"]');
-    await expect(root).toHaveAttribute("data-enhanced", "true");
-    await expect(root).toHaveAttribute("data-active-slide", "1");
-    if (showBlackFriday) {
-      const flashSaleLink = root.getByRole("link", {
-        name: /Flash Sale tiếp theo/,
-      });
-      await expect(flashSaleLink).toHaveAttribute(
-        "href",
-        "/blackfriday/#flash-sale",
-      );
-      await expect(flashSaleLink.locator("time")).toHaveAttribute(
-        "datetime",
-        flashSaleStartsAt,
-      );
-      await expect(root.getByRole("timer")).toContainText(
-        /^01 ngày|^00 ngày 23:/,
-      );
-      await expect(bannerLinks(root).locator("img")).toHaveAttribute(
-        "alt",
-        blackFriday2026Banner.alt,
-      );
-    } else {
-      await expect(root.locator('a[href^="/blackfriday/"]')).toHaveCount(0);
-      await expect(root.locator('img[alt*="Black Friday"]')).toHaveCount(0);
-      await expect(root.getByRole("timer")).toHaveCount(0);
-    }
-    await root.scrollIntoViewIfNeeded();
-    const benefitsBox = await page
-      .getByRole("list", { name: "Lợi ích hạ tầng InterData" })
-      .boundingBox();
-    const promotionBox = await page.locator("#uu-dai").boundingBox();
-    expect(promotionBox.y).toBeGreaterThanOrEqual(
-      benefitsBox.y + benefitsBox.height,
-    );
-    expect(
-      await root.evaluate((element) => {
-        const css = getComputedStyle(element);
-        return {
-          background: css.backgroundColor,
-          border: css.borderTopWidth,
-          padding: css.paddingTop,
-          shadow: css.boxShadow,
-        };
-      }),
-    ).toEqual({
-      background: "rgba(0, 0, 0, 0)",
-      border: "0px",
-      padding: "0px",
-      shadow: "none",
+      },
     });
-    await expect(
-      root.getByRole("link", { name: "Xem tất cả ưu đãi" }),
-    ).toHaveCount(0);
-    await expect(root.locator("article, h2, h3, p")).toHaveCount(0);
-    await expect(root.getByText(/^\d{2}\s*\/\s*\d{2}$/)).toHaveCount(0);
-    expect(
-      await root
-        .locator("#promotion-slides")
-        .locator("..")
-        .evaluate((element) =>
-          parseFloat(getComputedStyle(element).borderTopLeftRadius),
-        ),
-    ).toBe(width < 640 ? 8 : 12);
-    const slides = root.locator('[aria-roledescription="slide"]');
-    await expect(slides).toHaveCount(expectedImages.length);
-    await expect(bannerLinks(root)).toHaveCount(1);
-    for (let index = 0; index < expectedImages.length; index++) {
-      const thumbnail = root.getByRole("button", {
-        name: new RegExp(`^Xem banner ${index + 1}:`),
-      });
-      await thumbnail.click();
-      await expect(thumbnail).toHaveAttribute("aria-current", "true");
-      await expect(root).toHaveAttribute(
-        "data-active-slide",
-        String(index + 1),
-      );
-      await expect(bannerLinks(root)).toHaveCount(1);
-      const link = bannerLinks(root);
-      await expect(link).toHaveAttribute(
-        "href",
-        expectedHrefs[expectedImages[index]] ?? "/canhme/",
-      );
-      const image = link.locator("img");
-      const imageUrl = new URL(await image.getAttribute("src"), base);
-      expect(imageUrl.searchParams.get("url") ?? imageUrl.pathname).toBe(
-        expectedImages[index],
-      );
-      await expect
-        .poll(() =>
-          image.evaluate((img) => img.complete && img.naturalWidth > 0),
-        )
-        .toBe(true);
-      const imageBox = await image.boundingBox();
-      expect(imageBox.width / imageBox.height).toBeCloseTo(
-        showBlackFriday && index === 0 ? 2172 / 464 : 2048 / 432,
-        2,
-      );
-      expect(
-        await image.evaluate((img) => getComputedStyle(img).objectFit),
-      ).toBe("contain");
-      const viewportBox = await root
-        .locator("#promotion-slides")
-        .locator("..")
-        .boundingBox();
-      expect(imageBox.x).toBeCloseTo(viewportBox.x, 1);
-      expect(imageBox.width).toBeCloseTo(viewportBox.width, 1);
+  }, clipboard);
+  await page.goto(base, { waitUntil: "domcontentloaded" });
+  return { context, page, errors, root: page.locator("#uu-dai") };
+}
+
+const promoEvents = (page) =>
+  page.evaluate(() =>
+    window.dataLayer
+      .filter((item) => String(item.event).startsWith("promo_"))
+      .map(({ event, promo_code, promo_offer }) => [
+        event,
+        promo_code ?? promo_offer,
+      ]),
+  );
+
+async function verifyLayout(width) {
+  const { context, page, errors, root } = await openPage({
+    time: activeTime,
+    viewport: { width, height: 960 },
+  });
+  await expect(root.getByRole("timer").getByRole("img")).toHaveCount(3);
+  await page.evaluate(() => document.fonts.ready);
+  await root.scrollIntoViewIfNeeded();
+  await expect(root.getByRole("listitem")).toHaveCount(
+    homePromotionOffers.length,
+  );
+  for (const offer of homePromotionOffers) {
+    const link = root.getByRole("link", { name: offer.name });
+    await expect(link).toHaveAttribute("href", offer.href);
+    await expect(link).toContainText(discountLabel(offer.percent));
+    await expect(link).toContainText(offer.price);
+  }
+  const findProblems = (section) => {
+    const card = section.firstElementChild.getBoundingClientRect();
+    const problems = [];
+    if (document.documentElement.scrollWidth > innerWidth)
+      problems.push("page overflows");
+    for (const el of section.querySelectorAll("h2, button, p, a, a > span")) {
+      if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth)
+        problems.push(`${el.tagName} overflows: ${el.textContent}`);
+      const box = el.getBoundingClientRect();
+      if (!el.closest("ul") && (box.left < card.left || box.right > card.right))
+        problems.push(`${el.tagName} leaves the card: ${el.textContent}`);
     }
-    await root
-      .getByRole("button", { name: "Banner tiếp theo", exact: true })
-      .click();
-    await expect(root).toHaveAttribute("data-active-slide", "1");
-    await root
-      .getByRole("button", { name: "Banner trước", exact: true })
-      .click();
-    await expect(root).toHaveAttribute(
-      "data-active-slide",
-      String(expectedImages.length),
-    );
-    await bannerLinks(root).first().focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(root).toHaveAttribute("data-active-slide", "1");
-    await expect(bannerLinks(root).first()).toBeFocused();
-    await page.keyboard.press("ArrowLeft");
-    await expect(root).toHaveAttribute(
-      "data-active-slide",
-      String(expectedImages.length),
-    );
-    await expect(root.getByRole("button")).toHaveCount(
-      expectedImages.length + 2,
-    );
-    await expect(
-      root.getByRole("button", { name: /Tạm dừng|Phát tự động/ }),
-    ).toHaveCount(0);
+    const title = section.querySelector("h2 br").parentElement;
+    // The reference design also wraps the title on the narrowest phones.
+    if (innerWidth >= 360 && title.getClientRects()[0].height > 65)
+      problems.push("title wraps");
+    return problems;
+  };
+  for (const { percent, term } of [...codes].reverse()) {
+    await root.getByRole("button", { name: `${percent}% ${term}` }).click();
+    expect(await root.evaluate(findProblems)).toEqual([]);
+  }
+  // Tabbing through the offers must bring each whole card into view.
+  await root.getByRole("button", { name: /^Lấy mã/ }).focus();
+  for (const { name } of homePromotionOffers) {
+    await page.keyboard.press("Tab");
+    const link = root.getByRole("link", { name });
+    await expect(link).toBeFocused();
+    await expect(link).toBeInViewport({ ratio: 0.95 });
+  }
+  await root.getByRole("list").evaluate((list) => {
+    list.scrollLeft = 0;
+    document.activeElement.blur();
+  });
+  await root.screenshot({ path: `artifacts/promotions-${width}.png` });
+  const { violations } = await new AxeBuilder({ page })
+    .include("#uu-dai")
+    .analyze();
+  expect(violations).toEqual([]);
+  expect(errors).toEqual([]);
+  await context.close();
+}
+
+async function verifyKeyboardAndCopy() {
+  const { context, page, errors, root } = await openPage({
+    time: activeTime,
+    viewport: { width: 1440, height: 960 },
+  });
+  const note = root.locator("p[aria-live]");
+  const events = [];
+  for (const [index, item] of [...codes.entries()].reverse()) {
+    const option = root.getByRole("button", {
+      name: `${item.percent}% ${item.term}`,
+    });
+    await option.focus();
+    await page.keyboard.press("Enter");
+    events.push(["promo_select_code", item.code]);
+    await expect(option).toHaveAttribute("aria-pressed", "true");
+    await expect(root.locator('[aria-pressed="true"]')).toHaveCount(1);
+    await expect(root.locator("h2")).toContainText(`${item.percent}%`);
+    await expect(note).toHaveText(`${item.hint}. Mã ${item.code}`);
+    const copy = root.getByRole("button", {
+      name: `Lấy mã giảm ${item.percent}%`,
+    });
+    await copy.focus();
+    await page.keyboard.press("Enter");
+    events.push(["promo_copy_code", item.code]);
+    const plans = root.getByRole("link", { name: "Chọn gói VPS" });
+    await expect(plans).toHaveAttribute("href", plansHref);
+    await expect(plans).toBeFocused();
     expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
-    await root.getByRole("button", { name: /^Xem banner 1:/ }).click();
-    const visibleBox = await root
-      .locator('[data-promotion-page="0"] [data-promotion-link]')
-      .first()
-      .boundingBox();
-    const frameBox = await root
-      .locator("#promotion-slides")
-      .locator("..")
-      .boundingBox();
-    expect(visibleBox.x).toBeCloseTo(frameBox.x, 1);
-    const previousBox = await root
-      .getByRole("button", { name: "Banner trước", exact: true })
-      .boundingBox();
-    const nextBox = await root
-      .getByRole("button", { name: "Banner tiếp theo", exact: true })
-      .boundingBox();
-    const inset = width < 640 ? 8 : 12;
-    expect(previousBox.x - frameBox.x).toBeCloseTo(inset, 1);
-    expect(frameBox.x + frameBox.width - nextBox.x - nextBox.width).toBeCloseTo(
-      inset,
-      1,
-    );
-    for (const box of [previousBox, nextBox]) {
-      const controlsBox =
-        width < 1200
-          ? await root
-              .getByRole("group", { name: "Chọn chương trình ưu đãi" })
-              .boundingBox()
-          : frameBox;
-      expect(box.y + box.height / 2).toBeCloseTo(
-        controlsBox.y + controlsBox.height / 2,
-        1,
-      );
+      await plans.evaluate((el) => getComputedStyle(el).outlineStyle),
+    ).toBe("solid");
+    await expect(note).toHaveText(`Đã sao chép mã ${item.code}`);
+    expect(await page.evaluate(() => window.copied.at(-1))).toBe(item.code);
+    expect(await promoEvents(page)).toEqual(events);
+    if (index === 0) {
+      await page.keyboard.press("Enter");
+      await page.waitForURL(`**${plansHref}`);
+      events.push(["promo_go_to_plans", item.code]);
+      expect(await promoEvents(page)).toEqual(events);
     }
-    await root.screenshot({ path: `artifacts/promotions-${width}.png` });
-    const accessibility = await new AxeBuilder({ page })
-      .include("#uu-dai")
-      .analyze();
-    expect(accessibility.violations).toEqual([]);
+  }
+  expect(errors).toEqual([]);
+  await context.close();
+}
+
+async function verifyOfferTracking() {
+  const { context, page, root } = await openPage({
+    time: activeTime,
+    viewport: { width: 1440, height: 960 },
+  });
+  await expect(root.getByRole("timer").getByRole("img")).toHaveCount(3);
+  await page.evaluate(() =>
+    document.addEventListener("click", (event) => event.preventDefault(), true),
+  );
+  for (const { name } of homePromotionOffers)
+    await root.getByRole("link", { name }).click();
+  expect(await promoEvents(page)).toEqual(
+    homePromotionOffers.map(({ name }) => ["promo_offer_click", name]),
+  );
+  await context.close();
+}
+
+async function verifyBlockedClipboard() {
+  const { context, page, root } = await openPage({
+    time: activeTime,
+    clipboard: "deny",
+    viewport: { width: 390, height: 844 },
+  });
+  await expect(root.getByRole("timer").getByRole("img")).toHaveCount(3);
+  await root.getByRole("button", { name: /^Lấy mã/ }).click();
+  await expect
+    .poll(() => page.evaluate(() => getSelection().toString()))
+    .toBe(codes[0].code);
+  await expect(root.getByRole("button", { name: /^Lấy mã/ })).toBeVisible();
+  expect(await promoEvents(page)).toEqual([]);
+  await context.close();
+}
+
+async function expectExpired(root) {
+  await expect(root.locator("h2")).toBeHidden();
+  await expect(root.locator('[role="timer"]')).toBeHidden();
+  // Offers without their own deadline outlive the campaign.
+  const evergreen = homePromotionOffers.filter((offer) => !offer.endsAt);
+  for (const { name } of evergreen)
+    await expect(root.getByRole("link", { name })).toBeVisible();
+}
+
+async function verifyExpiry() {
+  const live = await openPage({
+    time: endsAt - 30_000,
+    viewport: { width: 1440, height: 960 },
+  });
+  await expect(
+    live.root.getByRole("timer").getByRole("img", { name: "0", exact: true }),
+  ).toHaveCount(3);
+  await live.page.clock.fastForward(31_000);
+  await expectExpired(live.root);
+  await live.context.close();
+
+  for (const width of [390, 1440]) {
+    const { context, root, errors } = await openPage({
+      time: endsAt + 1000,
+      viewport: { width, height: 960 },
+    });
+    await expectExpired(root);
+    await root.screenshot({
+      path: `artifacts/promotions-expired-${width}.png`,
+    });
     expect(errors).toEqual([]);
-    results.push({
-      width,
-      layout: "passed",
-      controls: "passed",
-      accessibility: "passed",
-    });
-    console.log(`PASS ${width}px: layout, controls, accessibility`);
     await context.close();
   }
 
-  const page = await browser.newPage({
-    viewport: { width: 1440, height: 960 },
-  });
-  await page.clock.install();
+  // Cached HTML: the inline script alone must hide the campaign before React.
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.clock.install({ time: endsAt + 1000 });
+  await page.route(/\.js(\?|$)/, (route) => route.abort());
   await page.goto(base, { waitUntil: "domcontentloaded" });
-  const root = page.locator('#uu-dai [aria-roledescription="slideshow"]');
-  await expect(root).toHaveAttribute("data-enhanced", "true");
-  await root.scrollIntoViewIfNeeded();
-  await page.mouse.move(0, 0);
-  await expect(root).toHaveAttribute("data-active-slide", "1");
-  await expect(root).not.toHaveAttribute("data-playing", "true");
-  await expect(root.locator("#promotion-slides")).toHaveAttribute(
-    "aria-live",
-    "polite",
-  );
-  await page.clock.fastForward(30000);
-  await expect(root).toHaveAttribute("data-active-slide", "1");
-  await root
-    .getByRole("button", { name: "Banner tiếp theo", exact: true })
-    .click();
-  await expect(root).toHaveAttribute("data-active-slide", "2");
-  await page.mouse.move(0, 0);
-  await page.evaluate(() => document.activeElement.blur());
-  await page.clock.fastForward(30000);
-  await expect(root).toHaveAttribute("data-active-slide", "2");
-  await root
-    .getByRole("button", {
-      name: new RegExp(`^Xem banner ${expectedImages.length}:`),
-    })
-    .click();
-  await expect(root).toHaveAttribute(
-    "data-active-slide",
-    String(expectedImages.length),
-  );
-  await page.mouse.move(0, 0);
-  await page.evaluate(() => document.activeElement.blur());
-  await page.clock.fastForward(30000);
-  await expect(root).toHaveAttribute(
-    "data-active-slide",
-    String(expectedImages.length),
-  );
-  await root
-    .getByRole("button", { name: "Banner tiếp theo", exact: true })
-    .click();
-  await expect(root).toHaveAttribute("data-active-slide", "1");
-  await page.locator("footer").scrollIntoViewIfNeeded();
-  await page.clock.fastForward(30000);
-  await root.scrollIntoViewIfNeeded();
-  await page.mouse.move(0, 0);
-  await page.evaluate(() => document.activeElement.blur());
-  await page.clock.fastForward(30000);
-  await expect(root).toHaveAttribute("data-active-slide", "1");
-  await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(root).toHaveAttribute("data-enhanced", "true");
-  await expect(root).toHaveAttribute("data-active-slide", "1");
-  results.push({
-    autoplayDisabled: "passed",
-    defaultFirstSlide: "passed",
-    manualSelectionPersists: "passed",
-    wraparound: "passed",
-  });
-  await page.close();
+  await expectExpired(page.locator("#uu-dai"));
+  await context.close();
+}
 
-  const touch = await browser.newPage({
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    isMobile: true,
-    reducedMotion: "reduce",
-  });
-  await touch.goto(base, { waitUntil: "domcontentloaded" });
-  const touchRoot = touch.locator('#uu-dai [aria-roledescription="slideshow"]');
-  await expect(touchRoot).toHaveAttribute("data-enhanced", "true");
-  await touchRoot.scrollIntoViewIfNeeded();
-  const viewport = touchRoot.locator("#promotion-slides").locator("..");
-  const box = await viewport.boundingBox();
-  const cdp = await touch.context().newCDPSession(touch);
-  const y = box.y + box.height / 2;
-  await cdp.send("Input.dispatchTouchEvent", {
-    type: "touchStart",
-    touchPoints: [{ x: box.x + box.width * 0.8, y }],
-  });
-  for (const fraction of [0.65, 0.5, 0.35, 0.2])
-    await cdp.send("Input.dispatchTouchEvent", {
-      type: "touchMove",
-      touchPoints: [{ x: box.x + box.width * fraction, y }],
-    });
-  await cdp.send("Input.dispatchTouchEvent", {
-    type: "touchEnd",
-    touchPoints: [],
-  });
-  await expect(touchRoot).toHaveAttribute("data-active-slide", "2");
-  expect(touch.url()).toBe(`${base}/`);
-  results.push({ touchSwipe: "passed", accidentalNavigation: "passed" });
-  await touch.close();
-
-  const fallback = await browser.newPage({
-    viewport: { width: 390, height: 844 },
-    javaScriptEnabled: false,
-  });
-  await fallback.goto(base, { waitUntil: "domcontentloaded" });
-  const fallbackRoot = fallback.locator(
-    '#uu-dai [aria-roledescription="slideshow"]',
-  );
-  await expect(bannerLinks(fallbackRoot)).toHaveCount(expectedImages.length);
-  await expect(
-    fallbackRoot.getByText("ƯU ĐÃI LỚN NHẤT NĂM", { exact: true }),
-  ).toHaveCount(0);
-  await expect(fallbackRoot.getByRole("button")).toHaveCount(0);
-  if (showBlackFriday) {
-    await expect(fallbackRoot.locator("time")).toHaveAttribute(
-      "datetime",
-      flashSaleStartsAt,
-    );
-  } else {
-    await expect(fallbackRoot.locator('a[href^="/blackfriday/"]')).toHaveCount(
-      0,
-    );
-    await expect(fallbackRoot.locator("time")).toHaveCount(0);
-  }
-  for (const link of await bannerLinks(fallbackRoot).all()) {
-    await link.focus();
-    await expect(link).toBeInViewport();
-  }
-  expect(
-    await fallback.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
+const checks = {
+  ...Object.fromEntries(
+    [320, 360, 390, 768, 860, 1024, 1200, 1216, 1280, 1440, 1920].map(
+      (width) => [`layout ${width}px`, () => verifyLayout(width)],
     ),
-  ).toBe(true);
-  results.push({ noJavaScript: "passed" });
-  await fallback.close();
-  await fs.writeFile(
-    "artifacts/promotions-qa.json",
-    JSON.stringify(results, null, 2),
-  );
-  console.log(JSON.stringify(results, null, 2));
+  ),
+  "keyboard, copy and plans link": verifyKeyboardAndCopy,
+  "offer tracking": verifyOfferTracking,
+  "blocked clipboard": verifyBlockedClipboard,
+  expiry: verifyExpiry,
+};
+
+try {
+  const queue = Object.entries(checks);
+  const failures = [];
+  const worker = async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) {
+      const [name, check] = next;
+      try {
+        await check();
+        console.log(`PASS ${name}`);
+      } catch (error) {
+        failures.push(name);
+        console.error(`FAIL ${name}\n${error.message}`);
+      }
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  if (failures.length) process.exitCode = 1;
 } finally {
   await browser.close();
 }

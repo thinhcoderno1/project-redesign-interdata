@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banner ưu đãi InterData, bản tham chiếu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+/* ---- Chỉ để trang tham chiếu chạy độc lập. Dự án thật đã có sẵn font, container và các biến này. ---- */
+:root {
+  --brand-primary: #0043ec;
+  --brand-hover: #0036c4;
+  --brand-strong: #031677;
+  --brand-card: #102681;
+  --text-on-dark-secondary: #cbd5f7;
+}
+body { margin: 0; font-family: 'Be Vietnam Pro', Arial, sans-serif; background: #fff; }
+.container { width: min(100% - 40px, 1248px); margin-inline: auto; }
+
+/* ---- Phần cần chuyển vào dự án ---- */
+.promo {
+  --promo-amber: #ffb81f;
+  --promo-led: #ffd166;
+  --promo-vent: #1c3796;
+  padding: 24px 0 28px;
+}
+.promo *, .promo *::before, .promo *::after { box-sizing: border-box; }
+.promo a { text-decoration: none; }
+.promo :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.promo__card { background: var(--brand-strong); border-radius: 20px; overflow: hidden; color: #fff; }
+
+/* Ưu đãi chính */
+.promo__main { background: var(--promo-amber); color: var(--brand-strong); border-radius: 0 0 20px 20px; padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 10px; }
+.promo__headline { margin: 0; display: flex; align-items: center; gap: 10px; }
+.promo__percent { font-size: clamp(62px, 21.5vw, 84px); line-height: 1; font-weight: 800; letter-spacing: -0.065em; margin-left: -3px; padding-right: 6px; white-space: nowrap; }
+.promo__headline-text { display: flex; flex-direction: column; gap: 3px; }
+.promo__title { font-size: 18px; line-height: 23px; font-weight: 800; letter-spacing: -0.5px; }
+.promo__scope { font-size: 14px; line-height: 19px; font-weight: 500; text-wrap: balance; }
+.promo__action { display: flex; flex-direction: column; gap: 10px; }
+
+.promo__toggle { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--brand-strong); border-radius: 999px; padding: 2px; }
+.promo__option { height: 44px; border: 0; padding: 0; border-radius: 999px; background: transparent; color: var(--brand-strong); font: inherit; font-size: 16px; font-weight: 700; letter-spacing: -0.2px; white-space: nowrap; cursor: pointer; }
+.promo__option[aria-pressed="true"] { background: var(--brand-strong); color: #fff; }
+
+.promo__cta { height: 54px; border: 0; border-radius: 999px; background: var(--brand-primary); color: #fff; font: inherit; font-size: 18px; font-weight: 700; letter-spacing: -0.3px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; white-space: nowrap; transition: background-color .15s ease; }
+.promo__cta:hover { background: var(--brand-strong); }
+.promo__note { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; text-align: center; }
+.promo__note span { display: block; }
+.promo__note strong { font-weight: 700; user-select: all; }
+
+/* Đồng hồ LED */
+.promo__clock { padding: 13px 16px 11px; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 59px; }
+.promo__clock-prefix { display: none; }
+.promo__clock-label { font-size: 15px; line-height: 21px; font-weight: 700; white-space: nowrap; }
+.promo__clock-label::first-letter { text-transform: uppercase; }
+.promo__units { display: contents; }
+.promo__unit { display: flex; align-items: center; gap: clamp(4px, 1.7vw, 7px); font-size: 14px; line-height: 20px; font-weight: 600; }
+.promo__unit svg { width: clamp(34px, 11.8vw, 46px); height: auto; flex-shrink: 0; }
+
+/* Ưu đãi khác */
+.promo__offers { list-style: none; margin: 0; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 12px; padding: 0 12px 14px; scrollbar-width: none; }
+.promo__offers::-webkit-scrollbar { display: none; }
+.promo__offer { flex: 0 0 min(298px, 100% - 20px); scroll-snap-align: start; }
+.promo__offer a { height: 100%; display: flex; flex-direction: column; gap: 1px; padding: 11px; border-radius: 14px; background: var(--brand-card); color: #fff; }
+.promo__offer-name { display: flex; align-items: center; gap: 9px; font-size: 16px; line-height: 24px; font-weight: 700; letter-spacing: -0.3px; white-space: nowrap; }
+.promo__badge { font-size: 13px; line-height: 18px; letter-spacing: 0; padding: 1px 8px; border-radius: 999px; background: var(--promo-amber); color: var(--brand-strong); }
+.promo__offer-detail { font-size: 15px; line-height: 22px; color: var(--text-on-dark-secondary); white-space: nowrap; }
+.promo__offer-price { display: flex; align-items: baseline; font-size: 20px; line-height: 29px; font-weight: 700; letter-spacing: -0.6px; color: var(--promo-amber); flex-wrap: wrap; column-gap: 9px; row-gap: 0; }
+.promo__offer-price s { font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--text-on-dark-secondary); }
+
+/* Hết hạn: bỏ ưu đãi chính và đồng hồ, giữ 3 ưu đãi còn lại */
+.promo--expired .promo__main, .promo--expired .promo__clock { display: none; }
+.promo--expired .promo__offers { padding-top: 14px; }
+
+@media (min-width: 860px) {
+  .promo__clock-prefix { display: inline; }
+  .promo__main { flex-direction: row; align-items: center; gap: 24px; padding: 20px 28px 18px; }
+  .promo__headline { flex: 1; min-width: 0; gap: 18px; }
+  .promo__action { width: 356px; flex-shrink: 0; gap: 8px; }
+  .promo__clock { justify-content: center; gap: 28px; }
+  .promo__note { white-space: nowrap; }
+  .promo__note span { display: inline; }
+}
+
+@media (min-width: 1020px) {
+  .promo__offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 5px; overflow: visible; }
+  .promo--expired .promo__offers { padding: 5px; }
+  .promo__offer a { background: transparent; padding: 10px 12px 11px 27px; }
+  .promo__offer a:hover { background: var(--brand-card); }
+}
+
+@media (min-width: 1200px) {
+  .promo__top { display: flex; }
+  .promo__main { flex: 1; min-width: 0; border-radius: 0 0 20px 0; padding: 20px 32px 18px; }
+  .promo__headline { gap: 20px; }
+  .promo__offer-price { font-size: 21px; }
+  .promo__percent { font-size: 124px; margin-left: -6px; padding-right: 8px; }
+  .promo__headline-text { gap: 6px; }
+  .promo__title { font-size: 25px; line-height: 32px; letter-spacing: -0.8px; }
+  .promo__scope { font-size: 15px; line-height: 23px; }
+  .promo__clock { width: 235px; flex-shrink: 0; padding: 0 20px; flex-direction: column; align-items: stretch; justify-content: center; gap: 12px;
+    background-image: radial-gradient(circle at 2.5px 2.5px, var(--promo-vent) 1.25px, transparent 1.7px); background-size: 5px 5px; }
+  .promo__clock-label { font-size: 16px; line-height: 23px; }
+  .promo__units { display: flex; justify-content: space-between; }
+  .promo__unit { flex-direction: column; align-items: flex-start; gap: 6px; font-size: 15px; line-height: 21px; }
+  .promo__unit svg { width: 56px; height: 43px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .promo__cta { transition: none; } }
+</style>
+</head>
+<body>
+
+<section id="uu-dai" class="promo container" aria-labelledby="uu-dai-title">
+  <div class="promo__card">
+    <div class="promo__top">
+      <div class="promo__main">
+        <h2 id="uu-dai-title" class="promo__headline">
+          <span class="promo__percent" data-percent>50%</span>
+          <span class="promo__headline-text">
+            <span class="promo__title">Đăng ký mới,<br>giảm ngay</span>
+            <span class="promo__scope">VPS, Cloud Server nguyên giá, từ&nbsp;1&nbsp;năm</span>
+          </span>
+        </h2>
+        <div class="promo__action">
+          <div class="promo__toggle" role="group" aria-label="Chọn mã giảm giá" data-toggle></div>
+          <button type="button" class="promo__cta" data-cta>
+            <span data-cta-label>Lấy mã giảm 50%</span>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <p class="promo__note" aria-live="polite"><span data-hint></span> <span><span style="display:inline" data-status>Mã</span> <strong data-code></strong></span></p>
+        </div>
+      </div>
+      <div class="promo__clock" role="timer" aria-label="Thời gian còn lại của ưu đãi">
+        <div class="promo__clock-label"><span class="promo__clock-prefix">Ưu đãi </span>còn</div>
+        <div class="promo__units" data-clock></div>
+      </div>
+    </div>
+    <ul class="promo__offers" data-offers aria-label="Ưu đãi khác"></ul>
+  </div>
+</section>
+
+<script>
+/* ---- Dữ liệu: khi đổi chương trình chỉ sửa phần này ---- */
+const CAMPAIGN = {
+  endsAt: '2026-12-30T00:00:00+07:00', // hết ngày 29/12/2026, giờ Việt Nam
+  ctaHref: '/thue-vps/',
+  codes: [
+    { code: 'THANKS26-DEAL50', percent: 50, label: '50% kỳ đầu', hint: 'Rẻ hơn nếu dùng một kỳ' },
+    { code: 'THANKS26-DEAL40', percent: 40, label: '40% định kỳ', hint: 'Rẻ hơn nếu bạn gia hạn' }
+  ]
+};
+const OFFERS = [
+  { name: 'Mua 2 tặng 1', percent: 35, detail: 'Đăng ký 2 VPS, chu kỳ từ 1 năm', price: 'Tặng 1 VPS', oldPrice: '', href: '/canhme/' },
+  { name: 'VPS Platinum', percent: 65, detail: '2 vCore, 2 GB RAM, 30 GB NVMe', price: '999.000đ/năm', oldPrice: '2.853.600đ', href: '/canhme/' },
+  { name: 'Dedicated Server', percent: 60, detail: '2 CPU Xeon, 32 GB RAM, từ 2 năm', price: '2.990.000đ/tháng', oldPrice: '7.475.000đ', href: '/canhme/' }
+];
+
+/* Quy tắc câu chữ: trên 50% ghi "Tiết kiệm", từ 50% trở xuống ghi "Giảm" */
+const discountLabel = (percent) => (percent > 50 ? 'Tiết kiệm ' : 'Giảm ') + percent + '%';
+
+/* ---- Chữ số LED 7x13 chấm, vẽ bằng một path SVG ---- */
+const LED = {
+  0: '.#####.|#######|##...##|##...##|##...##|##...##|##...##|##...##|##...##|##...##|##...##|#######|.#####.',
+  1: '...##..|..###..|.####..|...##..|...##..|...##..|...##..|...##..|...##..|...##..|...##..|.######|.######',
+  2: '.#####.|#######|##...##|.....##|.....##|....###|...###.|..###..|.###...|###....|##.....|#######|#######',
+  3: '.#####.|#######|##...##|.....##|.....##|..####.|..####.|.....##|.....##|.....##|##...##|#######|.#####.',
+  4: '....###|...####|...####|..##.##|..##.##|.##..##|.##..##|##...##|#######|#######|.....##|.....##|.....##',
+  5: '#######|#######|##.....|##.....|##.....|######.|#######|.....##|.....##|.....##|##...##|#######|.#####.',
+  6: '.#####.|#######|##...##|##.....|##.....|######.|#######|##...##|##...##|##...##|##...##|#######|.#####.',
+  7: '#######|#######|.....##|.....##|....##.|....##.|...##..|...##..|..##...|..##...|.##....|.##....|.##....',
+  8: '.#####.|#######|##...##|##...##|##...##|.#####.|#######|##...##|##...##|##...##|##...##|#######|.#####.',
+  9: '.#####.|#######|##...##|##...##|##...##|##...##|#######|.######|.....##|.....##|##...##|#######|.#####.'
+};
+function ledPath(twoDigits) {
+  let d = '';
+  [...twoDigits].forEach((digit, i) => {
+    LED[digit].split('|').forEach((row, y) => {
+      [...row].forEach((dot, x) => { if (dot === '#') d += `M${(x + i * 9) * 5 + 2.5} ${y * 5 + 2.5}h.01`; });
+    });
+  });
+  return d;
+}
+
+/* ---- Hành vi ---- */
+const root = document.querySelector('.promo');
+const $ = (name) => root.querySelector(`[data-${name}]`);
+let selected = 0;
+let copied = false;
+
+function renderCode() {
+  const c = CAMPAIGN.codes[selected];
+  $('percent').textContent = c.percent + '%';
+  $('cta-label').textContent = copied ? 'Chọn gói VPS' : 'Lấy mã giảm ' + c.percent + '%';
+  $('hint').textContent = copied ? '' : c.hint + '.';
+  $('status').textContent = copied ? 'Đã sao chép mã' : 'Mã';
+  $('code').textContent = c.code;
+  $('toggle').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === selected)));
+}
+CAMPAIGN.codes.forEach((c, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'promo__option';
+  b.textContent = c.label;
+  b.addEventListener('click', () => { selected = i; copied = false; renderCode(); });
+  $('toggle').append(b);
+});
+$('cta').addEventListener('click', async () => {
+  if (copied) { location.href = CAMPAIGN.ctaHref; return; }
+  try { await navigator.clipboard.writeText(CAMPAIGN.codes[selected].code); copied = true; renderCode(); }
+  catch { getSelection().selectAllChildren($('code')); } // không sao chép được thì bôi đen mã để khách tự chép
+});
+
+$('offers').innerHTML = OFFERS.map((o) => `
+  <li class="promo__offer"><a href="${o.href}">
+    <span class="promo__offer-name">${o.name} <span class="promo__badge">${discountLabel(o.percent)}</span></span>
+    <span class="promo__offer-detail">${o.detail}</span>
+    <span class="promo__offer-price">${o.price}${o.oldPrice ? ` <s>${o.oldPrice}</s>` : ''}</span>
+  </a></li>`).join('');
+
+function tick() {
+  const forced = new URLSearchParams(location.search).has('expired'); // mở file với ?expired để xem trạng thái hết hạn
+  const minutes = Math.floor((Date.parse(CAMPAIGN.endsAt) - Date.now()) / 60000);
+  const expired = forced || Date.parse(CAMPAIGN.endsAt) <= Date.now();
+  root.classList.toggle('promo--expired', expired);
+  if (expired) return;
+  const units = [[Math.min(99, Math.floor(minutes / 1440)), 'ngày'], [Math.floor(minutes / 60) % 24, 'giờ'], [minutes % 60, 'phút']];
+  $('clock').innerHTML = units.map(([n, unit]) => `
+    <div class="promo__unit"><svg role="img" aria-label="${n}" viewBox="0 0 85 65" fill="none"><path d="${ledPath(String(n).padStart(2, '0'))}" stroke="var(--promo-led)" stroke-width="4.4" stroke-linecap="round"/></svg>${unit}</div>`).join('');
+}
+renderCode();
+tick();
+setInterval(tick, 15000);
+</script>
+</body>
+</html>

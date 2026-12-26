@@ -13,9 +13,8 @@ import { HomeInfrastructure } from "@/components/home/infrastructure-section";
 import solutionStyles from "@/components/home/solutions.module.css";
 import { SolutionsCarousel } from "@/components/home/solutions-carousel";
 import { TechnologyPartners } from "@/components/home/technology-partners";
-import { PromotionCarousel } from "@/components/home/promotion-carousel";
+import { PromotionBanner } from "@/components/home/promotion-banner";
 import { KnowledgeResources } from "@/components/home/knowledge-resources";
-import { links } from "@/data/content";
 
 export function HomePage() {
   return (
@@ -23,13 +22,7 @@ export function HomePage() {
       <main id="noi-dung" className={homeStyles.home} data-standard-homepage>
         <HomeHero />
         <div className={homeStyles.serviceJourney}>
-          <section
-            id="uu-dai"
-            className="promotions container"
-            aria-label="Chương trình ưu đãi"
-          >
-            <PromotionCarousel href={links.promotion} />
-          </section>
+          <PromotionBanner />
           <InfrastructureServices />
           <PromotionGroupsCta />
         </div>
