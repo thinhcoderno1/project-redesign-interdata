@@ -441,7 +441,7 @@ try {
           );
       }
     }
-    if (group.gid === canhMePlatinumPerformanceGid) {
+    if (group.gid === canhMePlatinumPerformanceGid || group.gid === 87) {
       await expect(program.locator(".cm-deal-toggle")).toHaveCount(0);
       for (const [index, product] of groupPricing.entries()) {
         const card = program.locator(".cm-deal-card").nth(index);
@@ -462,6 +462,10 @@ try {
       await expect(disclosure).toHaveAttribute("aria-expanded", "true");
       await disclosure.click();
       await expect(disclosure).toHaveAttribute("aria-expanded", "false");
+    }
+    if (group.gid === 87) {
+      await expect(program.locator(".cm-program-pricing-toggle")).toHaveCount(0);
+      continue;
     }
     await program.locator(".cm-program-pricing-toggle").click();
     await expect(program.locator(".cm-deal-grid")).toHaveCount(0);

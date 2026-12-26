@@ -468,7 +468,7 @@ export default function HotDeals({
                 </p>
               </div>
             </div>
-            {!isBlackFridayPlatinum && (
+            {!isBlackFridayPlatinum && !program.hideCollapseToggle && (
               <div className={introStyles.controls}>
                 <button
                   aria-controls={programKey}

@@ -51,6 +51,7 @@ export type DealProgram = {
   navigationLabel?: string;
   vpsCard?: "amd" | "platinum" | "server";
   showFullSpecs?: boolean;
+  hideCollapseToggle?: boolean;
   title: string;
   description: string | ProgramDescription;
   note?: string;
@@ -427,6 +428,8 @@ const deals: DealProgram[] = [
     eyebrow: "VPS Hiệu Năng Cao Cho Developer & Business",
     navigationLabel: "VPS Premium",
     vpsCard: "server",
+    showFullSpecs: true,
+    hideCollapseToggle: true,
     title: "Hiệu năng vượt trội - tối ưu chi phí",
     description: {
       highlights: [
