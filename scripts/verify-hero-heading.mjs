@@ -152,13 +152,23 @@ async function checkDiacritics(page, width) {
     width: Math.ceil(box.width + 24),
     height: Math.ceil(box.height + 24),
   };
-  const rendered = await page.screenshot({ clip });
-  const override = await page.addStyleTag({
-    content:
-      ".hero-applications { overflow: visible !important; clip-path: none !important; }",
+  // The moving background makes the two shots differ; it is unrelated to the text.
+  const canvasOverride = await page.addStyleTag({
+    content: "[data-home-hero] canvas { visibility: hidden !important; }",
   });
-  const reference = await page.screenshot({ clip });
-  await override.evaluate((element) => element.remove());
+  let rendered;
+  let reference;
+  try {
+    rendered = await page.screenshot({ clip });
+    const override = await page.addStyleTag({
+      content:
+        ".hero-applications { overflow: visible !important; clip-path: none !important; }",
+    });
+    reference = await page.screenshot({ clip });
+    await override.evaluate((element) => element.remove());
+  } finally {
+    await canvasOverride.evaluate((element) => element.remove());
+  }
   await shadowOverride.evaluate((element) => element.remove());
   const actualPixels = await sharp(rendered).removeAlpha().raw().toBuffer();
   const referencePixels = await sharp(reference).removeAlpha().raw().toBuffer();
@@ -238,8 +248,8 @@ try {
       );
       const panels = root.querySelector('ul[aria-label="Nền tảng hạ tầng"]')
         .parentElement.parentElement;
-      const image = root.querySelector("img");
       const visual = root.firstElementChild;
+      const canvas = visual.querySelector(":scope > canvas");
       return {
         font: getComputedStyle(heading).fontFamily,
         fontSize: parseFloat(getComputedStyle(heading).fontSize),
@@ -251,8 +261,19 @@ try {
         panels: [...panels.children].map(rect),
         benefits: rect(list),
         visual: rect(visual),
-        imageLoaded: image.complete && image.naturalWidth > 0,
-        imageSrc: image.currentSrc,
+        canvas: canvas && {
+          box: rect(canvas),
+          ariaHidden: canvas.getAttribute("aria-hidden"),
+          isFirstChild: canvas === visual.firstElementChild,
+          // An untouched canvas is fully transparent; the scene is opaque.
+          painted: [0.02, 0.5, 0.98].every(
+            (x) =>
+              canvas
+                .getContext("2d")
+                .getImageData(canvas.width * x, canvas.height * 0.5, 1, 1)
+                .data[3] === 255,
+          ),
+        },
         scrollWidth: document.documentElement.scrollWidth,
         textOverflow: [...list.querySelectorAll("p")].flatMap((element) => {
           const range = document.createRange();
@@ -273,12 +294,13 @@ try {
     expect(layout.accent.bottom).toBeLessThan(layout.description.top);
     expect(layout.scrollWidth).toBeLessThanOrEqual(width);
     expect(layout.textOverflow).toEqual([]);
-    expect(layout.imageLoaded).toBe(true);
-    expect(layout.imageSrc).toContain("hero-globe-racks");
-    expect(layout.imageSrc).toContain(
-      width <= 639 ? "-mobile.avif" : "-desktop-",
-    );
-    expect(heroImageRequests).toHaveLength(1);
+    expect(layout.canvas).not.toBeNull();
+    expect(layout.canvas.ariaHidden).toBe("true");
+    expect(layout.canvas.isFirstChild).toBe(true);
+    expect(layout.canvas.painted).toBe(true);
+    for (const side of ["left", "right", "top", "bottom"])
+      expect(layout.canvas.box[side]).toBeCloseTo(layout.visual[side], 0);
+    expect(heroImageRequests).toHaveLength(0);
     expect(layout.benefits.top).toBeLessThan(layout.visual.bottom);
     expect(layout.benefits.bottom).toBeGreaterThan(layout.visual.bottom);
     for (const panel of layout.panels) {

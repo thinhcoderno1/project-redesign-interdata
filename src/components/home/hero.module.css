@@ -7,28 +7,22 @@
 .visual {
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   min-height: 560px;
   padding-block: 76px 80px;
   background: #04152d;
   color: var(--text-on-brand);
 }
 
-.picture {
-  display: contents;
-}
-
-.background {
-  z-index: -2;
-  object-fit: cover;
-  object-position: center;
-}
-
 .shade {
   position: absolute;
   inset: 0;
-  z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 38%, #00122c70, transparent 68%);
+  background: radial-gradient(
+    60% 70% at 50% 38%,
+    rgb(0 18 44 / 60%),
+    rgb(0 18 44 / 10%) 100%
+  );
 }
 
 .content {
@@ -342,10 +336,6 @@
   .visual {
     min-height: 0;
     padding-block: 40px 88px;
-  }
-
-  .shade {
-    background: linear-gradient(rgb(0 18 44 / 20%), rgb(0 18 44 / 10%));
   }
 
   .badge {
