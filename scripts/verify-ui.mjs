@@ -116,7 +116,10 @@ try {
           .evaluateAll((cards) =>
             cards.map((card) => ({
               name: card.querySelector("h3").textContent.trim(),
-              href: card.querySelector("a").getAttribute("href"),
+              href: card
+                .querySelector("a[data-service-link]")
+                .getAttribute("href")
+                .replace(/\?.*/, ""),
             })),
           ),
       })),

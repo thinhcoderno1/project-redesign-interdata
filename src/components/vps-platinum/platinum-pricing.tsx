@@ -1,7 +1,13 @@
 ﻿"use client";
 
 import { MobilePricingSlider } from "@/components/shared/mobile-pricing-slider";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+} from "react";
 import {
   ArrowDownUp,
   ArrowRight,
@@ -67,13 +73,26 @@ function specIcon(spec: string) {
   return Check;
 }
 
+const noSubscription = () => () => {};
+/** Lets a link open one line, e.g. /vps-platinum/?gid=29. */
+function linkedGid() {
+  const gid = new URLSearchParams(window.location.search).get("gid");
+  return platinumPricingGroups.find((group) => String(group.gid) === gid)?.gid;
+}
+
 export function PlatinumPricing({
   initialPrices,
 }: {
   initialPrices: PlatinumPrices;
 }) {
   const [prices, setPrices] = useState(initialPrices);
-  const [gid, setGid] = useState<PlatinumPricingGid>(101);
+  const [chosenGid, setGid] = useState<PlatinumPricingGid>();
+  const initialGid = useSyncExternalStore(
+    noSubscription,
+    linkedGid,
+    () => undefined,
+  );
+  const gid = chosenGid ?? initialGid ?? 101;
   const products =
     prices[gid]?.filter(
       (product) =>

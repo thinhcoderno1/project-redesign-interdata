@@ -42,7 +42,7 @@ const findProduct = (products: PricingFeedProduct[], pid: number) =>
   products.find((product) => product.pid === pid);
 
 /** Unknown stock counts as in stock. */
-function inStock({ stockcontrol, stocklevel }: PricingFeedProduct) {
+export function inStock({ stockcontrol, stocklevel }: PricingFeedProduct) {
   const controlled =
     stockcontrol === true || stockcontrol === "true" || stockcontrol === "on";
   if (!controlled || stocklevel == null || stocklevel === "") return true;
