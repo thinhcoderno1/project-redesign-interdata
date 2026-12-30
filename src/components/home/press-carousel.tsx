@@ -93,8 +93,20 @@ export function PressCarousel({
         });
       }
     });
+    // While the section is far off-screen its layout is skipped and the observer
+    // stays silent, so group the articles for this screen without measuring.
+    const frame = requestAnimationFrame(() => {
+      const size =
+        window.innerWidth < 640 ? 1 : window.innerWidth < 960 ? 2 : 3;
+      if (size === pageSize.current || activeIndex.current > 0) return;
+      pageSize.current = size;
+      setPerSlide(size);
+    });
     observer.observe(viewport);
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -102,10 +114,12 @@ export function PressCarousel({
     const carousel = root.current;
     if (!viewport || !carousel) return;
     carousel.dataset.enhanced = "true";
-    viewport.scrollTo({
-      left: slidePosition(activeIndex.current),
-      behavior: "instant",
-    });
+    // Slide đầu đã đúng chỗ khi mở trang; đo lúc này buộc dàn trang cả mục.
+    if (resizing.current || activeIndex.current > 0)
+      viewport.scrollTo({
+        left: slidePosition(activeIndex.current),
+        behavior: "instant",
+      });
     resizing.current = false;
     let frame = 0;
     let settle = 0;

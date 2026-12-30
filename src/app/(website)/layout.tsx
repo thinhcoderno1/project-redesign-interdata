@@ -1,6 +1,7 @@
 import { Navigation } from "@/components/layout/navigation";
 import { Footer } from "@/components/layout/footer";
 import { FlashSaleBanner } from "@/components/layout/flash-sale-banner";
+import { RenderWhenIdle } from "@/components/ui/render-when-idle";
 import { StructuredData } from "@/components/seo/structured-data";
 import {
   christmasNavigationVisible,
@@ -19,6 +20,7 @@ export default function WebsiteLayout({
       <Navigation showChristmasDecorations={christmasNavigationVisible} />
       {children}
       <Footer />
+      <RenderWhenIdle targets=".footer" />
       {flashSale1212Visible && <FlashSaleBanner />}
       <StructuredData id="site-structured-data" data={buildSiteSchema()} />
     </>

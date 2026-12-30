@@ -695,6 +695,9 @@ article[id] {
 }
 .footer {
   padding-top: 64px;
+  /* Chỉ dàn trang và vẽ khi khách cuộn gần tới chân trang. */
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 846px;
 }
 .footer-grid {
   display: grid;
@@ -957,6 +960,7 @@ th {
   }
   .footer {
     padding-top: 44px;
+    contain-intrinsic-block-size: auto 1932px;
   }
   .footer-grid {
     grid-template-columns: 1fr 1fr;

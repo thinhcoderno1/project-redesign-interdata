@@ -20,6 +20,96 @@
 :where(.home) :global(.mobile-break) {
   display: none;
 }
+/* Chưa dàn trang và vẽ các mục nằm xa màn hình cho tới khi khách cuộn gần tới.
+ * --section-height là chiều cao ước lượng, không tính padding, dùng tới khi
+ * RenderWhenIdle dựng xong mục; cập nhật khi chiều cao thật thay đổi nhiều. */
+.home :global(#dich-vu),
+.home :global(#giai-phap),
+.home :global(#nang-luc),
+.home :global(#doi-tac-cong-nghe),
+.home :global(#ha-tang),
+.home :global(#nhu-cau),
+.home :global(#lien-he),
+.home :global(#tai-nguyen) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--section-height);
+}
+.home :global(#dich-vu) {
+  --section-height: 954px;
+}
+.home :global(#giai-phap) {
+  --section-height: 896px;
+}
+.home :global(#nang-luc) {
+  --section-height: 405px;
+}
+.home :global(#doi-tac-cong-nghe) {
+  --section-height: 666px;
+}
+.home :global(#ha-tang) {
+  --section-height: 1086px;
+}
+.home :global(#nhu-cau) {
+  --section-height: 832px;
+}
+.home :global(#lien-he) {
+  --section-height: 400px;
+}
+.home :global(#tai-nguyen) {
+  --section-height: 759px;
+}
+@media (max-width: 1023px) {
+  .home :global(#dich-vu) {
+    --section-height: 1090px;
+  }
+  .home :global(#giai-phap) {
+    --section-height: 997px;
+  }
+  .home :global(#nang-luc) {
+    --section-height: 369px;
+  }
+  .home :global(#doi-tac-cong-nghe) {
+    --section-height: 1000px;
+  }
+  .home :global(#ha-tang) {
+    --section-height: 1763px;
+  }
+  .home :global(#nhu-cau) {
+    --section-height: 1024px;
+  }
+  .home :global(#lien-he) {
+    --section-height: 400px;
+  }
+  .home :global(#tai-nguyen) {
+    --section-height: 1242px;
+  }
+}
+@media (max-width: 639px) {
+  .home :global(#dich-vu) {
+    --section-height: 1190px;
+  }
+  .home :global(#giai-phap) {
+    --section-height: 935px;
+  }
+  .home :global(#nang-luc) {
+    --section-height: 417px;
+  }
+  .home :global(#doi-tac-cong-nghe) {
+    --section-height: 1372px;
+  }
+  .home :global(#ha-tang) {
+    --section-height: 1680px;
+  }
+  .home :global(#nhu-cau) {
+    --section-height: 1576px;
+  }
+  .home :global(#lien-he) {
+    --section-height: 689px;
+  }
+  .home :global(#tai-nguyen) {
+    --section-height: 2354px;
+  }
+}
 .serviceJourney {
   position: relative;
   isolation: isolate;
@@ -69,6 +159,8 @@
     mask-image: linear-gradient(transparent, #000 160px);
   }
   .serviceJourney::before {
+    /* Bản chỉ giữ phần giữa hình, vừa đủ cho màn hình tới 639px. */
+    background-image: url("/images/home/infrastructure-data-wave-mobile.svg");
     background-size: 900px 100%;
     opacity: 0.5;
   }

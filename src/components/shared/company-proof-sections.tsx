@@ -1,5 +1,6 @@
 import { EducationSection } from "@/components/home/company-sections";
 import homeStyles from "@/components/home/home.module.css";
+import { RenderWhenIdle } from "@/components/ui/render-when-idle";
 import { CustomerProof } from "./customer-proof";
 import styles from "./company-proof-sections.module.css";
 
@@ -10,7 +11,7 @@ export function CompanyProofSections({
   withBadgeIcons?: boolean;
 }) {
   return (
-    <div className={`${homeStyles.home} ${styles.sections}`}>
+    <div className={`${homeStyles.home} ${styles.sections}`} data-company-proof>
       <CustomerProof
         controlsOnCards
         centerHeadings
@@ -22,6 +23,7 @@ export function CompanyProofSections({
           withBadgeIcons={withBadgeIcons}
         />
       </div>
+      <RenderWhenIdle targets="[data-company-proof]" />
     </div>
   );
 }

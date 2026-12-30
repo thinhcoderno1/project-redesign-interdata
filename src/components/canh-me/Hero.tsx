@@ -42,6 +42,7 @@ export default function Hero() {
             width={1448}
             height={1086}
             sizes="(max-width: 540px) calc(100vw - 40px), (max-width: 739px) 500px, (max-width: 1344px) 54vw, 680px"
+            loading="eager"
             fetchPriority="high"
           />
           <FlyingVouchers

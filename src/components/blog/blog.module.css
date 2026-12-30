@@ -3,7 +3,7 @@
   font-style: normal;
   font-weight: 800;
   font-display: swap;
-  src: url("/fonts/be-vietnam-pro-extrabold.ttf") format("truetype");
+  src: url("/fonts/be-vietnam-pro-800.woff2") format("woff2");
 }
 .page {
   background: var(--surface-canvas);

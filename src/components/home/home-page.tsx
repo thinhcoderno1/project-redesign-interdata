@@ -4,6 +4,7 @@ import { PromotionGroupsCta } from "@/components/black-friday/promotion-groups-c
 import { Consultation } from "@/components/home/consultation";
 import { ConsultationCta } from "@/components/home/consultation-cta";
 import { Icon } from "@/components/ui/icon";
+import { RenderWhenIdle } from "@/components/ui/render-when-idle";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { CapacitySection } from "@/components/shared/capacity-section";
 import { CompanyProofSections } from "@/components/shared/company-proof-sections";
@@ -15,6 +16,10 @@ import { SolutionsCarousel } from "@/components/home/solutions-carousel";
 import { TechnologyPartners } from "@/components/home/technology-partners";
 import { PromotionBanner } from "@/components/home/promotion-banner";
 import { KnowledgeResources } from "@/components/home/knowledge-resources";
+
+/** The sections deferred in home.module.css. */
+const deferredSections =
+  "#dich-vu, #giai-phap, #nang-luc, #doi-tac-cong-nghe, #ha-tang, #nhu-cau, #lien-he, #tai-nguyen";
 
 export function HomePage() {
   return (
@@ -64,6 +69,7 @@ export function HomePage() {
           image="/images/cta/consultation-woman-upper-body.webp"
         />
         <KnowledgeResources />
+        <RenderWhenIdle targets={deferredSections} />
         <ScrollReveal rootId="noi-dung" />
       </main>
     </>

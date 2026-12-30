@@ -95,8 +95,8 @@
   border: 1px solid rgb(128 202 255 / 24%);
   border-radius: 12px;
   padding: 16px 20px;
-  background: linear-gradient(130deg, rgb(7 28 57 / 85%), rgb(6 24 44 / 65%));
-  backdrop-filter: blur(8px);
+  /* Đậm hơn thay cho backdrop-filter, vốn phải làm mờ lại nền ở mỗi khung hình. */
+  background: linear-gradient(130deg, rgb(7 28 57 / 90%), rgb(6 24 44 / 80%));
   box-shadow: 0 12px 30px rgb(0 0 0 / 8%);
 }
 

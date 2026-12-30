@@ -1,3 +1,18 @@
+/* Chưa dàn trang và vẽ cho tới khi khách cuộn gần tới; chiều cao là ước lượng. */
+.sections {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 1992px;
+}
+@media (max-width: 1023px) {
+  .sections {
+    contain-intrinsic-block-size: auto 1991px;
+  }
+}
+@media (max-width: 639px) {
+  .sections {
+    contain-intrinsic-block-size: auto 2056px;
+  }
+}
 /* Match /thue-vps/ without applying its page styles to the host page. */
 .sections {
   --brand-primary: #0066ed;

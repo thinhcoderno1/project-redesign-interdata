@@ -35,23 +35,27 @@ export function ScrollReveal({ rootId }: { rootId: string }) {
       observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting) reveal(entry.target as HTMLElement);
+            const section = entry.target as HTMLElement;
+            if (section.dataset.scrollReveal === "pending") {
+              if (entry.isIntersecting) reveal(section);
+              return;
+            }
+            // First report. Keep the hero, restored scroll positions and
+            // visible content steady. Reading the rect from the observer
+            // avoids forcing a layout of the whole page during hydration.
+            if (entry.boundingClientRect.top < window.innerHeight) {
+              revealed.add(section);
+              observer?.unobserve(section);
+            } else {
+              section.dataset.scrollReveal = "pending";
+            }
           });
         },
         { threshold: 0, rootMargin: "0px 0px -40px 0px" },
       );
 
       sections.forEach((section) => {
-        // Keep the hero, restored scroll positions and visible content steady.
-        if (
-          revealed.has(section) ||
-          section.getBoundingClientRect().top < window.innerHeight
-        ) {
-          revealed.add(section);
-          return;
-        }
-        section.dataset.scrollReveal = "pending";
-        observer?.observe(section);
+        if (!revealed.has(section)) observer?.observe(section);
       });
     };
 

@@ -4,6 +4,30 @@ const config: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   trailingSlash: true,
+  headers() {
+    return [
+      {
+        // Đổi nội dung font thì phải đổi tên file.
+        source: "/fonts/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        // Ảnh có thể được thay mà giữ nguyên tên, nên chỉ lưu 1 ngày.
+        source: "/images/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+    ];
+  },
   redirects() {
     return [
       {

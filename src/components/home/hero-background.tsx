@@ -6,6 +6,8 @@ type Ctx = CanvasRenderingContext2D;
 type Vec = [number, number, number, number];
 type Led = { x: number; y: number; s: number; c: string; p: number; v: number; a: number };
 
+const START_WITHIN = 1500;
+
 /**
  * Nền hero InterData, vẽ hoàn toàn bằng canvas.
  * Đặt làm phần tử con đầu tiên của <section className="relative overflow-hidden">,
@@ -15,8 +17,26 @@ export default function HeroBackground() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (!ref.current) return;
-    return startHeroScene(ref.current);
+    const canvas = ref.current;
+    if (!canvas) return;
+    // Dựng cảnh khá nặng trên máy yếu: để menu và nút bấm sẵn sàng trước,
+    // rồi mới vẽ khi trình duyệt rảnh (chậm nhất sau START_WITHIN).
+    let stop = () => {};
+    const start = () => {
+      stop = startHeroScene(canvas);
+    };
+    if (!('requestIdleCallback' in window)) {
+      const timer = setTimeout(start, 200);
+      return () => {
+        clearTimeout(timer);
+        stop();
+      };
+    }
+    const idle = requestIdleCallback(start, { timeout: START_WITHIN });
+    return () => {
+      cancelIdleCallback(idle);
+      stop();
+    };
   }, []);
 
   return (

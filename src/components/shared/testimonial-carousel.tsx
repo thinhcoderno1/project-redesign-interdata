@@ -112,7 +112,7 @@ export function TestimonialCarousel({
     );
     previousCardsPerSlide.current = cardsPerSlide;
     root.dataset.enhanced = "true";
-    let frame = requestAnimationFrame(() => {
+    const restorePosition = () => {
       const slide = viewport.children[activeIndex.current];
       if (slide) {
         viewport.scrollTo({
@@ -124,7 +124,9 @@ export function TestimonialCarousel({
         });
       }
       update();
-    });
+    };
+    // Slide đầu đã đúng chỗ khi mở trang; đo lúc này buộc dàn trang cả mục.
+    let frame = firstItem > 0 ? requestAnimationFrame(restorePosition) : 0;
     let settle = 0;
     let touching = false;
     function update() {
