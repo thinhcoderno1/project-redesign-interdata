@@ -7,6 +7,7 @@ import {
   type HomeService,
   type HomeServiceGroup,
 } from "@/data/home-services";
+import { Icon } from "@/components/ui/icon";
 import { formatVnd } from "@/data/vps-pricing";
 import { settleWithin } from "@/lib/home-promotion-pricing";
 import {
@@ -242,6 +243,10 @@ export function InfrastructureServices() {
       <div className="container">
         <header className={styles.header}>
           <div>
+            <span className="eyebrow">
+              <Icon name="server" />
+              VPS · CLOUD · MÁY CHỦ RIÊNG
+            </span>
             <h2>Dịch vụ hạ tầng</h2>
             <p>Chọn loại máy chủ, xem giá từng gói rồi đăng ký ngay tại đây.</p>
           </div>
