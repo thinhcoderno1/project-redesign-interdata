@@ -1,80 +1,93 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
+import { links } from "@/data/content";
+import { homePromotionOffers } from "@/data/home-promotion";
 import {
-  discountLabel,
-  homePromotionCampaign,
-  homePromotionOffers,
-} from "@/data/home-promotion";
-import { PromotionBannerMain, PromotionClock } from "./promotion-banner-main";
-import { PromotionExpiry, PromotionExpiryScript } from "./promotion-expiry";
+  getPromotionPlans,
+  settleWithin,
+  unpricedPromotionPlans,
+  type PricedPromotionPlan,
+} from "@/lib/home-promotion-pricing";
 import { PromotionOfferLink } from "./promotion-offer-link";
+import { PromotionPlanPicker } from "./promotion-plan-picker";
 import styles from "./promotion-banner.module.css";
 
-const offers = homePromotionOffers.map((offer) => ({
-  ...offer,
-  endsAt: offer.endsAt ? Date.parse(offer.endsAt) : null,
-}));
+/** Long enough to read cached prices, too short to hold back the page. */
+const cachedPriceWait = 100;
 
-/** The latest deadline, or null when anything in the group never expires. */
-function lastDeadline(deadlines: (number | null)[]) {
-  return deadlines.reduce<number | null>(
-    (last, endsAt) =>
-      last === null || endsAt === null ? null : Math.max(last, endsAt),
-    0,
+function PlanPicker({ plans }: { plans: PricedPromotionPlan[] }) {
+  return (
+    <PromotionPlanPicker plans={plans} offersHref={links.promotion}>
+      <div className={styles.heading}>
+        <h2 className={styles.title}>Bạn cần VPS bao nhiêu RAM?</h2>
+        <p className={styles.description}>
+          VPS Platinum chạy Intel Xeon, ổ&nbsp;NVMe, không giới hạn băng thông.
+        </p>
+      </div>
+    </PromotionPlanPicker>
   );
 }
 
-export function PromotionBanner() {
-  const { codes, endsAt, plansHref } = homePromotionCampaign;
-  const offersEndAt = lastDeadline(offers.map((offer) => offer.endsAt));
+async function StreamedPlanPicker({
+  plans,
+}: {
+  plans: Promise<PricedPromotionPlan[]>;
+}) {
+  return <PlanPicker plans={await plans} />;
+}
 
+/**
+ * Cached prices go straight into the first HTML. Otherwise the page is sent
+ * without them and the prices are streamed in when they arrive.
+ */
+async function PlanPickerWithPrices() {
+  const pending = getPromotionPlans();
+  const plans = await settleWithin(pending, cachedPriceWait);
+  if (plans) return <PlanPicker plans={plans} />;
   return (
-    <PromotionExpiry
-      as="section"
-      endsAt={lastDeadline([endsAt, offersEndAt])}
+    <Suspense fallback={<PlanPicker plans={unpricedPromotionPlans} />}>
+      <StreamedPlanPicker plans={pending} />
+    </Suspense>
+  );
+}
+
+const lowerFirst = (text: string) => text[0].toLowerCase() + text.slice(1);
+
+export function PromotionBanner() {
+  return (
+    <section
       id="uu-dai"
       className={`${styles.banner} container`}
       aria-label="Chương trình ưu đãi"
     >
-      <div className={styles.card}>
-        <PromotionExpiry as="div" endsAt={endsAt} className={styles.top}>
-          <PromotionBannerMain codes={codes} plansHref={plansHref} />
-          <PromotionClock endsAt={endsAt} />
-        </PromotionExpiry>
-        <PromotionExpiry
-          as="ul"
-          endsAt={offersEndAt}
-          className={styles.offers}
-          aria-label="Ưu đãi khác"
-        >
-          {offers.map((offer) => (
-            <PromotionExpiry
-              as="li"
-              key={offer.name}
-              endsAt={offer.endsAt}
-              className={styles.offer}
-            >
-              <PromotionOfferLink href={offer.href} name={offer.name}>
-                <span className={styles.offerName}>
-                  {offer.name}{" "}
-                  <span className={styles.badge}>
-                    {discountLabel(offer.percent)}
-                  </span>
-                </span>
-                <span className={styles.offerDetail}>{offer.detail}</span>
-                <span className={styles.offerPrice}>
-                  {offer.price}
-                  {offer.oldPrice && (
-                    <>
-                      {" "}
-                      <s>{offer.oldPrice}</s>
-                    </>
-                  )}
-                </span>
-              </PromotionOfferLink>
-            </PromotionExpiry>
+      <div className={styles.frame}>
+        <div className={styles.main}>
+          <Image
+            className={styles.art}
+            src="/images/services-3d/vps-platinum.webp"
+            alt=""
+            width={900}
+            height={600}
+            sizes="391px"
+          />
+          <PlanPickerWithPrices />
+        </div>
+        <div className={styles.offers}>
+          {homePromotionOffers.map(({ name, detail, href }) => (
+            <PromotionOfferLink key={name} href={href} name={name}>
+              <strong>{name}</strong>
+              <span className={styles.inlineDetail}>
+                , {lowerFirst(detail)}
+              </span>
+              <span className={styles.stackedDetail}>{detail}</span>
+            </PromotionOfferLink>
           ))}
-        </PromotionExpiry>
+          <Link className={styles.allOffers} href={links.promotion}>
+            Xem tất cả ưu đãi
+          </Link>
+        </div>
       </div>
-      <PromotionExpiryScript />
-    </PromotionExpiry>
+    </section>
   );
 }

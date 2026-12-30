@@ -1,7 +1,11 @@
 type PromoEvent =
   | {
-      event: "promo_select_code" | "promo_copy_code" | "promo_go_to_plans";
-      promo_code: string;
+      event: "promo_select_plan" | "promo_plan_click";
+      promo_plan: string;
+      /** GB */
+      promo_ram: number;
+      /** VND per year; null when the price is not known. */
+      promo_price: number | null;
     }
   | { event: "promo_offer_click"; promo_offer: string };
 

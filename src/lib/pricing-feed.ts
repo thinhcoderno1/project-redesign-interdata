@@ -1,7 +1,7 @@
 import "server-only";
 import type { VpsProduct } from "@/data/vps-pricing";
 
-type PricingFeedProduct = VpsProduct & {
+export type PricingFeedProduct = VpsProduct & {
   stockcontrol?: boolean | string;
   stocklevel?: number | string;
   quantity_available?: number | string | null;

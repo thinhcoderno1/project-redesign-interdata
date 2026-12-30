@@ -7,10 +7,12 @@ import { trackPromo } from "@/lib/promo-tracking";
 export function PromotionOfferLink({
   href,
   name,
+  className,
   children,
 }: {
   href: string;
   name: string;
+  className?: string;
   children: ReactNode;
 }) {
   const track = () =>
@@ -18,11 +20,7 @@ export function PromotionOfferLink({
   return (
     <Link
       href={href}
-      onFocus={({ currentTarget }) => {
-        // Browsers leave a partly visible card in the mobile list cut off.
-        if (currentTarget.matches(":focus-visible"))
-          currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
-      }}
+      className={className}
       onClick={track}
       onAuxClick={(event) => {
         if (event.button === 1) track();
