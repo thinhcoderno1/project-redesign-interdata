@@ -18,7 +18,7 @@ try {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
   page.on("pageerror", (error) => errors.push(error.message));
-  expect((await page.goto(`${base}/thue-vps/`)).status()).toBe(200);
+  expect((await page.goto(`${base}/vps-linux/`)).status()).toBe(200);
   await page.evaluate(() => document.fonts.ready);
   const section = page.locator('section[aria-labelledby="one-click-title"]');
   const linux = page.locator("#environment-tab-0");
@@ -176,7 +176,7 @@ try {
     viewport: { width: 390, height: 960 },
   });
   const fallback = await plain.newPage();
-  await fallback.goto(`${base}/thue-vps/`);
+  await fallback.goto(`${base}/vps-linux/`);
   await expect(fallback.locator("#environment-panel-0")).toBeVisible();
   await expect(fallback.locator("#environment-panel-0 h3")).toHaveText(
     linuxNames,

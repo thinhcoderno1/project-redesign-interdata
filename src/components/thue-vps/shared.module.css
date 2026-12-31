@@ -1,0 +1,148 @@
+/* Trang /thue-vps/. Mốc 1020px và 640px lấy theo mockup đã duyệt. */
+@font-face {
+  font-family: "Be Vietnam Pro VPS";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fonts/be-vietnam-pro-800.woff2") format("woff2");
+}
+.page {
+  --font-heavy: "Be Vietnam Pro VPS", "Be Vietnam Pro", Arial, sans-serif;
+  --accent: linear-gradient(100deg, #ffa234, #ffd25f);
+  --accent-text: #1a1f4a;
+  --heading: #0b1d3c;
+  --text-body: #3b485e;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: clip;
+}
+.wrap {
+  width: 100%;
+  max-width: 1264px;
+  margin-inline: auto;
+  padding-inline: 32px;
+}
+.section {
+  padding-block: 88px;
+}
+.title {
+  color: var(--heading);
+  font-size: 40px;
+  font-family: var(--font-heavy);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.title span {
+  color: var(--brand-primary);
+}
+.primaryButton,
+.accentButton,
+.outlineButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+.primaryButton {
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+}
+.primaryButton:hover {
+  background: var(--brand-hover);
+}
+.accentButton {
+  background: var(--accent) border-box;
+  color: var(--accent-text);
+  font-family: var(--font-heavy);
+  font-weight: 800;
+}
+.accentButton:hover {
+  filter: brightness(1.05);
+}
+.outlineButton {
+  border-color: var(--brand-primary);
+  background: var(--surface-canvas);
+  color: var(--brand-primary);
+}
+.outlineButton:hover {
+  background: var(--brand-subtle);
+}
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--brand-primary);
+  font-weight: 700;
+}
+.textLink:hover {
+  color: var(--brand-hover);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.closing {
+  padding-bottom: 88px;
+}
+.closing > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 40px;
+  padding: 44px 48px;
+  border-radius: 24px;
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+}
+.closing > div > div {
+  flex: 1 1 300px;
+}
+.closing h2 {
+  font-size: 34px;
+  font-family: var(--font-heavy);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.closing p {
+  margin-top: 8px;
+  color: #dbe5ff;
+  font-size: 17px;
+}
+.closing .accentButton {
+  min-height: 56px;
+  padding-inline: 34px;
+}
+@media (max-width: 640px) {
+  .wrap {
+    padding-inline: 16px;
+  }
+  .section {
+    padding-block: 56px;
+  }
+  .title,
+  .closing h2 {
+    font-size: 28px;
+  }
+  .closing {
+    padding-bottom: 56px;
+  }
+  .closing .accentButton {
+    width: 100%;
+  }
+  /* Nâng cụm Zalo, Facebook, hotline lên trên thanh đăng ký dính đáy. */
+  .page ~ :global([data-floating-contact]) {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-width: 360px) {
+  .closing > div {
+    padding: 36px 24px;
+  }
+}

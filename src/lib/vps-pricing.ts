@@ -16,6 +16,12 @@ const cycles: BillingCycle[] = [
   "triennially",
 ];
 
+type FeedStock = { stockcontrol?: unknown; stocklevel?: unknown };
+/** Packages without stock control never run out. */
+function isSoldOut(item: FeedStock) {
+  return String(item.stockcontrol) === "true" && Number(item.stocklevel) <= 0;
+}
+
 export async function getVpsProducts(gid: number): Promise<VpsProduct[]> {
   if (!pricingGids.includes(gid)) throw new Error("Unknown VPS pricing group");
   // Same public endpoint, group IDs and 60-second revalidation as the source app.
@@ -23,7 +29,7 @@ export async function getVpsProducts(gid: number): Promise<VpsProduct[]> {
     `https://support.interdata.vn/packages.php?gid=${gid}`,
   );
   if (!products.length) throw new Error("VPS pricing is unavailable");
-  return products.map((item: VpsProduct) => {
+  return products.map((item: VpsProduct & FeedStock) => {
     if (
       !Number.isInteger(item.pid) ||
       !["name", "slug", "description", "product_url"].every(
@@ -52,17 +58,18 @@ export async function getVpsProducts(gid: number): Promise<VpsProduct[]> {
           }),
         ),
       },
+      ...(isSoldOut(item) && { soldOut: true as const }),
     };
   });
 }
 
-export async function getAllVpsPrices(): Promise<VpsPrices> {
-  const results = await Promise.allSettled(
-    standardPricingGids.map(getVpsProducts),
-  );
+export async function getAllVpsPrices(
+  gids = standardPricingGids,
+): Promise<VpsPrices> {
+  const results = await Promise.allSettled(gids.map(getVpsProducts));
   return Object.fromEntries(
     results.map((result, index) => [
-      standardPricingGids[index],
+      gids[index],
       result.status === "fulfilled" ? result.value : null,
     ]),
   );

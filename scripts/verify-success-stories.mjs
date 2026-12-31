@@ -12,7 +12,6 @@ const { visibleTestimonials: testimonials } = loadProjectModule(
 );
 const storyPaths = [
   "/",
-  "/thue-vps/",
   "/vps-amd/",
   "/vps-gold/",
   "/vps-linux/",
@@ -82,7 +81,7 @@ assert.equal(results.length, storyPaths.length);
 
 const browser = await chromium.launch();
 try {
-  for (const path of ["/", "/thue-vps/", "/canhme/", "/vps-vibe-coding/"]) {
+  for (const path of ["/", "/vps-linux/", "/canhme/", "/vps-vibe-coding/"]) {
     for (const width of [390, 1440]) {
       const context = await browser.newContext({
         viewport: { width, height: 1100 },

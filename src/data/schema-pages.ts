@@ -1,7 +1,7 @@
 import { services, solutions } from "./content";
 import { cloudCatalog, vpsCatalog } from "./service-catalog";
 import { legalDocuments } from "./legal-documents";
-import vpsContent from "./vps-content.json";
+import { vpsFaqs } from "./thue-vps-faq";
 import { cloudServerFaqs } from "./cloud-server-faq";
 import { amdFaq } from "./vps-amd";
 import { platinumFaq } from "./vps-platinum";
@@ -30,7 +30,7 @@ export const schemaServices = [
   ...solutions.map((item) => ({ ...item, parent: undefined })),
 ];
 const faqByPath: Record<string, readonly FaqItem[]> = {
-  "/thue-vps/": vpsContent.faq.items,
+  "/thue-vps/": vpsFaqs,
   "/cloud-server/": cloudServerFaqs,
   "/vps-amd/": amdFaq,
   "/vps-platinum/": platinumFaq,
@@ -105,7 +105,8 @@ export function pageProfile(path: string): PageProfile {
   if (legal) return { name: legal.label };
   if (path === "/gioi-thieu/") return { type: "AboutPage", name: "Giới thiệu" };
   if (path === "/lien-he/") return { type: "ContactPage", name: "Liên hệ" };
-  if (path === "/cong-cu/") return { type: "CollectionPage", name: "Công cụ online" };
+  if (path === "/cong-cu/")
+    return { type: "CollectionPage", name: "Công cụ online" };
   if (path === "/chinh-sach-bao-mat/") return { name: "Chính sách bảo mật" };
   if (path === "/swed-day/")
     return { type: "CollectionPage", name: "SWED DAY" };

@@ -1,5 +1,33 @@
 # Trang Thuê VPS
 
+## Thiết kế lại trang 31/12/2026
+
+Trang dùng `src/components/thue-vps/`, dữ liệu tại `src/data/thue-vps.ts` và
+`src/data/thue-vps-faq.ts`. Các mục bên dưới mô tả giao diện cũ; component cũ
+trong `src/components/vps/` được giữ lại, nhiều trang khác còn dùng.
+
+- Giá lấy từ `packages.php`, tính trong `src/lib/vps-plan-price.ts`: giá lớn là
+  tổng tiền của chu kỳ chia số tháng, dòng dưới là tổng tiền phải trả. Phần
+  trăm và "Rẻ hơn" chỉ hiện khi gói có giá 1 tháng. Chu kỳ không bán hiện
+  "Liên hệ" và dẫn tới Zalo.
+- Gói có "HN" trong tên thuộc Hà Nội. Nút TP.HCM | Hà Nội chỉ hiện ở dòng có
+  gói Hà Nội. Giá "Từ…" và gợi ý ở hero chỉ tính gói TP.HCM.
+- Platinum có hai mục trong bảng giá: FPT (gid 29, có Hà Nội) và Viettel (gid
+  101, chỉ TP.HCM). Bảng so sánh vẫn gộp thành một cột Platinum.
+- FAQ hiển thị và structured data dùng chung `vpsFaqs`.
+- Gói có `stockcontrol` là true và `stocklevel` từ 0 trở xuống là hết hàng: vẫn
+  hiện giá, nút đổi thành "Hết hàng, liên hệ" dẫn tới Zalo và không tính vào
+  giá "Từ…".
+
+Kiểm tra:
+
+```powershell
+$env:TEST_BASE_URL='http://localhost:3100'
+$env:VPS_SKIP_SOURCE='1' # chỉ khi máy không có project gốc D:/InterData/thue-vps
+node scripts/verify-vps.mjs
+node scripts/verify-vps-comparison.mjs
+```
+
 ## Bảng so sánh dạng kéo ngang 16/10/2026
 
 Section so sánh dùng `src/components/vps/comparison.tsx`,

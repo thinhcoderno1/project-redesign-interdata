@@ -238,7 +238,7 @@ try {
   const proof = await proofSnapshot(page);
   expect(proof.quotes.length).toBe(8);
   expect(proof.press.length).toBeGreaterThan(0);
-  for (const route of ["/", "/thue-vps/"]) {
+  for (const route of ["/", "/vps-linux/"]) {
     const comparison = await context.newPage();
     await comparison.goto(`${base}${route}`, { waitUntil: "networkidle" });
     expect(await proofSnapshot(comparison)).toEqual(proof);

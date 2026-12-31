@@ -177,7 +177,7 @@ try {
       page.locator("#cloud-stories-title, #cloud-press-title"),
     ).toHaveCount(0);
     const reference = await context.newPage();
-    assert.equal((await reference.goto(`${base}/thue-vps/`)).status(), 200);
+    assert.equal((await reference.goto(`${base}/vps-linux/`)).status(), 200);
     const snapshot = (node) => ({
       text: node.textContent.replace(/\s+/g, " ").trim(),
       images: [...node.querySelectorAll("img")].map((img) => {

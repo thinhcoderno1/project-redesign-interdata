@@ -1,0 +1,110 @@
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+.hint {
+  display: none;
+  margin: 16px 0 -16px;
+  font-size: 15px;
+}
+.scroller {
+  margin-top: 32px;
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+  overflow-x: auto;
+}
+.scroller table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 16px;
+  text-align: left;
+}
+/* Bỏ viền và nền của kiểu bảng chung trong globals.css. */
+.scroller table th,
+.scroller table td {
+  padding: 16px 22px;
+  border: 0;
+  background: none;
+  font-size: inherit;
+}
+.scroller table thead th {
+  width: 21%;
+  padding-block: 20px;
+  border-bottom: 1px solid var(--border-default);
+  vertical-align: bottom;
+}
+.scroller table thead th:first-child {
+  width: 16%;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 500;
+}
+.scroller img {
+  width: 120px;
+}
+.scroller a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: -7px;
+  color: var(--brand-strong);
+  font-size: 19px;
+  font-family: var(--font-heavy);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.scroller a svg {
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 150ms,
+    transform 150ms;
+}
+.scroller a:hover,
+.scroller a:focus-visible {
+  color: var(--brand-primary);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.scroller a:hover svg,
+.scroller a:focus-visible svg {
+  opacity: 1;
+  transform: none;
+}
+.scroller a:focus-visible {
+  outline-offset: 0;
+}
+.scroller tbody th {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.scroller table tbody tr:not(:last-child) > * {
+  border-bottom: 1px solid #e8edf5;
+}
+.scroller .strong {
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .hint {
+    display: block;
+  }
+  .scroller table {
+    min-width: 740px;
+    font-size: 15px;
+  }
+  .scroller table th,
+  .scroller table td {
+    padding: 14px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroller a svg {
+    transition: none;
+  }
+}

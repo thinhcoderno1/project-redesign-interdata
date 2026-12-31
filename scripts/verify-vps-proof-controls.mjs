@@ -24,7 +24,7 @@ try {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto(`${base}/thue-vps/`);
+  await page.goto(`${base}/vps-linux/`);
   await page.evaluate(() => document.fonts.ready);
   const content = await snapshot(page);
   expect(content.quotes).toHaveLength(8);
@@ -210,7 +210,7 @@ try {
     viewport: { width: 390, height: 1100 },
   });
   const fallback = await plain.newPage();
-  await fallback.goto(`${base}/thue-vps/`);
+  await fallback.goto(`${base}/vps-linux/`);
   for (const id of sections) {
     const root = fallback.locator(`#${id}`);
     await expect(

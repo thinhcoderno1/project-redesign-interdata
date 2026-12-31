@@ -25,6 +25,13 @@ hrefs.push(
   "https://interdata.vn/vps-n8n/",
   "https://interdata.vn/vps-vibe-coding/",
 );
+// The service range left /thue-vps/ in the 12/2026 redesign; its component is
+// kept. The checks below apply again once the section is back on the page.
+const markup = await (await fetch(`${base}/thue-vps/`)).text();
+if (!markup.includes('id="vps-range-title"')) {
+  console.log("SKIP service range: the section is not on /thue-vps/");
+  process.exit(0);
+}
 const browser = await chromium.launch();
 const results = [];
 try {

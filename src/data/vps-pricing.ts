@@ -16,6 +16,8 @@ export type VpsProduct = {
   description: string;
   product_url: string;
   pricing: { VND: Partial<Record<BillingCycle, string>> };
+  /** Set only when the checkout refuses orders for lack of stock. */
+  soldOut?: true;
 };
 export type VpsPrices = Record<number, VpsProduct[] | null>;
 

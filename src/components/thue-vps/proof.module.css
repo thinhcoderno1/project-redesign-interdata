@@ -1,0 +1,325 @@
+.section {
+  background: var(--surface-subtle);
+}
+.reviewHeading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+.arrows {
+  display: flex;
+  flex: none;
+  gap: 10px;
+}
+.arrows button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1.5px solid var(--brand-primary);
+  border-radius: 50%;
+  background: var(--surface-canvas);
+  color: var(--brand-primary);
+}
+.arrows button:hover:enabled {
+  background: var(--brand-subtle);
+}
+.arrows button:disabled {
+  border-color: var(--border-default);
+  color: #8a95a8;
+  cursor: default;
+}
+.track {
+  /* Giữ chữ .sr-only (absolute) nằm trong vùng cuộn. */
+  position: relative;
+  display: flex;
+  gap: 20px;
+  margin-top: 32px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.track::-webkit-scrollbar {
+  display: none;
+}
+.review {
+  position: relative;
+  display: flex;
+  flex: 0 0 calc((100% - 40px) / 3);
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 28px;
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+  background: var(--surface-canvas);
+  scroll-snap-align: start;
+}
+.review blockquote {
+  font-size: 17px;
+  line-height: 1.6;
+}
+.review .clamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+.textButton {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-primary);
+  font-size: 16px;
+  font-weight: 700;
+}
+.textButton:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.review .textButton {
+  font-size: 15px;
+}
+.review .textButton:focus-visible {
+  outline-offset: -2px;
+}
+.review figcaption {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  line-height: 1.4;
+}
+.review figcaption strong,
+.company {
+  display: block;
+}
+.company {
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+.customerLogo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 104px;
+  height: 52px;
+  padding: 7px 10px;
+  border: 1px solid #e3e9f3;
+  border-radius: 12px;
+  background: var(--surface-canvas);
+}
+.customerLogo img {
+  width: auto;
+  max-height: 36px;
+}
+.review:first-child {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+}
+.review:first-child .company {
+  color: #dbe5ff;
+}
+
+.pressHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-top: 56px;
+}
+.pressHeading h3 {
+  color: var(--heading);
+  font-size: 24px;
+  font-family: var(--font-heavy);
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.press {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.press a {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 18px;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  background: var(--surface-canvas);
+  color: var(--text-body);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.press a:hover {
+  border-color: var(--brand-primary);
+  color: var(--brand-hover);
+}
+.pressLogo {
+  display: flex;
+  align-items: center;
+  height: 40px;
+}
+.pressLogo img {
+  width: auto;
+  object-fit: contain;
+  object-position: left;
+}
+.pressTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.pressMore {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+  margin-top: 14px;
+  padding: 8px 24px;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  background: var(--surface-canvas);
+}
+.pressMore a {
+  display: block;
+  padding-block: 12px;
+  color: var(--text-body);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.pressMore a:hover {
+  color: var(--brand-hover);
+  text-decoration: underline;
+}
+.pressMore strong {
+  display: block;
+  color: var(--brand-primary);
+}
+
+.partners {
+  display: flex;
+  align-items: center;
+  min-height: 100px;
+  margin-top: 32px;
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+  background: var(--surface-canvas);
+}
+.partners h3 {
+  flex: none;
+  padding-inline: 28px;
+  color: var(--brand-strong);
+  font-size: 17px;
+  font-family: var(--font-heavy);
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+.partners h3 span {
+  display: block;
+}
+.marquee {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-block: 24px;
+  overflow: hidden;
+}
+.marquee:focus-visible {
+  outline-offset: -4px;
+}
+.belt {
+  display: flex;
+  width: max-content;
+  animation: slide 70s linear infinite;
+}
+.marquee:hover .belt,
+.marquee:focus-visible .belt {
+  animation-play-state: paused;
+}
+.belt ul {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 52px;
+  padding-right: 52px;
+}
+.belt li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #33415c;
+  font-size: 18px;
+  font-weight: 700;
+}
+.partnerImage {
+  position: relative;
+  flex: none;
+  width: var(--logo-w);
+  height: var(--logo-h);
+  overflow: hidden;
+}
+.partnerImage img {
+  position: absolute;
+  max-width: none;
+}
+@keyframes slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 1020px) {
+  .review {
+    flex-basis: calc((100% - 20px) / 2);
+  }
+  .press {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pressMore {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .review {
+    flex-basis: 88%;
+    padding: 24px;
+  }
+  .press {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .partners {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .partners h3 {
+    padding: 18px 20px 0;
+  }
+  .partners h3 span {
+    display: inline;
+  }
+  .marquee {
+    flex: none;
+    padding-block: 18px 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+  }
+  .belt {
+    animation: none;
+  }
+  .belt ul[aria-hidden] {
+    display: none;
+  }
+}

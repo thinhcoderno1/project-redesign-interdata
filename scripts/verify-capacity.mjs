@@ -5,7 +5,6 @@ import fs from "node:fs/promises";
 const base = process.env.TEST_BASE_URL || "http://localhost:3100";
 const routes = [
   "/",
-  "/thue-vps/",
   "/cloud-server/",
   "/amd-cloud-server/",
   "/platinum-cloud-server/",
