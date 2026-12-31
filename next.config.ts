@@ -4,6 +4,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   trailingSlash: true,
+  // Chờ metadata xong mới gửi trang, để canonical luôn nằm trong <head>.
+  htmlLimitedBots: /.*/,
   headers() {
     return [
       {

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { htmlToText } from "./interdata-blog";
 import { removeBlogPlanBlocks } from "./blog-plans";
 import { BLOG_API_URL, BLOG_CMS_ORIGIN, blogImageUrl } from "./blog-source";
+import { stripEzToc, warnSkippedPost } from "./wordpress-cleanup";
 import type { BlogCategory, BlogPost, BlogListing } from "@/data/blog";
 
 const LIST_FIELDS =
@@ -15,7 +16,7 @@ function text(value: unknown) {
   return record(value) ? htmlToText(value.rendered) : "";
 }
 function excerpt(value: unknown) {
-  const summary = text(value);
+  const summary = record(value) ? htmlToText(stripEzToc(value.rendered)) : "";
   return summary.length > 260
     ? `${summary.slice(0, 260).replace(/\s+\S*$/, "")}…`
     : summary;
@@ -221,7 +222,11 @@ export function createBlogSource(fetcher: typeof fetch = fetch) {
       const seen = new Set<number>();
       const posts = result.data.flatMap((value) => {
         const post = normalizeBlogPost(value, categoryList);
-        if (!post || seen.has(post.id)) return [];
+        if (!post) {
+          warnSkippedPost("blog-api", value);
+          return [];
+        }
+        if (seen.has(post.id)) return [];
         seen.add(post.id);
         return [post];
       });
@@ -248,18 +253,29 @@ export function createBlogSource(fetcher: typeof fetch = fetch) {
       _embed: "wp:featuredmedia,author",
       _fields: `${LIST_FIELDS},content`,
     });
-    const value = result.data[0];
+    // null nghĩa là bài không tồn tại hoặc không công khai (404). Mọi trường
+    // hợp khác phải throw (5xx) để Google không bỏ bài thật khỏi kết quả.
+    if (!result.data.length) return null;
+    const value: unknown = result.data[0];
+    if (record(value)) {
+      if (typeof value.status === "string" && value.status !== "publish")
+        return null;
+      if (record(value.content) && value.content.protected) return null;
+      if (typeof value.slug === "string" && value.slug && value.slug !== slug)
+        return null;
+    }
     const post = normalizeBlogPost(value, categoryList);
     if (
       !post ||
-      post.slug !== slug ||
       !record(value) ||
       !record(value.content) ||
-      typeof value.content.rendered !== "string" ||
-      value.content.protected
+      typeof value.content.rendered !== "string"
     )
-      return null;
-    return { ...post, content: removeBlogPlanBlocks(value.content.rendered) };
+      throw new BlogApiError(`Dữ liệu bài viết "${slug}" không hợp lệ.`);
+    return {
+      ...post,
+      content: removeBlogPlanBlocks(stripEzToc(value.content.rendered)),
+    };
   }
   return { categories, listing, post };
 }

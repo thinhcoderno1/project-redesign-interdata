@@ -281,6 +281,61 @@ const protectedPost = createBlogSource(async () =>
   ]),
 );
 assert.equal(await protectedPost.post(post.slug, categories), null);
+const single = (value) => createBlogSource(async () => Response.json([value]));
+assert.equal(
+  await single({ ...post, status: "draft" }).post(post.slug, categories),
+  null,
+);
+assert.equal(
+  await single({ ...post, slug: "bai-khac" }).post(post.slug, categories),
+  null,
+);
+const realWarn = console.warn;
+const warnings = [];
+console.warn = (...args) => warnings.push(args);
+for (const override of [
+  { title: null },
+  { date_gmt: "invalid" },
+  { id: -1 },
+  { status: undefined },
+  { slug: null },
+  { content: undefined },
+  { content: { rendered: null } },
+]) {
+  await assert.rejects(
+    single({ ...post, ...override }).post(post.slug, categories),
+    BlogApiError,
+  );
+}
+await assert.rejects(single(null).post(post.slug, categories), BlogApiError);
+const partlyBroken = await createBlogSource(async () =>
+  Response.json([null, { ...post, id: 99, title: null }, post]),
+).listing(categories);
+console.warn = realWarn;
+assert.equal(partlyBroken.status, "ready");
+assert.deepEqual(
+  partlyBroken.posts.map(({ id }) => id),
+  [post.id],
+);
+assert.equal(warnings.length, 2);
+
+const tocPost = await single({
+  ...post,
+  excerpt: { rendered: "<p>[ez-toc] Mở đầu [/ez-toc] arr[0]</p>" },
+  content: {
+    rendered:
+      '<p>[ez-toc]</p><h2>Mục một</h2><p>[EZ-TOC depth="2" /]Giữ [ez-toc-widget] và [block id="x"]</p><pre><code>a[0] = b["ez-toc"]; [ -f x ]</code></pre>',
+  },
+}).post(post.slug, categories);
+assert.equal(tocPost.excerpt, "Mở đầu arr[0]");
+assert.equal(
+  tocPost.content,
+  '<h2>Mục một</h2><p>Giữ [ez-toc-widget] và [block id="x"]</p><pre><code>a[0] = b["ez-toc"]; [ -f x ]</code></pre>',
+);
+assert.deepEqual(
+  prepareBlogContent(tocPost.content).toc.map(({ title }) => title),
+  ["Mục một"],
+);
 
 const prepared = prepareBlogContent(
   `<script>alert(1)</script><style>body{display:none}</style><div id="ez-toc-container">Old TOC</div><h1 onclick="alert(1)">Tiêu đề</h1><h2>Tiêu đề</h2><h3 id="stable">Phần con</h3><a href="javascript:alert(1)">bad</a><a href="https://interdata.vn/blog/vps/">category</a><a target="_blank" href="https://interdata.vn/blog/huong-dan-vps/#stable">post</a><img data-src="https://interdata.vn/blog/wp-content/uploads/test.jpg" onerror="alert(1)" style="position:fixed"><img src="data:image/svg+xml,evil"><iframe src="https://evil.example/embed"></iframe><iframe src="https://www.youtube.com/embed/abc"></iframe><pre><code>&lt;script&gt;safe code&lt;/script&gt;</code></pre><table><tr><th scope="col">CPU</th><td colspan="2">4</td></tr></table>`,

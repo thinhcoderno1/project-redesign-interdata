@@ -6,6 +6,7 @@ import { legalDocuments } from "../data/legal-documents";
 import { siteIdentity } from "../data/site-identity";
 import { toolsPageApproved } from "../data/page-availability";
 import { BLOG_API_URL } from "./blog-source";
+import { warnSkippedPost } from "./wordpress-cleanup";
 
 export const publicPagePaths = [
   ...new Set([
@@ -89,10 +90,12 @@ export async function getBlogSitemapEntries(
       typeof post.slug !== "string" ||
       !post.slug ||
       /[/?#\s]/.test(post.slug) ||
-      /^\.{1,2}$/.test(post.slug) ||
-      post.content?.protected
-    )
+      /^\.{1,2}$/.test(post.slug)
+    ) {
+      warnSkippedPost("seo-sitemap", post);
       return [];
+    }
+    if (post.content?.protected) return [];
     const url = `${siteIdentity.origin}/blog/${encodeURIComponent(post.slug)}/`;
     if (seen.has(url)) return [];
     seen.add(url);

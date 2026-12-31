@@ -3,6 +3,7 @@ import { decodeHTML } from "entities";
 import { BLOG_API_URL, BLOG_CMS_ORIGIN, blogImageUrl } from "./blog-source";
 import { localBlogHref } from "./blog-links";
 import { normalizeCompanyPhoneText } from "./contact-hotline";
+import { stripEzToc, warnSkippedPost } from "./wordpress-cleanup";
 import {
   resourceTopics,
   type ResourceArticle,
@@ -92,7 +93,9 @@ function normalizeArticle(
   if (!title || !href || !Number.isFinite(date.getTime())) return null;
   const ids = Array.isArray(value.categories) ? value.categories : [];
   const category = categories.find((item) => ids.includes(item.id));
-  const excerpt = renderedText(value.excerpt);
+  const excerpt = isRecord(value.excerpt)
+    ? htmlToText(stripEzToc(value.excerpt.rendered))
+    : "";
   return {
     id: Number(value.id),
     title,
@@ -218,13 +221,20 @@ export async function getResourceFeeds(
         const seen = new Set<number>();
         const articles = data
           .flatMap((value) => {
-            if (!isRecord(value) || !Array.isArray(value.categories)) return [];
+            if (!isRecord(value) || !Array.isArray(value.categories)) {
+              warnSkippedPost("interdata-blog", value);
+              return [];
+            }
             const matches = value.categories.some((id) =>
               ids.includes(Number(id)),
             );
             if (topic.slug ? !matches : matches) return [];
             const article = normalizeArticle(value, categories, topic);
-            if (!article || seen.has(article.id)) return [];
+            if (!article) {
+              warnSkippedPost("interdata-blog", value);
+              return [];
+            }
+            if (seen.has(article.id)) return [];
             seen.add(article.id);
             return [article];
           })
