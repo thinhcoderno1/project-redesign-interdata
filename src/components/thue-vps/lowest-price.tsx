@@ -9,13 +9,17 @@ export function LowestPrice({
   before,
   after,
   fallback = null,
+  className,
 }: {
   before: string;
   after: string;
   fallback?: ReactNode;
+  /** Wraps the price in a span, which the fallback does not get. */
+  className?: string;
 }) {
   const { plans } = useSelection();
   const lowest = lowestOverall(plans);
   if (lowest === null) return fallback;
-  return `${before}${formatPrice(lowest)}${after}`;
+  const text = `${before}${formatPrice(lowest)}${after}`;
+  return className ? <span className={className}>{text}</span> : text;
 }

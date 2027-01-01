@@ -266,7 +266,7 @@ try {
   );
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveText(
-    `Thuê VPS giá rẻ tại Việt Nam từ ${cheapest}/tháng`,
+    `Thuê VPS Việt Nam giá rẻ từ ${cheapest}/tháng`,
   );
   await expect(
     page.locator('section[aria-labelledby="vps-cta-title"] p'),
@@ -579,6 +579,24 @@ try {
     const view = await sized.newPage();
     await view.goto(`${base}/thue-vps/`);
     await view.evaluate(() => document.fonts.ready);
+    // The price has its own line; the keywords are never split.
+    const headline = await view.locator("h1").evaluate((node) => {
+      // Text only: the box of the block span would count as another line.
+      const lines = (target) => {
+        const tops = new Set();
+        const texts = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+        while (texts.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(texts.currentNode);
+          for (const rect of range.getClientRects())
+            if (rect.width) tops.add(Math.round(rect.top));
+        }
+        return tops.size;
+      };
+      return { total: lines(node), spans: [...node.children].map(lines) };
+    });
+    expect(headline.spans, `headline at ${width}px`).toEqual([1, 1, 1]);
+    if (width >= 1024) expect(headline.total).toBe(2);
     const overflow = () =>
       view.evaluate(() => document.documentElement.scrollWidth);
     expect(await overflow()).toBeLessThanOrEqual(width);

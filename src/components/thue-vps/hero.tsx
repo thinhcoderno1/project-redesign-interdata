@@ -19,10 +19,13 @@ export function Hero() {
                 <span aria-current="page">Thuê VPS</span>
               </nav>
               <h1 id="vps-title">
-                Thuê VPS giá rẻ tại Việt Nam{" "}
-                <span>
-                  <LowestPrice before="từ " after="/tháng" />
-                </span>
+                Thuê VPS <span className={styles.keep}>Việt Nam</span>{" "}
+                <span className={styles.keep}>giá rẻ</span>{" "}
+                <LowestPrice
+                  before="từ "
+                  after="/tháng"
+                  className={styles.headlinePrice}
+                />
               </h1>
               <p className={styles.lead}>
                 Ổ NVMe U.2, toàn quyền root, có máy sau 1–3 phút. Đang dùng
