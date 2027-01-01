@@ -197,10 +197,10 @@ try {
   });
   const proof = await shared(page);
   expect(proof.quotes.length).toBe(8);
-  const amd = await context.newPage();
-  await amd.goto(`${base}/vps-amd/`, { waitUntil: "networkidle" });
-  expect(await shared(amd)).toEqual(proof);
-  await amd.close();
+  const gold = await context.newPage();
+  await gold.goto(`${base}/vps-gold/`, { waitUntil: "networkidle" });
+  expect(await shared(gold)).toEqual(proof);
+  await gold.close();
   for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.evaluate(async () => {

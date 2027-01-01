@@ -1,0 +1,54 @@
+/* Phần khác với bảng so sánh của /thue-vps/. */
+.section {
+  background: var(--surface-subtle);
+}
+.keep {
+  white-space: nowrap;
+}
+.section .scroller {
+  background: var(--surface-canvas);
+}
+.section .scroller thead th:first-child {
+  width: 14%;
+}
+.section .scroller thead th strong,
+.section .scroller thead th a {
+  display: block;
+  min-height: 0;
+  margin: 0;
+  color: var(--brand-strong);
+  font-size: 19px;
+  font-family: var(--font-heavy);
+  font-weight: 800;
+}
+.section .scroller thead th a:hover {
+  color: var(--brand-primary);
+}
+.section .scroller thead th span {
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 500;
+}
+.section .scroller thead .current {
+  width: 23%;
+  border-bottom-color: var(--brand-primary);
+  background: var(--brand-primary);
+}
+.section .scroller thead .current strong {
+  color: var(--text-on-brand);
+}
+.section .scroller thead .current span {
+  color: #e3ebff;
+}
+.section .scroller tbody td.current {
+  background: var(--brand-subtle);
+  color: var(--brand-strong);
+  font-weight: 600;
+}
+.section .scroller tbody tr:not(:last-child) > td.current {
+  border-bottom-color: #d3e0ff;
+}
+.note {
+  margin-top: 20px;
+  color: var(--text-body);
+}

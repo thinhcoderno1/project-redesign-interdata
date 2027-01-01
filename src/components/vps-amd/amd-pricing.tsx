@@ -1,301 +1,162 @@
-﻿"use client";
+"use client";
 
-import { MobilePricingSlider } from "@/components/shared/mobile-pricing-slider";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import type { ReactNode } from "react";
 import {
-  ArrowDownUp,
-  ArrowRight,
-  Check,
-  ChevronDown,
-  Cpu,
-  Crown,
-  Globe2,
-  HardDrive,
-  Headphones,
-  Layers,
-  MemoryStick,
-  Network,
-  RefreshCw,
-  ShieldCheck,
-  Tags,
-  Zap,
-} from "lucide-react";
-import { amdBillingCycles } from "@/data/vps-amd";
-import {
-  checkoutUrl,
-  formatVnd,
-  productSpecs,
-  type BillingCycle,
-  type VpsProduct,
-} from "@/data/vps-pricing";
-import styles from "./amd.module.css";
+  formatPrice,
+  planOffer,
+  planTitle,
+  type VpsPlan,
+} from "@/lib/vps-plan-price";
+import { AmdRegisterLink, CycleSwitch, PriceUnavailable } from "./amd-controls";
+import { billing, fitOf, useAmdSelection } from "./amd-selection";
+import table from "@/components/thue-vps/pricing.module.css";
+import shared from "@/components/thue-vps/shared.module.css";
+import styles from "./amd-pricing.module.css";
 
-const benefits = [
-  { icon: Headphones, title: "Hỗ trợ 24/7", text: "Luôn sẵn sàng hỗ trợ bạn" },
-  {
-    icon: Zap,
-    title: "Triển khai nhanh",
-    text: "Kích hoạt chỉ trong vài phút",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Bảo mật toàn diện",
-    text: "Chống DDoS, Backup định kỳ",
-  },
-  {
-    icon: Layers,
-    title: "Dễ dàng nâng cấp",
-    text: "Linh hoạt theo nhu cầu sử dụng",
-  },
-];
+const range = (values: (number | null)[], unit: string) => {
+  const known = values.filter((value) => value !== null);
+  const [low, high] = [Math.min(...known), Math.max(...known)];
+  return `${low === high ? low : `${low}–${high}`} ${unit}`;
+};
 
-function specIcon(spec: string) {
-  if (/\bvCPU\b/i.test(spec)) return Cpu;
-  if (/\bRAM\b/i.test(spec)) return MemoryStick;
-  if (/SSD|NVMe/i.test(spec)) return HardDrive;
-  if (/băng thông/i.test(spec)) return ArrowDownUp;
-  if (/Network|Gbps/i.test(spec)) return Network;
-  if (/IPv4|IPv6/i.test(spec)) return Globe2;
-  return Check;
+function PlanCard({ plan }: { plan: VpsPlan }) {
+  const { months, popular, selected, picked } = useAmdSelection();
+  const isPopular = plan === popular;
+  const isPicked = picked && plan === selected && !isPopular;
+  const offer = planOffer(plan, months);
+  const { total, saving } = billing(plan, months);
+  const specs = [
+    { label: `Ổ ${plan.diskType}`, value: plan.disk && `${plan.disk} GB` },
+    { label: "Băng thông", value: plan.bandwidth },
+    { label: "Cổng mạng", value: plan.port },
+  ];
+  return (
+    <article
+      className={`${table.plan} ${styles.plan} ${isPopular ? `${table.popular} dark` : ""} ${isPicked ? styles.picked : ""}`}
+      data-pid={plan.pid}
+    >
+      {(isPopular || isPicked) && (
+        <span className={table.tag}>
+          {isPopular ? "Gói phổ biến" : "Bạn đang chọn"}
+        </span>
+      )}
+      <h3>{planTitle(plan)}</h3>
+      <p className={`${table.line} ${styles.fit}`}>{fitOf(plan)}</p>
+      <p className={table.price}>
+        <strong className={table.amount}>
+          {offer ? formatPrice(offer.perMonth) : "Liên hệ"}
+        </strong>
+        {offer && <span className={table.unit}>/tháng</span>}
+      </p>
+      <p className={table.total}>
+        {total}
+        {saving && <b>{saving}</b>}
+      </p>
+      <AmdRegisterLink
+        plan={plan}
+        source="pricing"
+        className={
+          isPopular || isPicked ? shared.accentButton : shared.outlineButton
+        }
+      />
+      <dl className={table.specs}>
+        {specs.map(
+          ({ label, value }) =>
+            value && (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ),
+        )}
+      </dl>
+    </article>
+  );
 }
 
-export function AmdPricing({
-  initialProducts,
-}: {
-  initialProducts: VpsProduct[] | null;
-}) {
-  const [products, setProducts] = useState(initialProducts);
-  const [cycle, setCycle] = useState<BillingCycle>("monthly");
-  const [expanded, setExpanded] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const controller = useRef<AbortController | null>(null);
-  const cycleTabs = useRef<(HTMLButtonElement | null)[]>([]);
-  useEffect(() => () => controller.current?.abort(), []);
-  const available = amdBillingCycles.filter(({ key }) =>
-    products?.some((p) => p.pricing.VND[key] !== undefined),
-  );
-  const selected = available.find((item) => item.key === cycle) || available[0];
-  const displayed = expanded ? products || [] : products?.slice(0, 4) || [];
-  function cycleKeyboard(
-    event: KeyboardEvent<HTMLButtonElement>,
-    index: number,
-  ) {
-    let next = index;
-    if (event.key === "ArrowRight") next = (index + 1) % available.length;
-    else if (event.key === "ArrowLeft")
-      next = (index - 1 + available.length) % available.length;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = available.length - 1;
-    else return;
-    event.preventDefault();
-    setCycle(available[next].key);
-    cycleTabs.current[next]?.focus();
-    cycleTabs.current[next]?.scrollIntoView({
-      block: "nearest",
-      inline: "nearest",
-    });
-  }
-  async function retry() {
-    controller.current?.abort();
-    const request = new AbortController();
-    controller.current = request;
-    setPending(true);
-    setFailed(false);
-    try {
-      const response = await fetch("/api/vps-amd-pricing/", {
-        signal: request.signal,
-      });
-      if (!response.ok) throw new Error("Pricing unavailable");
-      const result = await response.json();
-      if (!Array.isArray(result.products) || !result.products.length)
-        throw new Error("No products");
-      setProducts(result.products);
-    } catch {
-      if (!request.signal.aborted) setFailed(true);
-    } finally {
-      if (!request.signal.aborted) setPending(false);
-    }
-  }
+/** `children` is the server-rendered content below the plans. */
+export function AmdPricing({ children }: { children: ReactNode }) {
+  const { plans, groups, group, months, pickGroup } = useAmdSelection();
+  const from = (list: VpsPlan[]) => {
+    const prices = list.flatMap((plan) =>
+      plan.soldOut ? [] : (planOffer(plan, months)?.perMonth ?? []),
+    );
+    return prices.length ? formatPrice(Math.min(...prices)) : null;
+  };
   return (
     <section
       id="bang-gia"
-      className={`${styles.section} ${styles.pricingSection}`}
-      aria-labelledby="amd-pricing-title"
+      className={styles.section}
+      aria-labelledby="pricing-title"
     >
-      <div className={`container ${styles.pricingLayout}`}>
-        <div className={styles.pricingIntro}>
-          <span className={styles.lightEyebrow}>
-            <Tags size={16} aria-hidden="true" />
-            BẢNG GIÁ VPS AMD
-          </span>
-          <h2 id="amd-pricing-title">Đa dạng cấu hình, phù hợp nhu cầu</h2>
-          <p>
-            Chọn số vCPU, RAM, dung lượng NVMe và băng thông theo ứng dụng của
-            bạn. Giá và cấu hình được cập nhật từ hệ thống đăng ký InterData.
-          </p>
-          <a className="text-link" href="/lien-he/">
-            Tư vấn cấu hình phù hợp <ArrowRight size={17} aria-hidden="true" />
-          </a>
-        </div>
-        <div className={styles.pricingBody}>
-          {products?.length && selected ? (
-            <>
-              <div className={styles.pricingControls}>
-                <div className={styles.billingControl}>
-                  <span id="amd-cycle-label" className={styles.cycleLabel}>
-                    Chu kỳ thanh toán
-                  </span>
-                  <div
-                    className={styles.billingTabs}
-                    role="tablist"
-                    aria-labelledby="amd-cycle-label"
-                  >
-                    {available.map((item, index) => (
-                      <button
-                        key={item.key}
-                        ref={(element) => {
-                          cycleTabs.current[index] = element;
-                        }}
-                        type="button"
-                        role="tab"
-                        id={`amd-cycle-${item.key}`}
-                        aria-selected={selected.key === item.key}
-                        aria-controls="amd-plans"
-                        tabIndex={selected.key === item.key ? 0 : -1}
-                        onClick={() => setCycle(item.key)}
-                        onKeyDown={(event) => cycleKeyboard(event, index)}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <MobilePricingSlider
-                className={styles.planGrid}
-                id="amd-plans"
-                role="tabpanel"
-                aria-labelledby={`amd-cycle-${selected.key}`}
-                tabIndex={0}
-              >
-                {displayed.map((product) => {
-                  const price = product.pricing.VND[selected.key];
-                  const purchasable = price !== undefined;
-                  const popular = product.slug === "plan-3";
-                  return (
-                    <article
-                      key={product.pid}
-                      data-pid={product.pid}
-                      data-popular={popular || undefined}
-                      className={`${styles.plan} ${popular ? styles.accentPlan : ""}`}
-                    >
-                      {popular && (
-                        <span className={styles.popularTag}>
-                          <Crown size={16} aria-hidden="true" /> Phổ biến
-                        </span>
-                      )}
-                      <h3>{product.name}</h3>
-                      <div className={styles.planPrice}>
-                        <strong
-                          className={
-                            formatVnd(price).length > 10
-                              ? styles.longPrice
-                              : undefined
-                          }
-                        >
-                          {formatVnd(price)}
-                        </strong>
-                        <span>/ {selected.label}</span>
-                      </div>
-                      <ul>
-                        {productSpecs(product).map((spec, i) => {
-                          const Icon = specIcon(spec);
-                          return (
-                            <li key={i}>
-                              <Icon size={20} aria-hidden="true" />
-                              <span>{spec}</span>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                      <a
-                        className={`button ${styles.planButton} ${popular ? "primary" : styles.outlineButton}`}
-                        href={
-                          purchasable
-                            ? checkoutUrl(product, selected.key)
-                            : "/lien-he/"
-                        }
-                        rel={purchasable ? "nofollow" : undefined}
-                        aria-label={`${purchasable ? "Đăng ký" : "Tư vấn"} ${product.name}`}
-                      >
-                        {purchasable ? "Đăng ký ngay" : "Liên hệ tư vấn"}
-                        <ArrowRight size={15} aria-hidden="true" />
-                      </a>
-                    </article>
-                  );
-                })}
-              </MobilePricingSlider>
-              {products.length > 4 && (
-                <div className={styles.center}>
+      <div className={shared.wrap}>
+        <h2 id="pricing-title" className={shared.title}>
+          Bảng giá <span>VPS AMD</span>
+        </h2>
+        {plans.length ? (
+          <>
+            <div
+              className={styles.groups}
+              role="group"
+              aria-label="Chọn nhóm gói"
+            >
+              {groups.map((item, index) => {
+                if (!item.plans.length) return null;
+                const price = from(item.plans);
+                return (
                   <button
-                    className={styles.moreButton}
+                    key={item.name}
                     type="button"
-                    aria-expanded={expanded}
-                    aria-controls="amd-plans"
-                    onClick={() => setExpanded(!expanded)}
+                    aria-pressed={index === group}
+                    onClick={() => pickGroup(index)}
                   >
-                    <span className={styles.moreButtonLabel}>
-                      {expanded
-                        ? "Thu gọn bảng giá"
-                        : "Xem tất cả các gói VPS AMD"}
-                      <ChevronDown
-                        size={16}
-                        aria-hidden="true"
-                        className={expanded ? styles.flipped : undefined}
-                      />
+                    <strong>{item.name}</strong>
+                    <span className={styles.range}>
+                      {range(
+                        item.plans.map((plan) => plan.cpu),
+                        "vCPU",
+                      )}
+                      ,{" "}
+                      {range(
+                        item.plans.map((plan) => plan.ram),
+                        "GB RAM",
+                      )}
+                    </span>
+                    <span className={styles.from}>
+                      {price ? (
+                        <>
+                          Từ {price}
+                          <span>/tháng</span>
+                        </>
+                      ) : (
+                        "Liên hệ"
+                      )}
                     </span>
                   </button>
-                </div>
-              )}
-            </>
-          ) : (
-            <div
-              className={styles.pricingError}
-              role="status"
-              aria-live="polite"
-            >
-              <RefreshCw size={28} aria-hidden="true" />
-              <h3>Chưa tải được bảng giá VPS AMD</h3>
-              <p>
-                {failed
-                  ? "Kết nối chưa thành công. Bạn có thể thử lại hoặc liên hệ để được tư vấn cấu hình và chi phí."
-                  : "Vui lòng thử lại để xem cấu hình và giá hiện tại."}
-              </p>
-              <button
-                type="button"
-                className="button primary"
-                disabled={pending}
-                onClick={retry}
-              >
-                {pending ? "Đang tải bảng giá…" : "Thử lại"}
-              </button>
+                );
+              })}
             </div>
-          )}
-        </div>
-        <ul className={styles.pricingBenefits} aria-label="Tiện ích VPS AMD">
-          {benefits.map(({ icon: Icon, title, text }) => (
-            <li key={title}>
-              <span className={styles.benefitIcon}>
-                <Icon size={27} aria-hidden="true" />
-              </span>
-              <div>
-                <h3>{title}</h3>
-                <p>{text}</p>
+            <div className={table.switchRow}>
+              <CycleSwitch className={`${table.switch} ${table.cycles}`} />
+            </div>
+            {/* Every group is in the HTML; only the chosen one is shown. */}
+            {groups.map((item, index) => (
+              <div key={item.name} hidden={index !== group} data-group-plans>
+                <div
+                  className={`${table.plans} ${styles.plans}`}
+                  data-columns={item.plans.length > 4 ? 3 : 4}
+                >
+                  {item.plans.map((plan) => (
+                    <PlanCard key={plan.pid} plan={plan} />
+                  ))}
+                </div>
               </div>
-            </li>
-          ))}
-        </ul>
+            ))}
+          </>
+        ) : (
+          <PriceUnavailable />
+        )}
+        {children}
       </div>
     </section>
   );

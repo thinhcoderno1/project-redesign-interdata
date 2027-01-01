@@ -1,0 +1,323 @@
+/* Trang /vps-amd/. Mốc 1020px và 640px lấy theo mockup đã duyệt. */
+.hero {
+  padding-block: 41px 168px;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(2 15 87 / 25%) 0,
+      rgb(2 15 87 / 20%) 40%,
+      rgb(2 15 87 / 0%) 62%
+    ),
+    url("/images/vps-amd/bg-hero.svg") 50% -10px / max(2160px, 100%) auto
+      no-repeat #020f57;
+  color: var(--text-on-brand);
+}
+.breadcrumb {
+  margin-bottom: 7px;
+  color: #b9caf6;
+  font-size: 14px;
+}
+.breadcrumb a {
+  display: inline-block;
+  padding-block: 11px;
+}
+.breadcrumb a:hover {
+  color: var(--text-on-brand);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.hero h1 {
+  max-width: 640px;
+  font-size: 56px;
+  font-family: var(--font-heavy);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+.hero h1 span {
+  display: block;
+  color: #7dbcff;
+}
+.hero .lead {
+  max-width: 500px;
+  margin-top: 20px;
+  color: #dbe4fb;
+  font-size: 18px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 28px;
+}
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 30px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.trial {
+  border: 1px solid #8ea6ee;
+  background: rgb(3 16 60 / 62%);
+}
+.trial:hover {
+  background: rgb(3 16 60 / 85%);
+}
+.overlap {
+  position: relative;
+  margin-top: -116px;
+}
+.commitments {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 30px;
+  padding: 0 32px;
+}
+.commitments li {
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+.commitments strong {
+  display: block;
+  color: var(--brand-primary);
+  font-size: 22px;
+  font-family: var(--font-heavy);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.commitments a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.commitments a:hover {
+  color: var(--brand-primary);
+}
+.included.included {
+  margin-top: 36px;
+}
+
+.cpu {
+  position: relative;
+  padding-block: 64px;
+  overflow: hidden;
+  background: var(--brand-strong);
+  color: var(--text-on-brand);
+}
+.cpu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/images/vps-amd/bg-cpu-epyc.svg") 100% 50% / cover no-repeat;
+}
+.cpu > div {
+  position: relative;
+}
+.cpu h2 {
+  max-width: 620px;
+  color: inherit;
+}
+.cpu h2 span {
+  display: block;
+  color: #8fc0ff;
+}
+.cpu .cpuLead {
+  max-width: 600px;
+  margin-top: 18px;
+  color: #e3ebff;
+  font-size: 18px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 40px;
+  max-width: 650px;
+  margin-top: 32px;
+}
+.facts strong,
+.facts b {
+  display: block;
+}
+.facts strong {
+  color: #ffc64f;
+  font-size: 32px;
+  font-family: var(--font-heavy);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.facts b {
+  margin-top: 6px;
+  font-size: 17px;
+}
+.cpu .facts p {
+  margin-top: 6px;
+  color: #d5def7;
+}
+.cpu .cpuNote {
+  max-width: 640px;
+  margin-top: 36px;
+  color: #c3cff3;
+  font-size: 14px;
+}
+.cpuNote a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cpuNote a:hover {
+  color: var(--text-on-brand);
+}
+
+.needsHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+}
+.keep {
+  white-space: nowrap;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.steps span {
+  color: var(--brand-primary);
+  font-size: 17px;
+  font-weight: 700;
+}
+.steps h3 {
+  margin-top: 4px;
+  font-size: 22px;
+  line-height: 1.35;
+  letter-spacing: normal;
+}
+.steps p {
+  margin-top: 8px;
+  color: var(--text-body);
+}
+.preinstalled {
+  margin-top: 44px;
+  padding: 26px 28px;
+  border-radius: 20px;
+  background: var(--brand-subtle);
+}
+.preinstalled h3 {
+  color: var(--brand-strong);
+  font-size: 20px;
+  font-family: var(--font-heavy);
+  font-weight: 800;
+  line-height: 1.6;
+  letter-spacing: normal;
+}
+.preinstalled ul {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+.preinstalled li span {
+  display: grid;
+  place-items: center;
+  height: 76px;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  background: var(--surface-canvas);
+}
+.preinstalled img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+/* Chữ nằm đè lên hình CPU từ cỡ này trở xuống. */
+@media (max-width: 1199px) {
+  .cpu::before {
+    opacity: 0.4;
+  }
+}
+@media (max-width: 1020px) {
+  .hero {
+    background:
+      linear-gradient(90deg, rgb(2 15 87 / 90%) 0, rgb(2 15 87 / 35%) 100%),
+      url("/images/vps-amd/bg-hero.svg") calc(50% - 160px) -10px / 2160px auto
+        no-repeat #020f57;
+  }
+  .commitments {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .preinstalled ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .hero {
+    padding-block: 17px 286px;
+    background:
+      linear-gradient(
+        180deg,
+        #020f57 0,
+        #020f57 calc(100% - 310px),
+        rgb(2 15 87 / 0%) calc(100% - 250px)
+      ),
+      url("/images/vps-amd/bg-hero-mobile.svg") 50% calc(100% + 20px) /
+        max(422px, 100%) auto no-repeat #020f57;
+  }
+  .hero h1 {
+    font-size: 32px;
+  }
+  .actions a {
+    width: 100%;
+  }
+  .overlap {
+    margin-top: -76px;
+  }
+  .commitments {
+    padding: 0 4px;
+  }
+  .cpu {
+    padding-block: 56px;
+  }
+  /* Chừa chỗ cho hình CPU ở cuối khối. */
+  .cpu > div {
+    padding-bottom: 230px;
+  }
+  .cpu::before {
+    background:
+      linear-gradient(
+        180deg,
+        #031677 0,
+        #031677 calc(100% - 330px),
+        rgb(3 22 119 / 0%) calc(100% - 230px)
+      ),
+      url("/images/vps-amd/bg-cpu-epyc-mobile.svg") 50% 100% / max(422px, 100%)
+        auto no-repeat;
+    opacity: 1;
+  }
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .preinstalled {
+    padding: 22px 14px;
+  }
+  .preinstalled ul {
+    gap: 14px 8px;
+    font-size: 12px;
+  }
+}

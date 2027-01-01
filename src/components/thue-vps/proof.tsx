@@ -8,21 +8,19 @@ import { Reviews } from "./reviews";
 import styles from "./proof.module.css";
 import shared from "./shared.module.css";
 
-// Đánh giá chưa có trong reviewOrder vẫn hiện, xếp ở cuối.
-const rank = (company: string) =>
-  reviewOrder.includes(company)
-    ? reviewOrder.indexOf(company)
-    : reviewOrder.length;
-const reviews = visibleTestimonials
-  .map(({ name, company, quote, logo, logoWidth, logoHeight }) => ({
+// Đánh giá chưa có trong order vẫn hiện, xếp ở cuối.
+const rank = (order: string[], company: string) =>
+  order.includes(company) ? order.indexOf(company) : order.length;
+const reviews = visibleTestimonials.map(
+  ({ name, company, quote, logo, logoWidth, logoHeight }) => ({
     name,
     company,
     quote,
     logo,
     logoWidth,
     logoHeight,
-  }))
-  .sort((a, b) => rank(a.company) - rank(b.company));
+  }),
+);
 
 const papers = Object.keys(featuredPress);
 const featured = papers.flatMap((name) =>
@@ -30,14 +28,24 @@ const featured = papers.flatMap((name) =>
 );
 const rest = press.filter((item) => !papers.includes(item.publication));
 
-export function Proof() {
+export function Proof({
+  order = reviewOrder,
+  partners = true,
+}: {
+  /** Company names in the order their reviews appear. */
+  order?: string[];
+  partners?: boolean;
+}) {
+  const items = [...reviews].sort(
+    (a, b) => rank(order, a.company) - rank(order, b.company),
+  );
   return (
     <section
       className={`${shared.section} ${styles.section}`}
       aria-labelledby="reviews-title"
     >
       <div className={shared.wrap}>
-        <Reviews items={reviews} />
+        <Reviews items={items} />
         <PressList
           total={press.length}
           featured={
@@ -74,7 +82,7 @@ export function Proof() {
             </ul>
           }
         />
-        <Partners />
+        {partners && <Partners />}
       </div>
     </section>
   );

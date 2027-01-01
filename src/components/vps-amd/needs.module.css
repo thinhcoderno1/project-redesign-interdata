@@ -1,0 +1,82 @@
+.needs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 32px;
+}
+.needs a {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+  background: var(--surface-canvas);
+  color: var(--text-primary);
+}
+.needs a:hover {
+  border-color: var(--brand-primary);
+}
+.needs a:hover .plan {
+  background: #dfeaff;
+}
+.need {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px 24px 20px;
+}
+.need img {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  /* Ảnh gốc có viền trong suốt quanh hình. */
+  transform: scale(1.2);
+}
+.need strong {
+  display: block;
+  font-size: 19px;
+  font-family: var(--font-heavy);
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.need strong + span {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-body);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  background: var(--brand-subtle);
+  color: var(--text-body);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.plan strong {
+  display: block;
+  color: var(--brand-strong);
+}
+.action {
+  color: var(--brand-primary);
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (max-width: 1020px) {
+  .needs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .needs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

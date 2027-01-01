@@ -24,7 +24,8 @@ function shortestCycle(plans: VpsPlan[] | null) {
 const sourceRow = (criteria: string) =>
   content.comparison.rows.find((row) => row.criteria === criteria)!;
 
-export function Comparison({ plans }: { plans: VpsPlansByLine }) {
+/** Rows of the comparison, also used by /vps-amd/. */
+export function comparisonRows(plans: VpsPlansByLine) {
   const cpu = sourceRow("CPU");
   const port = sourceRow("Tốc độ truyền tải");
   const traffic = sourceRow("Băng thông hàng tháng");
@@ -55,6 +56,11 @@ export function Comparison({ plans }: { plans: VpsPlansByLine }) {
     },
     { name: "Trả ít nhất", value: (key) => shortestCycle(plans[key]) },
   ];
+  return rows;
+}
+
+export function Comparison({ plans }: { plans: VpsPlansByLine }) {
+  const rows = comparisonRows(plans);
   return (
     <section className={shared.section} aria-labelledby="vps-comparison-title">
       <div className={shared.wrap}>

@@ -32,6 +32,9 @@ const answers: Record<number, string> = {
   19: "InterData hỗ trợ kỹ thuật 24/7, kể cả lễ, Tết. Bạn liên hệ qua ticket trên trang quản lý khách hàng, livechat, hotline hoặc fanpage.",
   20: "Bạn có thể chuyển khoản ngân hàng, dùng thẻ Visa/Mastercard, ví MoMo, VNPay hoặc PayPal.",
 };
+/** Câu trả lời mà trang /vps-amd/ dùng chung. */
+export const sharedAnswers = { refund: answers[3] };
+
 const items: VpsFaq[] = content.faq.items.map(({ question }, index) => ({
   question: question.replace(/^\d+\.\s*/, ""),
   answer: answers[index + 1],

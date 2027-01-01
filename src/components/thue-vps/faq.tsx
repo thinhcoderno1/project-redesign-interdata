@@ -20,7 +20,13 @@ function FaqItem({ item, open }: { item: VpsFaq; open?: boolean }) {
   );
 }
 
-export function Faq({ faqs }: { faqs: VpsFaqs }) {
+export function Faq({
+  faqs,
+  title = "Hỏi trước khi thuê",
+}: {
+  faqs: VpsFaqs;
+  title?: string;
+}) {
   return (
     <section
       id="cau-hoi"
@@ -30,24 +36,26 @@ export function Faq({ faqs }: { faqs: VpsFaqs }) {
       <div className={`${shared.wrap} ${styles.layout}`}>
         <div>
           <h2 id="faq-title" className={shared.title}>
-            Hỏi trước khi thuê
+            {title}
           </h2>
           <div className={styles.list}>
             {faqs.shown.map((item, index) => (
               <FaqItem key={item.question} item={item} open={index === 0} />
             ))}
           </div>
-          <details className={styles.all}>
-            <summary>
-              <span className={styles.showAll}>
-                Xem tất cả {faqs.shown.length + faqs.more.length} câu hỏi
-              </span>
-              <span className={styles.showLess}>Thu gọn</span>
-            </summary>
-            {faqs.more.map((item) => (
-              <FaqItem key={item.question} item={item} />
-            ))}
-          </details>
+          {faqs.more.length > 0 && (
+            <details className={styles.all}>
+              <summary>
+                <span className={styles.showAll}>
+                  Xem tất cả {faqs.shown.length + faqs.more.length} câu hỏi
+                </span>
+                <span className={styles.showLess}>Thu gọn</span>
+              </summary>
+              {faqs.more.map((item) => (
+                <FaqItem key={item.question} item={item} />
+              ))}
+            </details>
+          )}
         </div>
         <aside className={styles.help} aria-labelledby="help-title">
           <h3 id="help-title">Chưa chắc nên chọn gói nào?</h3>
