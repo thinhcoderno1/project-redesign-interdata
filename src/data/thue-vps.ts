@@ -123,6 +123,41 @@ export const vpsNeeds: {
   },
 ];
 
+/** Gói nhỏ nhất, dùng trong bảng gợi ý cấu hình và câu hỏi về giá. */
+export const starterPlan = {
+  line: "linux",
+  cpu: 1,
+  ram: 1,
+  disk: 20,
+} satisfies { line: VpsLineKey; cpu: number; ram: number; disk: number };
+
+/** Bảng "Nên thuê VPS cấu hình nào?"; gói lấy từ bộ chọn ở hero (vpsNeeds). */
+export const sizingGuide = [
+  {
+    use: "Học Linux, bot nhỏ, trang giới thiệu ít người xem",
+    plan: starterPlan,
+  },
+  { use: "Một website WordPress, blog, landing page", plan: vpsNeeds[0] },
+  { use: "n8n, Docker, nhiều bot chạy cùng lúc", plan: vpsNeeds[2] },
+  { use: "Website bán hàng, database lớn dần", plan: vpsNeeds[1] },
+  { use: "CRM, ERP nội bộ của doanh nghiệp", plan: vpsNeeds[3] },
+];
+
+/** Cột và hàng của bảng so giá trong mục bảng giá. */
+export const priceTableLines: VpsLineKey[] = [
+  "linux",
+  "amd",
+  "platinum",
+  "platinum-viettel",
+  "gold",
+];
+export const priceTableSpecs = [
+  { cpu: 1, ram: 1, disk: 20 },
+  { cpu: 1, ram: 2, disk: 20 },
+  { cpu: 2, ram: 2, disk: 30 },
+  { cpu: 2, ram: 4, disk: 50 },
+];
+
 export const defaultLine: VpsLineKey = "amd";
 export const defaultMonths = 12;
 /** Vị trí của "Gói phổ biến" trong danh sách gói của mỗi dòng. */

@@ -1,7 +1,6 @@
 import { services, solutions } from "./content";
 import { cloudCatalog, vpsCatalog } from "./service-catalog";
 import { legalDocuments } from "./legal-documents";
-import { vpsFaqs } from "./thue-vps-faq";
 import { cloudServerFaqs } from "./cloud-server-faq";
 import { amdFaq } from "./vps-amd";
 import { platinumFaq } from "./vps-platinum";
@@ -30,7 +29,6 @@ export const schemaServices = [
   ...solutions.map((item) => ({ ...item, parent: undefined })),
 ];
 const faqByPath: Record<string, readonly FaqItem[]> = {
-  "/thue-vps/": vpsFaqs,
   "/cloud-server/": cloudServerFaqs,
   "/vps-amd/": amdFaq,
   "/vps-platinum/": platinumFaq,
@@ -90,7 +88,7 @@ export function pageProfile(path: string): PageProfile {
   const item = schemaServices.find((service) => service.href === path);
   if (item)
     return {
-      name: item.name,
+      name: path === "/thue-vps/" ? "Thuê VPS" : item.name,
       service: {
         name: serviceNames[path] || item.name,
         description: item.description,

@@ -41,6 +41,15 @@ export function planTitle(plan: VpsPlan) {
 export const plansAt = (plans: VpsPlan[], location: VpsLocation) =>
   plans.filter((plan) => plan.location === location);
 
+/** The HCM package with exactly these specs. */
+export const findPlan = (
+  plans: VpsPlan[] | null,
+  { cpu, ram, disk }: { cpu: number; ram: number; disk: number },
+) =>
+  plansAt(plans ?? [], "hcm").find(
+    (plan) => plan.cpu === cpu && plan.ram === ram && plan.disk === disk,
+  ) ?? null;
+
 export const cyclesOf = (plans: VpsPlan[]) =>
   vpsCycles.filter(({ key }) => plans.some((plan) => plan.totals[key]));
 
@@ -79,5 +88,14 @@ export function lowestPrice(plans: VpsPlan[]) {
     const shortest = cyclesOf([plan])[0];
     return shortest ? [planOffer(plan, shortest.months)!.perMonth] : [];
   });
+  return prices.length ? Math.min(...prices) : null;
+}
+
+/** Cheapest price of all lines, or null until every line has loaded. */
+export function lowestOverall(lines: Record<string, VpsPlan[] | null>) {
+  const all = Object.values(lines);
+  if (all.some((plans) => !plans)) return null;
+  // A line without stock has no price of its own.
+  const prices = all.flatMap((plans) => lowestPrice(plans!) ?? []);
   return prices.length ? Math.min(...prices) : null;
 }

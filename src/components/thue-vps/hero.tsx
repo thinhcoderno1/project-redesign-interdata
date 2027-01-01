@@ -16,10 +16,10 @@ export function Hero() {
               <nav className={styles.breadcrumb} aria-label="Đường dẫn trang">
                 <Link href="/">Trang chủ</Link>
                 <span aria-hidden="true"> / </span>
-                <span aria-current="page">Thuê VPS Việt Nam</span>
+                <span aria-current="page">Thuê VPS</span>
               </nav>
               <h1 id="vps-title">
-                Thuê VPS Việt Nam{" "}
+                Thuê VPS giá rẻ tại Việt Nam{" "}
                 <span>
                   <LowestPrice before="từ " after="/tháng" />
                 </span>

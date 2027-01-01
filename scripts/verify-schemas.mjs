@@ -7,6 +7,7 @@ import { loadProjectModule } from "./load-project-typescript.mjs";
 
 const base = process.env.TEST_BASE_URL || "http://127.0.0.1:3100";
 const { pageProfile } = loadProjectModule("src/data/schema-pages.ts");
+const { buildVpsFaqs } = loadProjectModule("src/data/thue-vps-faq.ts");
 const { publicPagePaths } = loadProjectModule("src/lib/seo-sitemap.ts");
 const { htmlToText } = loadProjectModule("src/lib/interdata-blog.ts");
 async function files(directory) {
@@ -122,6 +123,11 @@ async function check(route, expectedArticle = false) {
     assert.equal(breadcrumb.itemListElement.at(-1).item, canonical);
   }
   const profile = pageProfile(pagePath);
+  if (pagePath === "/thue-vps/") {
+    // Built from live prices: two price questions come on top of these.
+    const { shown, more } = buildVpsFaqs({});
+    profile.faqs = Array(shown.length + more.length + 2).fill(null);
+  }
   const service = nodes.filter((node) => node["@type"] === "Service");
   assert.equal(service.length, profile.service ? 1 : 0);
   if (service[0]) {
@@ -168,7 +174,9 @@ for (const file of await files("src/app/(website)")) {
   if (!file.endsWith("page.tsx") || file.split(path.sep).includes("blog"))
     continue;
   const source = await fs.readFile(file, "utf8");
-  const match = source.match(/withPageSchema\([\s\S]*?path:\s*"([^"]+)"/);
+  const match =
+    source.match(/withPageSchema\([\s\S]*?path:\s*"([^"]+)"/) ??
+    source.match(/<PageSchema\s+path="([^"]+)"/);
   assert.ok(match, `Route missing schema: ${file}`);
   if (publicPagePaths.includes(match[1])) routes.push(match[1]);
 }

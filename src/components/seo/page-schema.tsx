@@ -1,13 +1,24 @@
 import type { Metadata } from "next";
 import type { ComponentType } from "react";
 import { pageProfile, schemaServices } from "@/data/schema-pages";
-import { absoluteUrl, buildPageSchema, schemaIds } from "@/lib/structured-data";
+import {
+  absoluteUrl,
+  buildPageSchema,
+  schemaIds,
+  type FaqItem,
+} from "@/lib/structured-data";
 import { StructuredData } from "./structured-data";
 
 type Options = { path: string; metadata: Metadata };
 
-export function PageSchema({ path, metadata }: Options) {
+/** `faqs` is for pages whose answers depend on data loaded by the page. */
+export function PageSchema({
+  path,
+  metadata,
+  faqs,
+}: Options & { faqs?: readonly FaqItem[] }) {
   const profile = pageProfile(path);
+  if (faqs) profile.faqs = faqs;
   if (profile.service && metadata.description)
     profile.service.description = metadata.description;
   const data = buildPageSchema({ path, metadata, profile });

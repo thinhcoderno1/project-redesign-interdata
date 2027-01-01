@@ -19,6 +19,7 @@ import {
 } from "@/data/thue-vps";
 import {
   cyclesOf,
+  findPlan,
   planOffer,
   plansAt,
   type VpsLocation,
@@ -88,15 +89,8 @@ function useSelectionState(initialPlans: VpsPlansByLine) {
     const choose = (change: Partial<Choice>) =>
       setChoice(settle({ ...choice, ...change }, plans));
     const need = vpsNeeds[choice.need];
-    const suggested =
-      plans[need.line]?.find(
-        (plan) =>
-          plan.location === "hcm" &&
-          plan.cpu === need.cpu &&
-          plan.ram === need.ram &&
-          plan.disk === need.disk &&
-          plan.totals.monthly,
-      ) ?? null;
+    const match = findPlan(plans[need.line], need);
+    const suggested = match?.totals.monthly ? match : null;
     const visible = plansAt(plans[choice.line] ?? [], choice.location);
     return {
       plans,

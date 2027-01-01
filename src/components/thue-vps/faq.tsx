@@ -1,15 +1,9 @@
 import { contactDetails } from "@/data/contact";
-import { featuredFaqCount, vpsFaqs } from "@/data/thue-vps-faq";
+import type { VpsFaq, VpsFaqs } from "@/data/thue-vps-faq";
 import styles from "./faq.module.css";
 import shared from "./shared.module.css";
 
-function FaqItem({
-  item,
-  open,
-}: {
-  item: (typeof vpsFaqs)[number];
-  open?: boolean;
-}) {
+function FaqItem({ item, open }: { item: VpsFaq; open?: boolean }) {
   return (
     <details className={styles.item} open={open}>
       <summary>
@@ -26,7 +20,7 @@ function FaqItem({
   );
 }
 
-export function Faq() {
+export function Faq({ faqs }: { faqs: VpsFaqs }) {
   return (
     <section
       id="cau-hoi"
@@ -39,18 +33,18 @@ export function Faq() {
             Hỏi trước khi thuê
           </h2>
           <div className={styles.list}>
-            {vpsFaqs.slice(0, featuredFaqCount).map((item, index) => (
+            {faqs.shown.map((item, index) => (
               <FaqItem key={item.question} item={item} open={index === 0} />
             ))}
           </div>
           <details className={styles.all}>
             <summary>
               <span className={styles.showAll}>
-                Xem tất cả {vpsFaqs.length} câu hỏi
+                Xem tất cả {faqs.shown.length + faqs.more.length} câu hỏi
               </span>
               <span className={styles.showLess}>Thu gọn</span>
             </summary>
-            {vpsFaqs.slice(featuredFaqCount).map((item) => (
+            {faqs.more.map((item) => (
               <FaqItem key={item.question} item={item} />
             ))}
           </details>

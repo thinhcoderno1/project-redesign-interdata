@@ -5,6 +5,7 @@ import crypto from "node:crypto";
 import { chromium, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readVpsSource } from "./vps-source.mjs";
+import { loadProjectModule } from "./load-project-typescript.mjs";
 
 const sourceRoot = process.argv[2] || "D:/InterData/thue-vps";
 const base = process.env.TEST_BASE_URL || "http://localhost:3101";
@@ -36,15 +37,9 @@ else {
   );
 }
 
-const faqs = [2, 1, 17, 4, 3]
-  .map((number) => data.faq.items[number - 1])
-  .concat(
-    data.faq.items.filter((_, index) => ![0, 1, 2, 3, 16].includes(index)),
-  )
-  .map((item) => ({
-    ...item,
-    question: item.question.replace(/^\d+\.\s*/, ""),
-  }));
+const { buildVpsFaqs } = loadProjectModule("src/data/thue-vps-faq.ts");
+const { parseVpsPlans } = loadProjectModule("src/lib/vps-plan.ts");
+const { thueVpsSeo } = loadProjectModule("src/lib/thue-vps-seo.ts");
 const cycles = [
   ["monthly", 1],
   ["quarterly", 3],
@@ -84,6 +79,32 @@ const from = (products) =>
       }),
   );
 
+const feed = Object.fromEntries(
+  await Promise.all(
+    lines.map(async ([key, gid]) => {
+      const response = await fetch(
+        `https://support.interdata.vn/packages.php?gid=${gid}`,
+        { signal: AbortSignal.timeout(20000) },
+      );
+      return [key, (await response.json()).products];
+    }),
+  ),
+);
+const cheapest = vnd(Math.min(...Object.values(feed).map(from)));
+const { shown, more } = buildVpsFaqs(
+  Object.fromEntries(
+    Object.entries(feed).map(([key, products]) => [
+      key,
+      parseVpsPlans(
+        products.map((item) => ({ ...item, soldOut: soldOut(item) })),
+      ),
+    ]),
+  ),
+);
+const faqs = [...shown, ...more];
+expect(faqs).toHaveLength(data.faq.items.length + 3);
+const seo = thueVpsSeo(Math.min(...Object.values(feed).map(from)));
+
 const browser = await chromium.launch();
 const results = [];
 try {
@@ -109,10 +130,10 @@ try {
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator("header.site-header")).toHaveCount(1);
   await expect(page.locator("footer.footer")).toHaveCount(1);
-  await expect(page).toHaveTitle(data.metadata.title);
+  await expect(page).toHaveTitle(seo.title);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    data.metadata.description,
+    seo.description,
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
@@ -169,7 +190,7 @@ try {
     "/vps-n8n/",
     "/vps-vibe-coding/",
   ]) {
-    await expect(page.locator(`main a[href="${href}"]`)).toHaveCount(1);
+    await expect(page.locator(`main a[href="${href}"]`)).not.toHaveCount(0);
     expect((await page.request.get(`${base}${href}`)).status()).toBe(200);
   }
 
@@ -235,10 +256,9 @@ try {
   const lowest = Object.fromEntries(
     lines.map(([key, gid]) => [key, from(api[gid])]),
   );
-  const cheapest = vnd(Math.min(...Object.values(lowest)));
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveText(
-    `Thuê VPS Việt Nam từ ${cheapest}/tháng`,
+    `Thuê VPS giá rẻ tại Việt Nam từ ${cheapest}/tháng`,
   );
   await expect(
     page.locator('section[aria-labelledby="vps-cta-title"] p'),
@@ -480,12 +500,14 @@ try {
     ),
   ).toBe("none");
   const questions = page.locator("#cau-hoi h3").filter({ visible: true });
-  await expect(questions).toHaveCount(6); // Five questions and the help card.
-  const all = page.locator("#cau-hoi summary", { hasText: "Xem tất cả 20" });
+  await expect(questions).toHaveCount(shown.length + 1); // And the help card.
+  const all = page.locator("#cau-hoi summary", {
+    hasText: `Xem tất cả ${faqs.length}`,
+  });
   await all.focus();
   await page.keyboard.press("Enter");
-  await expect(questions).toHaveCount(21);
-  await questions.nth(19).click();
+  await expect(questions).toHaveCount(faqs.length + 1);
+  await questions.nth(faqs.length - 1).click();
   await expect(page.getByText(/^InterData hỗ trợ rất nhiều/)).toBeVisible();
   expect(errors).toEqual([]);
   expect(submissions).toEqual([]);
@@ -544,7 +566,9 @@ try {
       .locator("main a:visible, main button:visible, main summary:visible")
       .evaluateAll((nodes) =>
         nodes
-          .filter((node) => !node.closest("#cau-hoi details > div"))
+          .filter(
+            (node) => !node.closest("#cau-hoi details > div, [data-prose]"),
+          )
           .map((node) => {
             const after = getComputedStyle(node, "::after");
             const extra =
@@ -610,6 +634,36 @@ try {
   await plain.goto(`${base}/thue-vps/`);
   await expect(plain.locator("h1")).toContainText(cheapest);
   await expect(plain.locator("#pricing article[data-pid]")).toHaveCount(4);
+  // The comparison table lists every line without a click.
+  const priceCells = await plain
+    .locator("#pricing tbody tr")
+    .evaluateAll((rows) =>
+      rows.map((row) => [...row.cells].map((cell) => cell.textContent)),
+    );
+  expect(priceCells).toHaveLength(4);
+  const tableLines = ["linux", "amd", "platinum", "platinum-viettel", "gold"];
+  for (const [title, ...cells] of priceCells) {
+    const [cpu, ram, disk] = title.match(/\d+/g);
+    tableLines.forEach((key, index) => {
+      const product = packages(feed[key], false).find((item) => {
+        const text = item.description.replace(/<[^>]*>/g, " ");
+        return [`${cpu} vCPU`, `${ram} GB RAM`, `${disk} GB (SSD|NVMe)`].every(
+          (spec) => new RegExp(`(^|\\D)${spec}`).test(text),
+        );
+      });
+      const cycle = product && cycles.find(([name]) => sold(product, name));
+      expect(cells[index], `${key} ${title}`).toBe(
+        !product
+          ? "–"
+          : soldOut(product)
+            ? "Tạm hết"
+            : vnd(Number(product.pricing.VND[cycle[0]]) / cycle[1]),
+      );
+    });
+  }
+  await expect(
+    plain.locator('section[aria-labelledby="sizing-title"] tbody tr'),
+  ).toHaveCount(5);
   await expect(
     plain.getByText(faqs[0].question, { exact: true }),
   ).toBeVisible();

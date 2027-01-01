@@ -13,6 +13,7 @@ const {
 const { schemaServices, pageProfile } = loadProjectModule(
   "src/data/schema-pages.ts",
 );
+const { buildVpsFaqs } = loadProjectModule("src/data/thue-vps-faq.ts");
 const { createBlogSource, normalizeBlogPost } = loadProjectModule(
   "src/lib/blog-api.ts",
 );
@@ -32,6 +33,11 @@ assert.equal(
 
 for (const service of schemaServices) {
   const profile = pageProfile(service.href);
+  // This page builds its FAQ from live prices and passes it to PageSchema.
+  if (service.href === "/thue-vps/") {
+    const { shown, more } = buildVpsFaqs({});
+    profile.faqs = [...shown, ...more];
+  }
   const graph = buildPageSchema({
     path: service.href,
     metadata: { title: service.name, description: service.description },

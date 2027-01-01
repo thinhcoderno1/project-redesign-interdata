@@ -128,11 +128,13 @@ function PlanRow({
   );
 }
 
-/** `children` is the server-rendered content below the plans. */
+/** The props are the server-rendered content below the plans. */
 export function Pricing({
+  priceTable,
   links,
   children,
 }: {
+  priceTable: ReactNode;
   links: ReactNode;
   children: ReactNode;
 }) {
@@ -282,6 +284,7 @@ export function Pricing({
             </button>
           </div>
         )}
+        {priceTable}
         {links}
         {children}
       </div>
