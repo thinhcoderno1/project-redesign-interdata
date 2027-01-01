@@ -77,12 +77,18 @@
   .section {
     padding-block: 56px;
   }
+  /* Giá dài nhất được cột rộng hơn để nằm trên một dòng. */
   .groups {
+    grid-template-columns: repeat(3, minmax(min-content, 1fr));
     gap: 8px;
   }
   .groups button {
-    padding: 12px 10px;
+    padding: 12px 8px;
     font-size: 14px;
+  }
+  .from {
+    font-size: 13px;
+    white-space: nowrap;
   }
   .groups strong {
     font-size: 14px;
@@ -96,5 +102,17 @@
   }
   .section .plan .fit {
     min-height: 0;
+  }
+}
+@media (max-width: 359px) {
+  .groups {
+    gap: 6px;
+  }
+  .groups button {
+    padding-inline: 6px;
+  }
+  .groups strong,
+  .from {
+    font-size: 12px;
   }
 }

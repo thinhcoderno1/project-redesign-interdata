@@ -440,7 +440,105 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   },
 };
 
-for (const width of [320, 390, 768, 1024, 1200, 1264, 1440, 1920])
+// Khung bao của chữ thật, không phải của thẻ chứa chữ.
+const textRight = (locator) =>
+  locator.evaluateAll((nodes) =>
+    Math.max(
+      ...nodes.flatMap((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return [...range.getClientRects()].map((rect) => rect.right);
+      }),
+    ),
+  );
+checks["floating contact"] = async () => {
+  for (const [width, height] of [
+    [320, 700],
+    [360, 800],
+    [390, 844],
+    [640, 900],
+    [768, 1024],
+    [1100, 900],
+    [1366, 768],
+    [1399, 900],
+    [1400, 900],
+    [1440, 900],
+  ]) {
+    const { page, errors, close } = await open({ viewport: { width, height } });
+    const contact = page.locator("[data-floating-contact]");
+    const first = contact.locator("a").first();
+    const canFocus = () =>
+      first.evaluate((link) => {
+        link.focus();
+        const focused = document.activeElement === link;
+        link.blur();
+        return focused;
+      });
+    const overlaps = (target) =>
+      target.evaluate((node) => {
+        const a = node.getBoundingClientRect();
+        const b = document
+          .querySelector("[data-floating-contact]")
+          .getBoundingClientRect();
+        return (
+          a.left < b.right &&
+          a.right > b.left &&
+          a.top < b.bottom &&
+          a.bottom > b.top
+        );
+      });
+    const hides = width < 1400;
+    await panel(page).evaluate((node) =>
+      node.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+    await expect(contact)[hides ? "toBeHidden" : "toBeVisible"]();
+    expect(await canFocus(), `focus at ${width}px`).toBe(!hides);
+    if (!hides) expect(await overlaps(panel(page))).toBe(false);
+    // Cuộn qua khung thì nút hiện lại và nằm trên thanh đăng ký dính đáy.
+    await page
+      .locator("#bang-gia")
+      .evaluate((node) =>
+        node.scrollIntoView({ block: "start", behavior: "instant" }),
+      );
+    await expect(contact).toBeVisible();
+    expect(await canFocus()).toBe(true);
+    if (width <= 640)
+      for (const index of [13, 2]) {
+        await slider(page).fill(String(index));
+        await page
+          .locator("#bang-gia")
+          .evaluate((node) =>
+            node.scrollIntoView({ block: "start", behavior: "instant" }),
+          );
+        await expect(contact).toBeVisible();
+        expect(await overlaps(bar(page)), `bar at ${width}px`).toBe(false);
+      }
+    // Cuộn ngược lên thì nút lại ẩn.
+    await panel(page).evaluate((node) =>
+      node.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+    await expect(contact)[hides ? "toBeHidden" : "toBeVisible"]();
+    expect(errors).toEqual([]);
+    await close();
+  }
+  // Không có JavaScript thì nút luôn hiện; trang khác không bị ảnh hưởng.
+  const plain = await open({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  await expect(plain.page.locator("[data-floating-contact]")).toBeVisible();
+  await plain.close();
+  const other = await open(
+    { viewport: { width: 390, height: 844 } },
+    `${base}/thue-vps/`,
+  );
+  await expect(other.page.locator("[data-floating-contact]")).toBeVisible();
+  await other.close();
+};
+
+for (const width of [
+  320, 360, 390, 641, 768, 1020, 1021, 1100, 1199, 1200, 1264, 1439, 1440, 1920,
+])
   checks[`layout ${width}px`] = async () => {
     const { page, errors, close } = await open({
       viewport: { width, height: 1000 },
@@ -470,6 +568,39 @@ for (const width of [320, 390, 768, 1024, 1200, 1264, 1440, 1920])
       for (const value of await panel(page).locator("dd").all())
         expect((await value.boundingBox()).height).toBeLessThan(45);
     }
+    // Giá trong nút nhóm nằm trên một dòng ở mọi chu kỳ.
+    if (width <= 640)
+      for (const [, months] of cycles) {
+        await page.locator(`#bang-gia [data-months="${months}"]`).click();
+        for (const button of await page
+          .getByRole("group", { name: "Chọn nhóm gói" })
+          .getByRole("button")
+          .all()) {
+          const price = button.locator("> span").last();
+          expect((await price.boundingBox()).height).toBeLessThan(28);
+          const box = await button.boundingBox();
+          expect(await textRight(price)).toBeLessThan(box.x + box.width - 4);
+        }
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth - innerWidth,
+          ),
+        ).toBeLessThanOrEqual(0);
+      }
+    // Chữ của khối CPU dừng trước hình; từ 1020px trở xuống hình nằm dưới chữ.
+    const cpu = page.locator("[aria-labelledby='amd-hardware-title']");
+    const art = await cpu.evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      const style = getComputedStyle(node, "::before");
+      const size = parseFloat(style.width);
+      return innerWidth >= 1440
+        ? // Hình nền phủ kín khối, neo mép phải; đường mạch bắt đầu ở x = 852/1600.
+          box.right - 748 * Math.max(box.width / 1600, box.height / 760)
+        : // Hình riêng rộng 1000, đường mạch bắt đầu ở x = 85.
+          box.right - parseFloat(style.right) - size + size * 0.085;
+    });
+    if (width > 1020)
+      expect(await textRight(cpu.locator("li p"))).toBeLessThan(art);
     await expect(bar(page))[width <= 640 ? "toBeVisible" : "toBeHidden"]();
     for (const button of await page
       .getByRole("group", { name: "Chu kỳ thanh toán" })

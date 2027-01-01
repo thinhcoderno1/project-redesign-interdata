@@ -1,0 +1,13 @@
+/* Từ 1360px cụm nút nằm ngoài khung nội dung; cộng thêm chỗ cho thanh cuộn.
+   visibility cũng đưa các nút ra khỏi thứ tự phím Tab. */
+@media (max-width: 1399px) {
+  main:has(.guard[data-in-view="true"]) ~ :global([data-floating-contact]) {
+    visibility: hidden;
+  }
+}
+/* Không có JavaScript thì không biết khách đã cuộn qua chưa: luôn hiện nút. */
+@media (scripting: none) {
+  main:has(.guard[data-in-view="true"]) ~ :global([data-floating-contact]) {
+    visibility: visible;
+  }
+}

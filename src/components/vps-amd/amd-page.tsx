@@ -27,6 +27,7 @@ import { AmdPricing } from "./amd-pricing";
 import { AmdLowestPrice, AmdSelectionProvider } from "./amd-selection";
 import { AmdStickyBar } from "./amd-sticky-bar";
 import { Configurator } from "./configurator";
+import { ContactGuard } from "./contact-guard";
 import { Needs } from "./needs";
 import pricing from "@/components/thue-vps/pricing.module.css";
 import shared from "@/components/thue-vps/shared.module.css";
@@ -71,7 +72,9 @@ function Hero() {
         </div>
       </section>
       <div className={`${shared.wrap} ${styles.overlap}`}>
-        <Configurator />
+        <ContactGuard>
+          <Configurator />
+        </ContactGuard>
         <ul className={styles.commitments}>
           {commitments.map((item) => (
             <li key={item.label}>

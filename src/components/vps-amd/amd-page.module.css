@@ -242,10 +242,31 @@
   object-fit: contain;
 }
 
-/* Chữ nằm đè lên hình CPU từ cỡ này trở xuống. */
-@media (max-width: 1199px) {
+@media (min-width: 1021px) {
+  /* Chữ dừng trước đường mạch trong hình CPU. */
+  .cpu .facts p {
+    max-width: 290px;
+  }
+}
+/* Dưới 1440px hình nền CPU chạm vào chữ: dùng hình riêng, mờ dần ở mép. */
+@media (min-width: 641px) and (max-width: 1439px) {
   .cpu::before {
-    opacity: 0.4;
+    inset: auto;
+    aspect-ratio: 1000 / 760;
+    background: url("/images/vps-amd/bg-cpu-epyc-mobile.svg") 50% / 100% 100%
+      no-repeat;
+    mask-image: radial-gradient(closest-side, #000 62%, transparent);
+  }
+}
+@media (min-width: 1021px) and (max-width: 1439px) {
+  /* --room: khoảng trống từ mép phải của chữ đến mép màn hình. Con chip
+     chiếm 76,5% chiều rộng hình, nằm vừa trong khoảng này. */
+  .cpu::before {
+    --room: min(100% - 683px, 50% - 51px);
+    top: 50%;
+    right: calc(var(--room) * -0.19);
+    width: calc(var(--room) * 1.307);
+    transform: translateY(-50%);
   }
 }
 @media (max-width: 1020px) {
@@ -257,6 +278,15 @@
   }
   .commitments {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Hình CPU nằm dưới chữ. */
+  .cpu > div {
+    padding-bottom: 350px;
+  }
+  .cpu::before {
+    bottom: 0;
+    left: calc(50% - 300px);
+    width: 600px;
   }
   .steps {
     grid-template-columns: minmax(0, 1fr);
@@ -298,6 +328,8 @@
     padding-bottom: 230px;
   }
   .cpu::before {
+    inset: 0;
+    width: auto;
     background:
       linear-gradient(
         180deg,
@@ -307,7 +339,6 @@
       ),
       url("/images/vps-amd/bg-cpu-epyc-mobile.svg") 50% 100% / max(422px, 100%)
         auto no-repeat;
-    opacity: 1;
   }
   .facts {
     grid-template-columns: minmax(0, 1fr);
