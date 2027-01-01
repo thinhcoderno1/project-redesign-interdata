@@ -78,6 +78,8 @@ function PlanCard({
         href={offer?.href}
         soldOut={plan.soldOut}
         label={`${lineName} ${planTitle(plan)}, ${months} tháng`}
+        plan={`${lineName} ${planTitle(plan)}`}
+        months={months}
         className={popular ? shared.accentButton : shared.outlineButton}
       />
       <dl className={styles.specs}>
@@ -122,6 +124,8 @@ function PlanRow({
         href={planOffer(plan, months)?.href}
         soldOut={plan.soldOut}
         label={`${lineName} ${planTitle(plan)}, ${months} tháng`}
+        plan={`${lineName} ${planTitle(plan)}`}
+        months={months}
         className={shared.outlineButton}
       />
     </li>

@@ -6,6 +6,9 @@ import {
   type VpsPlansByLine,
 } from "@/data/thue-vps";
 import type { VpsFaqs } from "@/data/thue-vps-faq";
+import { contactDetails } from "@/data/contact";
+import { links } from "@/data/content";
+import { ClickTracking, type ContactChannel } from "./click-tracking";
 import { Comparison } from "./comparison";
 import { Faq } from "./faq";
 import { Hero } from "./hero";
@@ -19,6 +22,12 @@ import { SizingGuide } from "./sizing-guide";
 import { StickyBar } from "./sticky-bar";
 import pricing from "./pricing.module.css";
 import shared from "./shared.module.css";
+
+const contacts: Record<string, ContactChannel> = {
+  [links.trial]: "trial",
+  [contactDetails.zalo]: "zalo",
+  [contactDetails.hotlineHref]: "phone",
+};
 
 export function ThueVpsPage({
   plans,
@@ -82,6 +91,7 @@ export function ThueVpsPage({
           </div>
         </section>
         <StickyBar />
+        <ClickTracking contacts={contacts} />
       </SelectionProvider>
     </main>
   );

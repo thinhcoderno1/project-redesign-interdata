@@ -107,8 +107,16 @@ const seo = thueVpsSeo(Math.min(...Object.values(feed).map(from)));
 
 const browser = await chromium.launch();
 const results = [];
+/** GTM is blocked so that test visits and clicks never reach live reports. */
+async function openContext(options) {
+  const context = await browser.newContext(options);
+  await context.route("https://www.googletagmanager.com/**", (route) =>
+    route.abort(),
+  );
+  return context;
+}
 try {
-  const context = await browser.newContext({
+  const context = await openContext({
     viewport: { width: 1440, height: 960 },
     reducedMotion: "reduce",
   });
@@ -454,6 +462,54 @@ try {
     await expect(pricing.locator("h2")).toBeInViewport();
   }
 
+  // Order and contact clicks reach GTM; the links themselves are not followed.
+  await pricing.locator('[data-line="amd"]').click();
+  await pricing.locator('[data-months="12"]').click();
+  const sent = await page.evaluate(() => {
+    const before = window.dataLayer?.length ?? 0;
+    const stop = (event) => event.preventDefault();
+    window.addEventListener("click", stop);
+    for (const selector of [
+      "#pricing article[data-pid] a",
+      'section[aria-labelledby="vps-title"] a[data-order-plan]',
+      "[data-sticky-register] a",
+      'section[aria-labelledby="vps-title"] a[href^="https://m.me"]',
+      '#cau-hoi a[href^="https://zalo.me"]',
+      '#cau-hoi a[href^="tel:"]',
+      '[data-floating-contact] a[href^="https://zalo.me"]',
+      '[data-floating-contact] a[href^="tel:"]',
+      "[data-floating-contact] a[href='#dau-trang']",
+    ])
+      document.querySelector(selector).click();
+    window.removeEventListener("click", stop);
+    return window.dataLayer
+      .slice(before)
+      .filter((entry) => String(entry.event).startsWith("vps_"));
+  });
+  expect(sent).toEqual([
+    {
+      event: "vps_order_click",
+      plan: "VPS AMD 1 vCPU, 1 GB RAM",
+      billing_cycle: 12,
+    },
+    {
+      event: "vps_order_click",
+      plan: "VPS Platinum FPT 4 vCPU, 8 GB RAM",
+      billing_cycle: 1,
+    },
+    {
+      event: "vps_order_click",
+      plan: "VPS AMD 2 vCPU, 2 GB RAM",
+      billing_cycle: 12,
+    },
+    { event: "vps_contact_click", channel: "trial" },
+    { event: "vps_contact_click", channel: "zalo" },
+    { event: "vps_contact_click", channel: "phone" },
+    { event: "vps_contact_click", channel: "zalo" },
+    { event: "vps_contact_click", channel: "phone" },
+  ]);
+  console.log("PASS order and contact click events");
+
   // Reviews, press, partners and FAQ.
   const track = page.getByRole("region", { name: "Đánh giá của khách hàng" });
   await expect(track.locator("figure")).toHaveCount(8);
@@ -516,7 +572,7 @@ try {
 
   // Layout and accessibility; one context per width, a few at a time.
   const checkWidth = async (width) => {
-    const sized = await browser.newContext({
+    const sized = await openContext({
       viewport: { width, height: 960 },
       reducedMotion: "reduce",
     });
@@ -629,7 +685,7 @@ try {
     await Promise.all(widths.slice(index, index + 3).map(checkWidth));
 
   // Prices and the first plans are in the server HTML.
-  const plainContext = await browser.newContext({ javaScriptEnabled: false });
+  const plainContext = await openContext({ javaScriptEnabled: false });
   const plain = await plainContext.newPage();
   await plain.goto(`${base}/thue-vps/`);
   await expect(plain.locator("h1")).toContainText(cheapest);

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { vpsLines, vpsNeeds } from "@/data/thue-vps";
-import { formatPrice } from "@/lib/vps-plan-price";
+import { formatPrice, planTitle } from "@/lib/vps-plan-price";
 import { RegisterLink } from "./register-link";
 import { monthlyOffer, useSelection } from "./selection";
 import styles from "./hero.module.css";
@@ -60,6 +60,8 @@ export function NeedPicker() {
         href={offer?.href}
         soldOut={suggested?.soldOut}
         label={`${name}, 1 tháng`}
+        plan={suggested ? `${lineName} ${planTitle(suggested)}` : name}
+        months={1}
         className={`${shared.accentButton} ${styles.register}`}
       >
         Đăng ký gói này

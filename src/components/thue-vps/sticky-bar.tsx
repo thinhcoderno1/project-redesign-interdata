@@ -1,7 +1,7 @@
 "use client";
 
 import { vpsLines } from "@/data/thue-vps";
-import { formatPrice, planOffer } from "@/lib/vps-plan-price";
+import { formatPrice, planOffer, planTitle } from "@/lib/vps-plan-price";
 import { RegisterLink } from "./register-link";
 import { useSelection } from "./selection";
 import styles from "./sticky-bar.module.css";
@@ -18,6 +18,7 @@ export function StickyBar() {
   const name = choice.followNeed
     ? `${line} ${need.ram} GB RAM`
     : `Gói phổ biến ${line}${choice.location === "hn" ? ", Hà Nội" : ""}`;
+  const lineName = plan?.location === "hn" ? `${line}, Hà Nội` : line;
   return (
     <div
       className={styles.bar}
@@ -34,6 +35,8 @@ export function StickyBar() {
         href={offer?.href}
         soldOut={plan?.soldOut}
         label={`${name}, ${months} tháng`}
+        plan={plan ? `${lineName} ${planTitle(plan)}` : name}
+        months={months}
         className={shared.accentButton}
       />
     </div>
