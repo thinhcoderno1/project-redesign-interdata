@@ -58,16 +58,31 @@ function settle(choice: Choice, plans: VpsPlansByLine): Choice {
   return { ...choice, location, months };
 }
 
+const initialChoice: Choice = {
+  need: 0,
+  line: defaultLine,
+  location: "hcm",
+  months: defaultMonths,
+  followNeed: true,
+};
+
+/** Location and cycle of a line that is not chosen. */
+export const defaultView = (line: VpsLineKey, plans: VpsPlansByLine) =>
+  settle({ ...initialChoice, line }, plans);
+
+/** The package suggested for a need, when it is sold by the month. */
+export function suggestedPlan(
+  need: (typeof vpsNeeds)[number],
+  plans: VpsPlansByLine,
+) {
+  const match = findPlan(plans[need.line], need);
+  return match?.totals.monthly ? match : null;
+}
+
 function useSelectionState(initialPlans: VpsPlansByLine) {
   const [plans, setPlans] = useState(initialPlans);
   const [pending, setPending] = useState<VpsLineKey | null>(null);
-  const [stored, setChoice] = useState<Choice>({
-    need: 0,
-    line: defaultLine,
-    location: "hcm",
-    months: defaultMonths,
-    followNeed: true,
-  });
+  const [stored, setChoice] = useState(initialChoice);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -89,8 +104,7 @@ function useSelectionState(initialPlans: VpsPlansByLine) {
     const choose = (change: Partial<Choice>) =>
       setChoice(settle({ ...choice, ...change }, plans));
     const need = vpsNeeds[choice.need];
-    const match = findPlan(plans[need.line], need);
-    const suggested = match?.totals.monthly ? match : null;
+    const suggested = suggestedPlan(need, plans);
     const visible = plansAt(plans[choice.line] ?? [], choice.location);
     return {
       plans,

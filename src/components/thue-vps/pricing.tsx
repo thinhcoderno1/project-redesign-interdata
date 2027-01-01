@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { memo, useId, useState, type ReactNode } from "react";
 import { popularPlanIndex, vpsLines } from "@/data/thue-vps";
 import {
   cycleDiscount,
@@ -14,7 +14,7 @@ import {
   type VpsPlan,
 } from "@/lib/vps-plan-price";
 import { RegisterLink } from "./register-link";
-import { useSelection } from "./selection";
+import { defaultView, useSelection } from "./selection";
 import styles from "./pricing.module.css";
 import shared from "./shared.module.css";
 
@@ -132,13 +132,80 @@ function PlanRow({
   );
 }
 
-/** The props are the server-rendered content below the plans. */
+/**
+ * Plans of one line. Every line is in the HTML so that its prices can be read
+ * without a click; only the chosen one is shown.
+ */
+const LinePlans = memo(function LinePlans({
+  name,
+  plans,
+  location,
+  months,
+  active,
+  expanded,
+  setExpanded,
+}: {
+  name: string;
+  plans: VpsPlan[];
+  location: VpsLocation;
+  months: number;
+  active: boolean;
+  expanded: boolean;
+  setExpanded: (expanded: boolean) => void;
+}) {
+  const moreId = useId();
+  const visible = plansAt(plans, location);
+  const more = visible.slice(visibleCount);
+  const lineName = location === "hn" ? `${name}, Hà Nội` : name;
+  return (
+    <div hidden={!active} data-line-plans>
+      <div className={styles.plans}>
+        {visible.slice(0, visibleCount).map((plan, index) => (
+          <PlanCard
+            key={plan.pid}
+            plan={plan}
+            lineName={lineName}
+            months={months}
+            popular={index === popularPlanIndex}
+          />
+        ))}
+      </div>
+      {more.length > 0 && (
+        <>
+          <ul id={moreId} className={styles.more} hidden={!expanded}>
+            {more.map((plan) => (
+              <PlanRow
+                key={plan.pid}
+                plan={plan}
+                lineName={lineName}
+                months={months}
+              />
+            ))}
+          </ul>
+          <div className={styles.center}>
+            <button
+              type="button"
+              className={styles.toggle}
+              aria-expanded={expanded}
+              aria-controls={moreId}
+              onClick={() => setExpanded(!expanded)}
+            >
+              {expanded
+                ? "Thu gọn"
+                : `Xem cấu hình lớn hơn, từ ${more[0].cpu} vCPU`}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+});
+
+/** `children` is the server-rendered content below the plans. */
 export function Pricing({
-  priceTable,
   links,
   children,
 }: {
-  priceTable: ReactNode;
   links: ReactNode;
   children: ReactNode;
 }) {
@@ -153,12 +220,7 @@ export function Pricing({
     pickMonths,
   } = useSelection();
   const [expanded, setExpanded] = useState(false);
-  const moreId = useId();
-  const line = vpsLines.find((item) => item.key === choice.line)!;
   const linePlans = plans[choice.line];
-  const inHanoi = choice.location === "hn";
-  const lineName = inHanoi ? `${line.name}, Hà Nội` : line.name;
-  const more = visible.slice(visibleCount);
 
   return (
     <section
@@ -236,44 +298,6 @@ export function Pricing({
                 })}
               </div>
             </div>
-            <div className={styles.plans}>
-              {visible.slice(0, visibleCount).map((plan, index) => (
-                <PlanCard
-                  key={plan.pid}
-                  plan={plan}
-                  lineName={lineName}
-                  months={choice.months}
-                  popular={index === popularPlanIndex}
-                />
-              ))}
-            </div>
-            {more.length > 0 && (
-              <>
-                <ul id={moreId} className={styles.more} hidden={!expanded}>
-                  {more.map((plan) => (
-                    <PlanRow
-                      key={plan.pid}
-                      plan={plan}
-                      lineName={lineName}
-                      months={choice.months}
-                    />
-                  ))}
-                </ul>
-                <div className={styles.center}>
-                  <button
-                    type="button"
-                    className={styles.toggle}
-                    aria-expanded={expanded}
-                    aria-controls={moreId}
-                    onClick={() => setExpanded(!expanded)}
-                  >
-                    {expanded
-                      ? "Thu gọn"
-                      : `Xem cấu hình lớn hơn, từ ${more[0].cpu} vCPU`}
-                  </button>
-                </div>
-              </>
-            )}
           </>
         ) : (
           <div className={styles.unavailable} role="status">
@@ -288,7 +312,24 @@ export function Pricing({
             </button>
           </div>
         )}
-        {priceTable}
+        {vpsLines.map(({ key, name }) => {
+          const active = key === choice.line;
+          const view = active ? choice : defaultView(key, plans);
+          return (
+            plans[key] && (
+              <LinePlans
+                key={key}
+                name={name}
+                plans={plans[key]}
+                location={view.location}
+                months={view.months}
+                active={active}
+                expanded={expanded}
+                setExpanded={setExpanded}
+              />
+            )
+          );
+        })}
         {links}
         {children}
       </div>

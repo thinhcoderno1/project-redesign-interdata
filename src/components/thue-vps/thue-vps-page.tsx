@@ -14,11 +14,9 @@ import { Faq } from "./faq";
 import { Hero } from "./hero";
 import { LowestPrice } from "./lowest-price";
 import { Migration } from "./migration";
-import { PriceTable } from "./price-table";
 import { Pricing } from "./pricing";
 import { Proof } from "./proof";
 import { SelectionProvider } from "./selection";
-import { SizingGuide } from "./sizing-guide";
 import { StickyBar } from "./sticky-bar";
 import pricing from "./pricing.module.css";
 import shared from "./shared.module.css";
@@ -41,7 +39,6 @@ export function ThueVpsPage({
       <SelectionProvider plans={plans}>
         <Hero />
         <Pricing
-          priceTable={<PriceTable plans={plans} />}
           links={
             <p className={pricing.others}>
               Dịch vụ VPS khác:{" "}
@@ -66,7 +63,6 @@ export function ThueVpsPage({
           </div>
         </Pricing>
         <Comparison plans={plans} />
-        <SizingGuide plans={plans} />
         <Migration />
         <Proof />
         <Faq faqs={faqs} />

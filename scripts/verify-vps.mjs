@@ -103,6 +103,14 @@ const { shown, more } = buildVpsFaqs(
 );
 const faqs = [...shown, ...more];
 expect(faqs).toHaveLength(data.faq.items.length + 3);
+expect(shown).toHaveLength(5);
+for (const { question, answer } of faqs)
+  if (!/hoàn tiền/.test(question))
+    expect(
+      answer.replace(/<[^>]*>/g, "").match(/[.!?](?=\s|$)/g).length -
+        (answer.includes("TP. ") ? 1 : 0),
+      question,
+    ).toBeLessThanOrEqual(3);
 const seo = thueVpsSeo(Math.min(...Object.values(feed).map(from)));
 
 const browser = await chromium.launch();
@@ -197,6 +205,11 @@ try {
     ...lines.flatMap((line) => line[3] ?? []),
     "/vps-n8n/",
     "/vps-vibe-coding/",
+    "/cloud-server/",
+    "/canhme/",
+    "/blog/vps-la-gi/",
+    "/blog/cau-hinh-vps-de-chay-website/",
+    "/blog/cach-dang-nhap-vps-tren-may-tinh/",
   ]) {
     await expect(page.locator(`main a[href="${href}"]`)).not.toHaveCount(0);
     expect((await page.request.get(`${base}${href}`)).status()).toBe(200);
@@ -272,6 +285,7 @@ try {
     page.locator('section[aria-labelledby="vps-cta-title"] p'),
   ).toContainText(`Từ ${cheapest}/tháng`);
   const pricing = page.locator("#pricing");
+  const current = pricing.locator("[data-line-plans]:not([hidden])");
   for (const [key] of lines)
     await expect(pricing.locator(`[data-line="${key}"]`)).toContainText(
       `Từ ${vnd(lowest[key])}/tháng`,
@@ -335,7 +349,7 @@ try {
         expect((await button.innerText()).replace(/\s+/g, " ").trim()).toBe(
           discount > 0 ? `${months} tháng −${discount}%` : `${months} tháng`,
         );
-        const shown = await pricing.locator("[data-pid]").evaluateAll((nodes) =>
+        const shown = await current.locator("[data-pid]").evaluateAll((nodes) =>
           nodes.map((node) => ({
             pid: Number(node.dataset.pid),
             text: node.textContent,
@@ -398,7 +412,7 @@ try {
     "aria-pressed",
     "true",
   );
-  await expect(pricing).not.toContainText("Rẻ hơn");
+  await expect(current).not.toContainText("Rẻ hơn");
   // The location is kept when the next line has Hanoi packages too.
   await pricing.locator('[data-line="gold"]').click();
   await expect(pricing.locator('[data-location="hn"]')).toHaveAttribute(
@@ -436,8 +450,10 @@ try {
       );
     });
     await hero.getByRole("button", { name: label }).click();
-    await expect(hero).toContainText(`${name} ${specs[1]} GB RAM`);
-    await expect(hero).toContainText(
+    const suggestion = hero.locator("[aria-live] > div:not([hidden])");
+    await expect(suggestion).toHaveCount(1);
+    await expect(suggestion).toContainText(`${name} ${specs[1]} GB RAM`);
+    await expect(suggestion).toContainText(
       `${vnd(product.pricing.VND.monthly)}/tháng`,
     );
     const register = hero.getByRole("link", { name: /^Đăng ký gói này/ });
@@ -470,8 +486,8 @@ try {
     const stop = (event) => event.preventDefault();
     window.addEventListener("click", stop);
     for (const selector of [
-      "#pricing article[data-pid] a",
-      'section[aria-labelledby="vps-title"] a[data-order-plan]',
+      "#pricing [data-line-plans]:not([hidden]) article a",
+      'section[aria-labelledby="vps-title"] div:not([hidden]) > a[data-order-plan]',
       "[data-sticky-register] a",
       'section[aria-labelledby="vps-title"] a[href^="https://m.me"]',
       '#cau-hoi a[href^="https://zalo.me"]',
@@ -509,6 +525,29 @@ try {
     { event: "vps_contact_click", channel: "phone" },
   ]);
   console.log("PASS order and contact click events");
+
+  // The Tab key never lands on a suggestion or plan that is not shown.
+  await page.locator("h1").click();
+  const focused = [];
+  for (let step = 0; step < 80; step++) {
+    await page.keyboard.press("Tab");
+    const stop = await page.evaluate(() => {
+      const node = document.activeElement;
+      return {
+        shown: node.checkVisibility() && !node.closest("[hidden]"),
+        order: node.dataset.orderPlan,
+        done: !!node.closest('[aria-labelledby="vps-comparison-title"]'),
+      };
+    });
+    if (stop.done) break;
+    expect(stop.shown).toBe(true);
+    if (stop.order) focused.push(stop.order);
+  }
+  expect(focused[0]).toBe("VPS Platinum FPT 4 vCPU, 8 GB RAM");
+  expect(focused.slice(1).every((plan) => plan.startsWith("VPS AMD"))).toBe(
+    true,
+  );
+  expect(focused.length).toBeGreaterThan(4);
 
   // Reviews, press, partners and FAQ.
   const track = page.getByRole("region", { name: "Đánh giá của khách hàng" });
@@ -564,7 +603,7 @@ try {
   await page.keyboard.press("Enter");
   await expect(questions).toHaveCount(faqs.length + 1);
   await questions.nth(faqs.length - 1).click();
-  await expect(page.getByText(/^InterData hỗ trợ rất nhiều/)).toBeVisible();
+  await expect(page.getByText(/^Bạn có thể chuyển khoản/)).toBeVisible();
   expect(errors).toEqual([]);
   expect(submissions).toEqual([]);
   console.log("PASS suggestions, reviews, press, partners, FAQ");
@@ -640,9 +679,7 @@ try {
       .locator("main a:visible, main button:visible, main summary:visible")
       .evaluateAll((nodes) =>
         nodes
-          .filter(
-            (node) => !node.closest("#cau-hoi details > div, [data-prose]"),
-          )
+          .filter((node) => !node.closest("#cau-hoi details > div"))
           .map((node) => {
             const after = getComputedStyle(node, "::after");
             const extra =
@@ -707,37 +744,29 @@ try {
   const plain = await plainContext.newPage();
   await plain.goto(`${base}/thue-vps/`);
   await expect(plain.locator("h1")).toContainText(cheapest);
-  await expect(plain.locator("#pricing article[data-pid]")).toHaveCount(4);
-  // The comparison table lists every line without a click.
-  const priceCells = await plain
-    .locator("#pricing tbody tr")
-    .evaluateAll((rows) =>
-      rows.map((row) => [...row.cells].map((cell) => cell.textContent)),
-    );
-  expect(priceCells).toHaveLength(4);
-  const tableLines = ["linux", "amd", "platinum", "platinum-viettel", "gold"];
-  for (const [title, ...cells] of priceCells) {
-    const [cpu, ram, disk] = title.match(/\d+/g);
-    tableLines.forEach((key, index) => {
-      const product = packages(feed[key], false).find((item) => {
-        const text = item.description.replace(/<[^>]*>/g, " ");
-        return [`${cpu} vCPU`, `${ram} GB RAM`, `${disk} GB (SSD|NVMe)`].every(
-          (spec) => new RegExp(`(^|\\D)${spec}`).test(text),
-        );
-      });
-      const cycle = product && cycles.find(([name]) => sold(product, name));
-      expect(cells[index], `${key} ${title}`).toBe(
-        !product
-          ? "–"
-          : soldOut(product)
-            ? "Tạm hết"
-            : vnd(Number(product.pricing.VND[cycle[0]]) / cycle[1]),
-      );
-    });
-  }
-  await expect(
-    plain.locator('section[aria-labelledby="sizing-title"] tbody tr'),
-  ).toHaveCount(5);
+  // Every line is there without a click, at its default location and cycle.
+  const panels = await plain.locator("[data-line-plans]").evaluateAll((nodes) =>
+    nodes.map((node) => ({
+      hidden: node.hidden,
+      plans: [...node.querySelectorAll("[data-pid]")].map((item) => [
+        Number(item.dataset.pid),
+        item.querySelector("strong").textContent,
+      ]),
+    })),
+  );
+  expect(panels).toEqual(
+    lines.map(([key]) => ({
+      hidden: key !== "amd",
+      plans: packages(feed[key], false).map((product) => [
+        product.pid,
+        vnd(Number(product.pricing.VND.annually) / 12),
+      ]),
+    })),
+  );
+  const ids = await plain
+    .locator("[id]")
+    .evaluateAll((nodes) => nodes.map((node) => node.id));
+  expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
   await expect(
     plain.getByText(faqs[0].question, { exact: true }),
   ).toBeVisible();
