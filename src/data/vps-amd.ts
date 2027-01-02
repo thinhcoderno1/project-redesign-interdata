@@ -13,45 +13,145 @@ export const amdBillingCycles: {
   { key: "triennially", label: "36 tháng", months: 36 },
 ];
 
-export const amdFaq = [
+/** Cấu hình của một gói, dùng để tìm gói trong dữ liệu giá. */
+type AmdSpecs = { cpu: number; ram: number; disk: number };
+
+/** Ba nhóm của bảng giá, chia theo số vCPU lớn nhất của nhóm. */
+export const amdGroups = [
+  { name: "Website", maxCpu: 2 },
+  { name: "Ứng dụng, bán hàng", maxCpu: 6 },
+  { name: "Hệ thống lớn", maxCpu: Infinity },
+];
+
+/** Gợi ý "Hợp với" của từng gói; gói chưa có gợi ý thì không hiện dòng này. */
+export const amdFits: (AmdSpecs & { fit: string })[] = [
+  { cpu: 1, ram: 1, disk: 20, fit: "Landing page, blog cá nhân" },
+  { cpu: 1, ram: 2, disk: 20, fit: "Một website WordPress" },
+  { cpu: 2, ram: 2, disk: 30, fit: "Website công ty, vài site nhỏ" },
+  { cpu: 2, ram: 4, disk: 50, fit: "API, Docker, môi trường staging" },
+  { cpu: 3, ram: 4, disk: 50, fit: "Web app nhiều người truy cập" },
+  { cpu: 4, ram: 6, disk: 60, fit: "n8n, AI Agent, tác vụ nền" },
+  { cpu: 4, ram: 8, disk: 80, fit: "Web bán hàng, CRM có database" },
+  { cpu: 6, ram: 8, disk: 120, fit: "Media, nhiều website cùng lúc" },
+  { cpu: 8, ram: 12, disk: 160, fit: "Kho dữ liệu, máy chủ sao lưu" },
+  { cpu: 8, ram: 16, disk: 240, fit: "ERP, database lớn" },
+  { cpu: 10, ram: 22, disk: 320, fit: "Hệ thống nhiều dịch vụ" },
+  { cpu: 16, ram: 32, disk: 480, fit: "Sàn thương mại, SaaS" },
+  { cpu: 22, ram: 48, disk: 960, fit: "Database lớn cần nhiều RAM" },
+  { cpu: 32, ram: 64, disk: 960, fit: "Gom cả hệ thống về một máy" },
+];
+
+/** Sáu nhu cầu; muốn đổi gói thì sửa cpu/ram/disk cho khớp một gói đang bán. */
+export const amdNeeds: (AmdSpecs & {
+  title: string;
+  text: string;
+  image: string;
+})[] = [
   {
-    question: "VPS AMD là gì?",
-    answer:
-      "VPS AMD là máy chủ ảo chạy trên nền tảng CPU AMD. Bạn sử dụng vCPU, RAM và dung lượng lưu trữ theo gói đã chọn, với quyền quản trị riêng để cài đặt website, ứng dụng hoặc môi trường phát triển.",
+    title: "Website, landing page",
+    text: "WordPress, trang giới thiệu công ty, trang chạy quảng cáo.",
+    image: "/images/vps-amd/usecase-website-v4.webp",
+    cpu: 2,
+    ram: 2,
+    disk: 30,
   },
   {
-    question: "Mỗi VPS có được dùng toàn bộ 64 nhân của EPYC 7763 không?",
-    answer:
-      "Không. 64 nhân, 128 luồng là thông số của một CPU AMD EPYC 7763 trên máy chủ vật lý. Số vCPU và dung lượng RAM cấp cho VPS được ghi riêng trong từng gói ở bảng giá. Model CPU cụ thể của gói cần được xác nhận khi đăng ký.",
+    title: "Bán hàng, CRM, database",
+    text: "Cần nhiều RAM để database trả kết quả nhanh lúc đông khách.",
+    image: "/images/vps-amd/usecase-database-v4.webp",
+    cpu: 4,
+    ram: 8,
+    disk: 80,
   },
   {
-    question: "VPS AMD hỗ trợ hệ điều hành nào?",
-    answer:
-      "Bạn có thể lựa chọn các bản phân phối Linux như Ubuntu và Debian. Danh sách hệ điều hành và phiên bản có sẵn được xác nhận khi đăng ký; nếu cần phiên bản hoặc phần mềm cụ thể, hãy trao đổi với đội ngũ kỹ thuật trước.",
+    title: "n8n, AI Agent",
+    text: "Workflow và tác vụ nền chạy 24/7, gọi mô hình qua API.",
+    image: "/images/vps-amd/usecase-agent-v4.webp",
+    cpu: 4,
+    ram: 6,
+    disk: 60,
   },
   {
-    question: "Tôi có thể nâng cấp cấu hình khi ứng dụng tăng tải không?",
-    answer:
-      "Bạn có thể trao đổi với InterData để nâng cấp vCPU, RAM hoặc lưu trữ theo nhu cầu và khả năng cung cấp. Hãy sao lưu trước khi thay đổi và xác nhận chi phí, thời gian thực hiện cũng như khả năng phải khởi động lại VPS.",
+    title: "Lập trình, staging",
+    text: "API, Docker và môi trường thử. Tự cài runtime bạn muốn.",
+    image: "/images/vps-amd/usecase-development-v4.webp",
+    cpu: 2,
+    ram: 4,
+    disk: 50,
   },
   {
-    question: "Giá theo chu kỳ là giá mỗi tháng hay tổng tiền phải trả?",
-    answer:
-      "Bảng giá hiển thị tổng tiền của chu kỳ bạn chọn. Ví dụ, chọn 12 tháng thì số tiền hiển thị là cho cả 12 tháng. Hãy kiểm tra lại hóa đơn, thuế, tùy chọn bổ sung và tình trạng cung cấp trên trang đăng ký trước khi thanh toán.",
+    title: "Media, streaming",
+    text: "Phát nội dung với 8 TB băng thông và cổng mạng 1 Gbps.",
+    image: "/images/vps-amd/usecase-media-v4.webp",
+    cpu: 6,
+    ram: 8,
+    disk: 120,
   },
   {
-    question: "Tôi có quyền tự cài đặt phần mềm trên VPS không?",
-    answer:
-      "Có. Với quyền root, bạn có thể cài đặt và cấu hình phần mềm phù hợp với hệ điều hành và điều khoản dịch vụ. Bạn cũng cần quản lý tài khoản truy cập, cập nhật bảo mật và sao lưu dữ liệu ứng dụng.",
+    title: "Lưu trữ, sao lưu",
+    text: "Giữ bản sao dữ liệu và lịch backup của các hệ thống khác.",
+    image: "/images/vps-amd/usecase-backup-v4.webp",
+    cpu: 8,
+    ram: 12,
+    disk: 160,
+  },
+];
+
+/** Chu kỳ hiện ở khung kéo; bảng giá hiện đủ các chu kỳ đang bán. */
+export const configuratorMonths = [1, 12, 24, 36];
+
+/** Thông số của CPU vật lý, mức cao nhất tùy mẫu EPYC 7002/7003. */
+export const amdCpuFacts = [
+  {
+    value: "Đến 64 nhân",
+    label: "128 luồng xử lý",
+    text: "Nhiều nhân trên mỗi CPU, sinh ra để chạy nhiều máy ảo cùng lúc.",
   },
   {
-    question: "Tôi nhận thông tin VPS và yêu cầu hỗ trợ ở đâu?",
-    answer:
-      "Thông tin quản trị được gửi qua email sau khi đăng ký, thanh toán và hoàn tất khởi tạo dịch vụ. Khi cần hỗ trợ, bạn có thể gửi ticket qua cổng khách hàng InterData. Thời gian khởi tạo và phạm vi hỗ trợ cần được xác nhận theo đơn hàng.",
+    value: "PCIe 4.0",
+    label: "128 làn trên mỗi CPU",
+    text: "Đường truyền rộng cho ổ NVMe và card mạng.",
   },
   {
-    question: "Cài lại hệ điều hành có làm mất dữ liệu không?",
-    answer:
-      "Có. Cài lại hệ điều hành có thể xóa dữ liệu hiện có trên VPS. Hãy sao lưu dữ liệu và cấu hình ra nơi lưu trữ khác, kiểm tra khả năng khôi phục rồi mới thực hiện.",
+    value: "Đến 256 MB",
+    label: "Bộ nhớ đệm L3",
+    text: "Dữ liệu hay dùng nằm sẵn trong CPU, truy vấn database đỡ phải chờ.",
   },
+  {
+    value: "NVMe Gen 4",
+    label: "Ổ cứng chạy RAID 10",
+    text: "Đọc ghi nhanh, và dữ liệu vẫn còn khi một ổ trong cụm bị hỏng.",
+  },
+];
+const amdDocs = "https://www.amd.com/en/products/processors/server/epyc";
+export const amdCpuSources = [
+  { name: "EPYC 7002", href: `${amdDocs}/7002-series.html` },
+  { name: "EPYC 7003", href: `${amdDocs}/7003-series.html` },
+];
+
+export const amdSteps = [
+  {
+    title: "Chọn gói và thanh toán",
+    text: "Chuyển khoản, thẻ, MoMo, VNPAY hoặc PayPal đều được.",
+  },
+  {
+    title: "Nhận IP và mật khẩu qua email",
+    text: "Máy tự khởi tạo. Thông tin VPS được gửi về email đăng ký, thường sau 1–3 phút.",
+  },
+  {
+    title: "Chuyển dữ liệu, không mất phí",
+    text: "Đang ở nhà cung cấp khác? Kỹ thuật chuyển website và database sang giúp bạn.",
+  },
+];
+
+/** Các đánh giá còn lại xếp theo đúng thứ tự này. */
+export const amdReviewOrder = [
+  "Đồng Hồ Hải Triều",
+  "SEO Việt",
+  "UMIX Việt Nam",
+  "WPTANGTOC OLS",
+  "BALICO",
+  "Digizone Việt Nam",
+  "RealDev",
+  "Công ty Cổ phần Jobkey",
 ];

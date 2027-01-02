@@ -1,473 +1,663 @@
-import { pricingFeedFixture } from "./pricing-feed-fixture.mjs";
-import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import vm from "node:vm";
-import ts from "typescript";
 import { chromium, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { decodeHTML } from "entities";
+import { loadProjectModule } from "./load-project-typescript.mjs";
+import { readSchemaNodes } from "./schema-helpers.mjs";
 
+// TEST_BASE_URL: bản build. AMD_QA_DEV_BASE_URL: `next dev`, cho các trạng thái
+// không có trên trang thật (chưa tải được giá, hết hàng); bỏ trống thì bỏ qua.
 const base = process.env.TEST_BASE_URL || "http://localhost:3100";
-const devBase = process.env.AMD_QA_DEV_BASE_URL || "http://localhost:3100";
+const devBase = process.env.AMD_QA_DEV_BASE_URL;
 const directory = "artifacts/vps-amd";
 await fs.mkdir(directory, { recursive: true });
+
+const { amdFaq } = loadProjectModule("src/data/vps-amd-faq.ts");
+const { amdFits, amdNeeds, amdReviewOrder } = loadProjectModule(
+  "src/data/vps-amd.ts",
+);
 const cycles = [
-  "monthly",
-  "quarterly",
-  "semiannually",
-  "annually",
-  "biennially",
-  "triennially",
+  ["monthly", 1, 0],
+  ["quarterly", 3, 0],
+  ["semiannually", 6, 0],
+  ["annually", 12, 10],
+  ["biennially", 24, 15],
+  ["triennially", 36, 20],
 ];
-const liveResponse = await fetch(
+const vnd = (value) =>
+  `${new Intl.NumberFormat("vi-VN").format(Math.round(value))}đ`;
+const plain = (text) => text.replace(/\s+/g, " ").trim();
+const zalo = "https://zalo.me/2009180325727970604";
+
+const response = await fetch(
   "https://support.interdata.vn/packages.php?gid=67",
   { signal: AbortSignal.timeout(20000) },
 );
-assert.equal(liveResponse.status, 200);
-const live = await liveResponse.json();
-assert.equal(live.success, true);
-const library = ts.transpileModule(
-  await fs.readFile("src/lib/vps-amd-pricing.ts", "utf8"),
-  { compilerOptions: { module: ts.ModuleKind.CommonJS } },
-).outputText;
-async function load(fetcher) {
-  const exported = {};
-  vm.runInNewContext(library, {
-    exports: exported,
-    require: (id) =>
-      id === "./pricing-feed"
-        ? pricingFeedFixture(fetcher)
-        : { amdBillingCycles: cycles.map((key) => ({ key })) },
-    URL,
-    AbortSignal,
-  });
-  return exported.getAmdProducts();
-}
-const normalized = await load(async (url, options) => {
-  assert.equal(url, "https://support.interdata.vn/packages.php?gid=67");
-  assert.equal(options.next.revalidate, 60);
-  return { ok: true, json: async () => live };
+expect(response.status).toBe(200);
+const { products } = await response.json();
+const plans = products.map((product) => {
+  const number = (pattern) => Number(product.description.match(pattern)[1]);
+  const cpu = number(/(\d+)\s*vCPU/i);
+  const ram = number(/(\d+)\s*GB\s*RAM/i);
+  return {
+    pid: product.pid,
+    title: `${cpu} vCPU, ${ram} GB RAM`,
+    disk: number(/(\d+)\s*GB\s*(?:SSD|NVMe)/i),
+    soldOut:
+      String(product.stockcontrol) === "true" &&
+      Number(product.stocklevel) <= 0,
+    price: (cycle) => Number(product.pricing.VND[cycle]),
+    href: (cycle) => `${product.product_url}&billingcycle=${cycle}`,
+  };
 });
-assert.equal(normalized.length, live.products.length);
-await assert.rejects(() => load(async () => ({ ok: false, status: 502 })));
-await assert.rejects(() =>
-  load(async () => ({
-    ok: true,
-    json: async () => ({ success: true, products: [] }),
-  })),
+expect(plans).toHaveLength(14);
+expect(products.map((product) => product.slug)).toEqual(
+  plans.map((_, index) => `plan-${index + 1}`),
 );
-await assert.rejects(() =>
-  load(async () => ({
-    ok: true,
-    json: async () => ({
-      success: true,
-      products: [
-        { ...live.products[0], product_url: "https://example.com/checkout" },
-      ],
-    }),
-  })),
+// Gợi ý theo cấu hình phải khớp đúng các gói đang bán.
+expect(amdFits.map(({ cpu, ram, disk }) => [cpu, ram, disk].join())).toEqual(
+  plans.map(({ title, disk }) => [...title.match(/\d+/g), disk].join()),
 );
-await assert.rejects(() =>
-  load(async () => ({
-    ok: true,
-    json: async () => ({
-      success: true,
-      products: [{ ...live.products[0], gid: 3 }],
-    }),
-  })),
+const groupOf = (index) => (index < 4 ? 0 : index < 8 ? 1 : 2);
+const lowest = vnd(
+  Math.min(
+    ...plans.filter((p) => !p.soldOut).map((plan) => plan.price("monthly")),
+  ),
 );
 
 const browser = await chromium.launch();
-const results = [];
-try {
+async function open(options = {}, url = `${base}/vps-amd/`) {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
     reducedMotion: "reduce",
+    ...options,
   });
+  // Chỉ kiểm tra trang này, không gọi GTM và các dịch vụ bên ngoài.
+  await context.route("**/*", (route) =>
+    route.request().url().startsWith(new URL(url).origin)
+      ? route.continue()
+      : route.abort(),
+  );
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  const response = await page.goto(`${base}/vps-amd/`, {
-    waitUntil: "networkidle",
+  page.on("console", (message) => {
+    if (message.type() === "error" && !/ERR_FAILED/.test(message.text()))
+      errors.push(message.text());
   });
-  expect(response.status()).toBe(200);
-  await expect(page.locator("header.site-header")).toHaveCount(1);
-  await expect(page.locator("footer.footer")).toHaveCount(1);
-  await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-    "href",
-    "https://interdata.vn/vps-amd/",
-  );
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-    "content",
-    "index, follow",
-  );
-  const localResponse = await page.request.get(`${base}/api/vps-amd-pricing/`);
-  expect(localResponse.status()).toBe(200);
-  const local = await localResponse.json();
-  expect(local.products).toEqual(normalized);
-  const allButton = page.getByRole("button", {
-    name: "Xem tất cả các gói VPS AMD",
-    exact: true,
-  });
-  await expect(page.locator("[id^='amd-filter-']")).toHaveCount(0);
+  const result = await page.goto(url, { waitUntil: "load" });
+  expect(result.status()).toBe(200);
+  await page.evaluate(() => document.fonts.ready);
+  return { page, errors, close: () => context.close() };
+}
+const slider = (page) => page.getByLabel("Kéo để chọn cấu hình bạn cần");
+const panel = (page) => page.locator("[data-configurator]");
+const bar = (page) => page.locator("[data-sticky-register]");
+const visibleGroup = (page) => page.locator("[data-group-plans]:not([hidden])");
+async function expectSelected(page, index, [cycle, months]) {
+  const plan = plans[index];
+  const price = vnd(plan.price(cycle) / months);
+  for (const place of [panel(page), bar(page)]) {
+    await expect(place).toContainText(price);
+    await expect(place.locator("a")).toHaveAttribute("href", plan.href(cycle));
+  }
+  await expect(panel(page)).toHaveAttribute("data-pid", String(plan.pid));
+  await expect(bar(page)).toContainText(plan.title);
+  await expect(slider(page)).toHaveValue(String(index));
+  await expect(slider(page)).toHaveAttribute("aria-valuetext", plan.title);
   await expect(
-    page.locator("#bang-gia").getByText("AMD EPYC / NVMe", { exact: true }),
-  ).toHaveCount(0);
-  await expect(page.locator("#bang-gia [class*='billingNote']")).toHaveCount(0);
-  const popular = normalized.find((product) => product.slug === "plan-3");
-  assert(popular);
-  const popularCard = page.locator("[data-popular='true']");
-  await expect(popularCard).toHaveCount(1);
-  await expect(popularCard).toHaveAttribute("data-pid", String(popular.pid));
-  await expect(
-    popularCard.getByText("Phổ biến", { exact: true }),
-  ).toBeVisible();
-  await expect(popularCard.locator(".lucide-crown")).toHaveCount(1);
-  const benefits = page.getByRole("list", { name: "Tiện ích VPS AMD" });
-  await expect(benefits.locator("h3")).toHaveText([
-    "Hỗ trợ 24/7",
-    "Triển khai nhanh",
-    "Bảo mật toàn diện",
-    "Dễ dàng nâng cấp",
-  ]);
-  await expect(benefits.locator("p")).toHaveText([
-    "Luôn sẵn sàng hỗ trợ bạn",
-    "Kích hoạt chỉ trong vài phút",
-    "Chống DDoS, Backup định kỳ",
-    "Linh hoạt theo nhu cầu sử dụng",
-  ]);
-  await expect(page.locator("[data-pid]")).toHaveCount(
-    Math.min(4, normalized.length),
-  );
-  await allButton.click();
-  await expect(page.locator("[data-pid]")).toHaveCount(normalized.length);
-  for (const cycle of cycles) {
-    await page.locator(`#amd-cycle-${cycle}`).click();
-    await expect(page.locator(`#amd-cycle-${cycle}`)).toHaveAttribute(
-      "aria-selected",
+    visibleGroup(page).locator(`[data-pid="${plan.pid}"]`),
+  ).toHaveCount(1);
+}
+
+const checks = {
+  async html() {
+    const html = await (await fetch(`${base}/vps-amd/`)).text();
+    const { page, errors, close } = await open({ javaScriptEnabled: false });
+    await expect(page).toHaveTitle(
+      `VPS AMD EPYC Từ ${lowest}/Tháng, Ổ NVMe Gen 4`,
+    );
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      `Thuê VPS AMD EPYC Gen 2/3 từ ${lowest}/tháng: ổ NVMe Gen 4, cổng mạng 1 Gbps, toàn quyền root, có máy sau 1–3 phút. Xem giá 14 gói và dùng thử 5 ngày.`,
+    );
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://interdata.vn/vps-amd/",
+    );
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+      "content",
+      "https://interdata.vn/vps-amd/",
+    );
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("h1")).toHaveText(
+      `VPS AMD EPYC từ ${lowest}/tháng`,
+    );
+    await expect(page.locator("main article[data-pid]")).toHaveCount(14);
+    for (const plan of plans)
+      expect(html).toContain(vnd(plan.price("annually") / 12));
+    await expect(
+      page.locator("main a[href='/cam-ket-chat-luong-dich-vu/']"),
+    ).toHaveCount(1);
+    await expect(page.locator("#cau-hoi details")).toHaveCount(9);
+    await expect(page.locator("#cau-hoi details h3")).toHaveText(
+      amdFaq.map((item) => item.question),
+    );
+    // Dữ liệu FAQ có cấu trúc khớp với câu hỏi trên trang.
+    const text = (value) => plain(value.replace(/<[^>]+>/g, ""));
+    const nodes = await readSchemaNodes(page);
+    const faq = nodes.find((node) =>
+      [node["@type"]].flat().includes("FAQPage"),
+    );
+    expect(
+      faq.mainEntity.map((item) => [item.name, text(item.acceptedAnswer.text)]),
+    ).toEqual(amdFaq.map((item) => [item.question, text(item.answer)]));
+    expect(
+      (
+        await page.locator("main figcaption strong + span").allTextContents()
+      ).slice(0, 8),
+    ).toEqual(amdReviewOrder);
+
+    // VPS AMD chỉ đặt tại TP.HCM; Hà Nội chỉ được nhắc ở cột VPS Platinum.
+    expect(
+      (await page.locator("main").textContent()).match(
+        /[^.]{0,12}Hà Nội[^.]{0,10}/g,
+      ),
+    ).toEqual([expect.stringContaining("1 tháng (Hà Nội: 3 tháng)")]);
+    // VPS AMD chạy cả hai thế hệ CPU; không chỗ nào chỉ nhắc Gen 3.
+    for (const word of [
+      "Zen 3",
+      "7763",
+      "19%",
+      "3,5 GHz",
+      "G2&G3",
+      "G2&amp;G3",
+    ])
+      expect(html, word).not.toContain(word);
+    const main = plain(await page.locator("main").innerHTML());
+    expect(
+      main
+        .replaceAll("&nbsp;", " ")
+        .replace("VPS AMD chạy EPYC Gen 2 hay Gen 3?", ""),
+    ).not.toMatch(/Gen 3|thế hệ 3/i);
+    await expect(
+      page
+        .locator("main tbody tr", { hasText: "CPU" })
+        .nth(1)
+        .locator("td")
+        .first(),
+    ).toHaveText("AMD EPYC Gen 2/3");
+    expect(errors).toEqual([]);
+    await close();
+  },
+
+  async prices() {
+    const { page, errors, close } = await open();
+    for (const [cycle, months, discount] of cycles) {
+      const button = page.locator(`#bang-gia [data-months="${months}"]`);
+      await button.click();
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await expect(button).toHaveText(
+        `${months} tháng ${discount ? `−${discount}%` : ""}`,
+      );
+      for (const [index, plan] of plans.entries()) {
+        const card = page.locator(`article[data-pid="${plan.pid}"]`);
+        const content = plain(await card.textContent());
+        expect(content).toContain(plan.title);
+        expect(content).toContain(amdFits[index].fit);
+        expect(content).toContain(`${vnd(plan.price(cycle) / months)}/tháng`);
+        if (months > 1)
+          expect(content).toContain(
+            `Trả ${vnd(plan.price(cycle))} cho ${months} tháng`,
+          );
+        const saving = plan.price("monthly") * months - plan.price(cycle);
+        expect(content.includes("Rẻ hơn")).toBe(saving > 0);
+        if (saving) expect(content).toContain(`Rẻ hơn ${vnd(saving)}`);
+        expect(await card.locator("a").getAttribute("href")).toBe(
+          plan.soldOut ? zalo : plan.href(cycle),
+        );
+      }
+    }
+    expect(errors).toEqual([]);
+    await close();
+  },
+
+  async selection() {
+    const { page, errors, close } = await open();
+    const annually = cycles[3];
+    const groups = page.getByRole("group", { name: "Chọn nhóm gói" });
+    await expectSelected(page, 2, annually);
+    await expect(page.getByText("Bạn đang chọn", { exact: true })).toHaveCount(
+      0,
+    );
+
+    await slider(page).focus();
+    for (let index = 3; index < 14; index++) {
+      await page.keyboard.press("ArrowRight");
+      await expectSelected(page, index, annually);
+      await expect(
+        groups.getByRole("button").nth(groupOf(index)),
+      ).toHaveAttribute("aria-pressed", "true");
+      await expect(
+        page.locator(`article[data-pid="${plans[index].pid}"]`),
+      ).toContainText("Bạn đang chọn");
+      await expect(
+        page.locator(`article[data-pid="${plans[2].pid}"]`),
+      ).toContainText("Gói phổ biến");
+    }
+    await page.keyboard.press("Home");
+    await expectSelected(page, 0, annually);
+    await slider(page).fill("2");
+    await expectSelected(page, 2, annually);
+    await expect(page.getByText("Bạn đang chọn", { exact: true })).toHaveCount(
+      0,
+    );
+
+    // Đổi nhóm không đổi gói đang chọn.
+    await groups.getByRole("button").nth(2).click();
+    await expect(visibleGroup(page).locator("article")).toHaveCount(6);
+    await expect(slider(page)).toHaveValue("2");
+
+    // Chu kỳ đổi ở khung kéo hay bảng giá thì nơi còn lại đổi theo.
+    await panel(page).locator('[data-months="36"]').click();
+    await expect(page.locator('#bang-gia [data-months="36"]')).toHaveAttribute(
+      "aria-pressed",
       "true",
     );
-    for (const product of normalized) {
-      const card = page.locator(`[data-pid="${product.pid}"]`);
-      await expect(card.locator("h3")).toHaveText(product.name);
-      await expect(card.locator("strong")).toHaveText(
-        `${Number(product.pricing.VND[cycle]).toLocaleString("vi-VN")}đ`,
-      );
-      const specs = decodeHTML(
-        product.description
-          .replace(/<br\s*\/?\s*>/gi, "\n")
-          .replace(/<[^>]*>/g, ""),
-      )
-        .split(/\r?\n|\?/)
-        .map((s) => s.trim())
-        .filter(Boolean);
-      await expect(card.locator("li span")).toHaveText(specs);
-      await expect(card.locator("a")).toHaveAttribute(
-        "href",
-        `${product.product_url}&billingcycle=${cycle}`,
-      );
-    }
-  }
-  await page.locator("#amd-cycle-monthly").click();
-  await page.getByRole("button", { name: "Thu gọn bảng giá" }).click();
-  const monthlyTab = page.locator("#amd-cycle-monthly");
-  const quarterlyTab = page.locator("#amd-cycle-quarterly");
-  const lastCycleTab = page.locator("#amd-cycle-triennially");
-  await expect(
-    page
-      .getByRole("tablist", { name: "Chu kỳ thanh toán", exact: true })
-      .getByRole("tab"),
-  ).toHaveCount(6);
-  await monthlyTab.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(quarterlyTab).toBeFocused();
-  await expect(quarterlyTab).toHaveAttribute("aria-selected", "true");
-  await page.keyboard.press("End");
-  await expect(lastCycleTab).toBeFocused();
-  await expect(lastCycleTab).toHaveAttribute("aria-selected", "true");
-  await page.keyboard.press("ArrowRight");
-  await expect(monthlyTab).toBeFocused();
-  await page.keyboard.press("ArrowLeft");
-  await expect(lastCycleTab).toBeFocused();
-  await page.keyboard.press("Home");
-  await expect(monthlyTab).toBeFocused();
-  await expect(monthlyTab).toHaveAttribute("aria-selected", "true");
-  await expect(monthlyTab).toHaveAttribute("tabindex", "0");
-  await expect(quarterlyTab).toHaveAttribute("tabindex", "-1");
-
-  // Billing changes preserve expansion and the full API order.
-  await allButton.click();
-  await quarterlyTab.click();
-  await expect(page.locator("[data-pid]")).toHaveCount(normalized.length);
-  expect(
-    await page
-      .locator("[data-pid]")
-      .evaluateAll((nodes) => nodes.map((node) => Number(node.dataset.pid))),
-  ).toEqual(normalized.map((product) => product.pid));
-  await monthlyTab.click();
-  await page.locator("#bang-gia button[aria-expanded]").click();
-  const faq = page.locator("#cau-hoi details").first();
-  await faq.locator("summary").focus();
-  await page.keyboard.press("Enter");
-  await expect(faq).toHaveAttribute("open", "");
-  await page.keyboard.press("Enter");
-  await expect(faq).not.toHaveAttribute("open");
-  expect(
-    await page
-      .locator("main a[href^='#']")
-      .evaluateAll((nodes) =>
-        nodes
-          .map((n) => n.getAttribute("href"))
-          .filter((href) => !document.getElementById(href.slice(1))),
-      ),
-  ).toEqual([]);
-
-  // The shared proof must contain the same full content and outbound links on every route.
-  const proofSnapshot = async (p) => ({
-    quotes: await p.locator("#khach-hang .testimonial-full").allTextContents(),
-    people: await p
-      .locator("#khach-hang .testimonial-author")
-      .allTextContents(),
-    press: await p.locator("#bao-chi h3").allTextContents(),
-    urls: await p
-      .locator("#bao-chi a")
-      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href"))),
-  });
-  const proof = await proofSnapshot(page);
-  expect(proof.quotes.length).toBe(8);
-  expect(proof.press.length).toBeGreaterThan(0);
-  for (const route of ["/", "/vps-linux/"]) {
-    const comparison = await context.newPage();
-    await comparison.goto(`${base}${route}`, { waitUntil: "networkidle" });
-    expect(await proofSnapshot(comparison)).toEqual(proof);
-    await comparison.close();
-  }
-  for (const width of [320, 390, 768, 1024, 1440, 1920]) {
-    await page.setViewportSize({ width, height: 1000 });
-    const billing = page.getByRole("tablist", {
-      name: "Chu kỳ thanh toán",
-      exact: true,
-    });
-    await expect(billing.getByRole("tab")).toHaveCount(6);
-    for (const tab of await billing.getByRole("tab").all()) {
-      const bounds = await tab.boundingBox();
-      expect(bounds.x).toBeGreaterThanOrEqual(0);
-      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
-      expect(bounds.height).toBeGreaterThanOrEqual(44);
-    }
-    const cards = await page.locator("[data-pid]").evaluateAll((nodes) =>
-      nodes.map((node) => ({
-        top: node.getBoundingClientRect().top,
-        buttonBottom: node.querySelector("a").getBoundingClientRect().bottom,
-      })),
+    await page.locator('#bang-gia [data-months="24"]').click();
+    await expect(panel(page).locator('[data-months="24"]')).toHaveAttribute(
+      "aria-pressed",
+      "true",
     );
-    if (width >= 1200) {
-      expect(new Set(cards.map((card) => card.top)).size).toBe(1);
-      expect(
-        Math.max(...cards.map((card) => card.buttonBottom)) -
-          Math.min(...cards.map((card) => card.buttonBottom)),
-      ).toBeLessThan(1);
+
+    for (const need of amdNeeds) {
+      const index = amdFits.findIndex(
+        ({ cpu, ram, disk }) =>
+          cpu === need.cpu && ram === need.ram && disk === need.disk,
+      );
+      const card = page.getByRole("link", { name: need.title });
+      await expect(card).toContainText(
+        `${vnd(plans[index].price("biennially") / 24)}/tháng`,
+      );
+      await card.focus();
+      await page.keyboard.press("Enter");
+      await expectSelected(page, index, cycles[4]);
+      await expect(page.locator("#pricing-title")).toBeInViewport();
     }
-    const heroLayout = await page.evaluate(() => {
-      const hero = document
-        .querySelector(".hero-shell")
-        .getBoundingClientRect();
-      const copy = document
-        .querySelector(".hero-content")
-        .getBoundingClientRect();
-      const pricingTitle = document
-        .querySelector("#amd-pricing-title")
-        .getBoundingClientRect();
-      return {
-        x: hero.x,
-        width: hero.width,
-        viewport: innerWidth,
-        copyInsideHero: copy.top >= hero.top && copy.bottom <= hero.bottom,
-        pricingGap: pricingTitle.top - hero.bottom,
-      };
-    });
-    expect(heroLayout.x).toBe(0);
-    expect(heroLayout.width).toBe(heroLayout.viewport);
-    expect(heroLayout.copyInsideHero).toBe(true);
-    await expect(page.locator(".hero-shell ul")).toHaveCount(0);
-    await expect(page.locator(".hero-content strong")).toHaveCount(0);
-    await expect(page.locator(".hero-content .button")).toHaveCount(2);
-    expect(heroLayout.pricingGap).toBeGreaterThan(20);
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      for (let y = 0; y < document.body.scrollHeight; y += 700) {
-        window.scrollTo(0, y);
-        await new Promise((r) => setTimeout(r, 70));
-      }
-    });
-    await page.waitForTimeout(600);
+    const faq = page.locator("#cau-hoi details").nth(1);
+    await faq.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    await expect(faq).toHaveAttribute("open", "");
     expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth + 1,
-      ),
-    ).toBe(true);
-    expect(
-      await page.locator("main img").evaluateAll((nodes) =>
-        nodes
-          .filter((img) => {
-            const bounds = img.getBoundingClientRect();
-            // Other carousel slides deliberately defer their off-screen images.
-            return (
-              bounds.width > 0 &&
-              bounds.right > 0 &&
-              bounds.left < innerWidth &&
-              (!img.complete || img.naturalWidth === 0)
-            );
-          })
-          .map((img) => img.src),
-      ),
+      await page
+        .locator("main a[href^='#']")
+        .evaluateAll((links) =>
+          links
+            .map((link) => link.getAttribute("href"))
+            .filter((href) => !document.getElementById(href.slice(1))),
+        ),
     ).toEqual([]);
+    expect(errors).toEqual([]);
+    await close();
+  },
+
+  async tracking() {
+    const { page, errors, close } = await open({
+      viewport: { width: 390, height: 900 },
+    });
+    await page.evaluate(() => {
+      // Giữ trang lại, vẫn để sự kiện đi tới document.
+      addEventListener("click", (event) => {
+        if (event.target.closest("a[href^='http'], a[href^='tel']"))
+          event.preventDefault();
+      });
+    });
+    const events = () =>
+      page.evaluate(() =>
+        (window.dataLayer ?? []).filter((item) =>
+          String(item.event).startsWith("vps_"),
+        ),
+      );
+    const order = { event: "vps_order_click", billing_cycle: 12 };
+    const expected = [];
+    const click = async (link, event) => {
+      await link.click();
+      expected.push(event);
+      expect(await events()).toEqual(expected);
+    };
+    const popular = `VPS AMD ${plans[2].title}`;
+    await click(panel(page).locator("a"), {
+      ...order,
+      plan: popular,
+      click_source: "configurator",
+    });
+    await click(page.locator(`article[data-pid="${plans[0].pid}"] a`), {
+      ...order,
+      plan: `VPS AMD ${plans[0].title}`,
+      click_source: "pricing",
+    });
+    await click(bar(page).locator("a"), {
+      ...order,
+      plan: popular,
+      click_source: "sticky_bar",
+    });
+    const contact = (channel) => ({ event: "vps_contact_click", channel });
+    await click(
+      page.locator("main a[href^='https://m.me']").first(),
+      contact("trial"),
+    );
+    await click(page.locator(`#cau-hoi a[href="${zalo}"]`), contact("zalo"));
+    await click(page.locator("#cau-hoi a[href^='tel:']"), contact("phone"));
+    // Kéo thanh, đổi chu kỳ và bấm thẻ nhu cầu không tính là lượt đăng ký.
+    await slider(page).fill("5");
+    await panel(page).locator('[data-months="1"]').click();
+    await page.getByRole("link", { name: "Media, streaming" }).click();
+    expect(await events()).toEqual(expected);
+    expect(errors).toEqual([]);
+    await close();
+  },
+
+  async unavailable() {
+    if (!devBase) return "SKIP unavailable and sold-out states (no dev server)";
+    const fixture = path.resolve("src/app/(website)/amd-qa/page.tsx");
+    expect(await fs.stat(path.dirname(fixture)).catch(() => null)).toBeNull();
+    await fs.mkdir(path.dirname(fixture));
+    try {
+      await fs.writeFile(
+        fixture,
+        `import { AmdPage } from "@/components/vps-amd/amd-page";
+import { vpsLines, type VpsPlansByLine } from "@/data/thue-vps";
+import { parseVpsPlans } from "@/lib/vps-plan";
+import { amdSeo } from "@/lib/vps-amd-seo";
+import { getAllVpsPrices } from "@/lib/vps-pricing";
+export default async function Page({ searchParams }: { searchParams: Promise<{ state?: string }> }) {
+  const { state } = await searchParams;
+  const prices = await getAllVpsPrices(vpsLines.map((line) => line.gid));
+  const plans = Object.fromEntries(vpsLines.map((line) => [line.key, parseVpsPlans(prices[line.gid])])) as VpsPlansByLine;
+  if (state === "none") plans.amd = null;
+  else plans.amd![0].soldOut = true;
+  return <><p data-title>{amdSeo(plans.amd).title}</p><AmdPage plans={plans} /></>;
+}
+`,
+      );
+      // Gói 1 hết hàng: giá "từ" là của gói còn hàng rẻ nhất, nút chuyển sang Zalo.
+      const sold = await open({}, `${devBase}/amd-qa/?state=sold`);
+      const next = vnd(plans[1].price("monthly"));
+      await expect(sold.page.locator("[data-title]")).toContainText(
+        `Từ ${next}/Tháng`,
+      );
+      await expect(sold.page.locator("h1")).toContainText(`từ ${next}/tháng`);
+      await expect(
+        sold.page
+          .getByRole("group", { name: "Chọn nhóm gói" })
+          .getByRole("button")
+          .first(),
+      ).toContainText(`Từ ${vnd(plans[1].price("annually") / 12)}`);
+      // Kéo ngay, không chờ trang chạy xong JavaScript.
+      await slider(sold.page).fill("0");
+      await expect(panel(sold.page)).toHaveAttribute(
+        "data-pid",
+        String(plans[0].pid),
+      );
+      for (const place of [
+        panel(sold.page),
+        bar(sold.page),
+        sold.page.locator(`article[data-pid="${plans[0].pid}"]`),
+      ]) {
+        await expect(place.locator("a")).toContainText("Hết hàng, liên hệ");
+        await expect(place.locator("a")).toHaveAttribute("href", zalo);
+        await expect(place.locator("a")).not.toHaveAttribute("data-order-plan");
+      }
+      await sold.close();
+
+      const context = await browser.newContext({
+        viewport: { width: 390, height: 900 },
+      });
+      const page = await context.newPage();
+      let recover = false;
+      await page.route("**/api/vps-pricing/**", (route) =>
+        recover ? route.continue() : route.fulfill({ status: 502, body: "{}" }),
+      );
+      await page.goto(`${devBase}/amd-qa/?state=none`, { waitUntil: "load" });
+      await expect(page.locator("h1")).toHaveText("VPS AMD EPYC ");
+      await expect(page.locator("[data-title]")).toHaveText(
+        "VPS AMD EPYC, Ổ NVMe Gen 4",
+      );
+      const retry = page
+        .locator("#bang-gia")
+        .getByRole("button", { name: "Thử lại" });
+      await expect(retry).toBeVisible();
+      await page.waitForTimeout(1500);
+      recover = true;
+      await retry.click();
+      await expect(page.locator("main article[data-pid]")).toHaveCount(14);
+      await expect(page.locator("h1")).toContainText(lowest);
+      await context.close();
+    } finally {
+      await fs.unlink(fixture);
+      await fs.rmdir(path.dirname(fixture));
+    }
+  },
+};
+
+// Khung bao của chữ thật, không phải của thẻ chứa chữ.
+const textRight = (locator) =>
+  locator.evaluateAll((nodes) =>
+    Math.max(
+      ...nodes.flatMap((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return [...range.getClientRects()].map((rect) => rect.right);
+      }),
+    ),
+  );
+checks["floating contact"] = async () => {
+  for (const [width, height] of [
+    [320, 700],
+    [360, 800],
+    [390, 844],
+    [640, 900],
+    [768, 1024],
+    [1100, 900],
+    [1366, 768],
+    [1399, 900],
+    [1400, 900],
+    [1440, 900],
+  ]) {
+    const { page, errors, close } = await open({ viewport: { width, height } });
+    const contact = page.locator("[data-floating-contact]");
+    const first = contact.locator("a").first();
+    const canFocus = () =>
+      first.evaluate((link) => {
+        link.focus();
+        const focused = document.activeElement === link;
+        link.blur();
+        return focused;
+      });
+    const overlaps = (target) =>
+      target.evaluate((node) => {
+        const a = node.getBoundingClientRect();
+        const b = document
+          .querySelector("[data-floating-contact]")
+          .getBoundingClientRect();
+        return (
+          a.left < b.right &&
+          a.right > b.left &&
+          a.top < b.bottom &&
+          a.bottom > b.top
+        );
+      });
+    const hides = width < 1400;
+    await panel(page).evaluate((node) =>
+      node.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+    await expect(contact)[hides ? "toBeHidden" : "toBeVisible"]();
+    expect(await canFocus(), `focus at ${width}px`).toBe(!hides);
+    if (!hides) expect(await overlaps(panel(page))).toBe(false);
+    // Cuộn qua khung thì nút hiện lại và nằm trên thanh đăng ký dính đáy.
+    await page
+      .locator("#bang-gia")
+      .evaluate((node) =>
+        node.scrollIntoView({ block: "start", behavior: "instant" }),
+      );
+    await expect(contact).toBeVisible();
+    expect(await canFocus()).toBe(true);
+    if (width <= 640)
+      for (const index of [13, 2]) {
+        await slider(page).fill(String(index));
+        await page
+          .locator("#bang-gia")
+          .evaluate((node) =>
+            node.scrollIntoView({ block: "start", behavior: "instant" }),
+          );
+        await expect(contact).toBeVisible();
+        expect(await overlaps(bar(page)), `bar at ${width}px`).toBe(false);
+      }
+    // Cuộn ngược lên thì nút lại ẩn.
+    await panel(page).evaluate((node) =>
+      node.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+    await expect(contact)[hides ? "toBeHidden" : "toBeVisible"]();
+    expect(errors).toEqual([]);
+    await close();
+  }
+  // Không có JavaScript thì nút luôn hiện; trang khác không bị ảnh hưởng.
+  const plain = await open({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  await expect(plain.page.locator("[data-floating-contact]")).toBeVisible();
+  await plain.close();
+  const other = await open(
+    { viewport: { width: 390, height: 844 } },
+    `${base}/thue-vps/`,
+  );
+  await expect(other.page.locator("[data-floating-contact]")).toBeVisible();
+  await other.close();
+};
+
+for (const width of [
+  320, 360, 390, 641, 768, 1020, 1021, 1100, 1199, 1200, 1264, 1439, 1440, 1920,
+])
+  checks[`layout ${width}px`] = async () => {
+    const { page, errors, close } = await open({
+      viewport: { width, height: 1000 },
+    });
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 600) {
+        window.scrollTo(0, y);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      window.scrollTo(0, 0);
+    });
+    for (const index of [0, 1, 2]) {
+      await page
+        .getByRole("group", { name: "Chọn nhóm gói" })
+        .getByRole("button")
+        .nth(index)
+        .click();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - innerWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
+    }
+    // Gói lớn nhất có giá dài nhất: số liệu vẫn nằm trên một dòng.
+    for (const index of [13, 2]) {
+      await slider(page).fill(String(index));
+      for (const value of await panel(page).locator("dd").all())
+        expect((await value.boundingBox()).height).toBeLessThan(45);
+    }
+    // Giá trong nút nhóm nằm trên một dòng ở mọi chu kỳ.
+    if (width <= 640)
+      for (const [, months] of cycles) {
+        await page.locator(`#bang-gia [data-months="${months}"]`).click();
+        for (const button of await page
+          .getByRole("group", { name: "Chọn nhóm gói" })
+          .getByRole("button")
+          .all()) {
+          const price = button.locator("> span").last();
+          expect((await price.boundingBox()).height).toBeLessThan(28);
+          const box = await button.boundingBox();
+          expect(await textRight(price)).toBeLessThan(box.x + box.width - 4);
+        }
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth - innerWidth,
+          ),
+        ).toBeLessThanOrEqual(0);
+      }
+    // Chữ của khối CPU dừng trước hình; từ 1020px trở xuống hình nằm dưới chữ.
+    const cpu = page.locator("[aria-labelledby='amd-hardware-title']");
+    const art = await cpu.evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      const style = getComputedStyle(node, "::before");
+      const size = parseFloat(style.width);
+      return innerWidth >= 1440
+        ? // Hình nền phủ kín khối, neo mép phải; đường mạch bắt đầu ở x = 852/1600.
+          box.right - 748 * Math.max(box.width / 1600, box.height / 760)
+        : // Hình riêng rộng 1000, đường mạch bắt đầu ở x = 85.
+          box.right - parseFloat(style.right) - size + size * 0.085;
+    });
+    if (width > 1020)
+      expect(await textRight(cpu.locator("li p"))).toBeLessThan(art);
+    await expect(bar(page))[width <= 640 ? "toBeVisible" : "toBeHidden"]();
+    for (const button of await page
+      .getByRole("group", { name: "Chu kỳ thanh toán" })
+      .getByRole("button")
+      .all())
+      expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await expect
+      .poll(() =>
+        page.locator("main img:visible").evaluateAll((images) =>
+          images
+            .filter((image) => {
+              const box = image.getBoundingClientRect();
+              return (
+                box.left < innerWidth &&
+                box.right > 0 &&
+                (!image.complete || !image.naturalWidth)
+              );
+            })
+            .map((image) => image.src),
+        ),
+      )
+      .toEqual([]);
     const axe = await new AxeBuilder({ page })
       .include("main")
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
       .analyze();
     expect(
-      axe.violations.map((v) => ({
-        id: v.id,
-        nodes: v.nodes.map((n) => n.target),
-      })),
+      axe.violations.map(({ id, nodes }) => [id, nodes.map((n) => n.target)]),
     ).toEqual([]);
-    await page.evaluate(() => window.scrollTo(0, 0));
+    expect(errors).toEqual([]);
     await page.screenshot({
       path: `${directory}/${width}.png`,
       fullPage: true,
     });
-    results.push({
-      width,
-      fullWidthHero: true,
-      heroContentOverlap: false,
-      overflow: false,
-      images: "passed",
-      accessibility: "passed",
-    });
-  }
-  expect(errors).toEqual([]);
-  await context.close();
-  const motion = await browser.newContext({
-    viewport: { width: 1440, height: 1000 },
-    reducedMotion: "no-preference",
-  });
-  const motionPage = await motion.newPage();
-  await motionPage.goto(`${base}/vps-amd/`, { waitUntil: "networkidle" });
-  const moreLabel = motionPage.locator(
-    "#bang-gia button[aria-expanded] > span",
-  );
-  await expect(moreLabel).toHaveCSS("animation-iteration-count", "infinite");
-  const motionAnimation = await moreLabel.evaluate(
-    (node) => node.getAnimations().length > 0,
-  );
-  expect(motionAnimation).toBe(true);
-  await expect(motionPage.locator(".hero-background")).toHaveAttribute(
-    "data-parallax-active",
-    "true",
-  );
-  await motionPage.emulateMedia({ reducedMotion: "reduce" });
-  await expect(moreLabel).toHaveCSS("animation-name", "none");
-  await expect(motionPage.locator(".hero-background")).not.toHaveAttribute(
-    "data-parallax-active",
-  );
-  await expect(
-    motionPage.getByRole("link", { name: "Dùng thử miễn phí", exact: true }),
-  ).toHaveAttribute(
-    "href",
-    `https://m.me/interdata.com.vn?text=${encodeURIComponent("Tôi cần hỗ trợ đăng ký dùng thử!")}`,
-  );
-  await motion.close();
-  const noJs = await browser.newContext({
-    javaScriptEnabled: false,
-    viewport: { width: 390, height: 1000 },
-  });
-  const fallback = await noJs.newPage();
-  await fallback.goto(`${base}/vps-amd/`);
-  await expect(fallback.locator("[data-pid]")).toHaveCount(4);
-  await expect(fallback.locator("#khach-hang .testimonial-full")).toHaveCount(
-    8,
-  );
-  await fallback.locator("#cau-hoi summary").first().click();
-  await expect(fallback.locator("#cau-hoi details").first()).toHaveAttribute(
-    "open",
-    "",
-  );
-  await noJs.close();
+    await close();
+  };
 
-  // Dev-only fixture verifies the actual client component's outage and retry states.
-  const fixture = path.resolve("src/app/(website)/amd-pricing-qa/page.tsx");
-  assert(fixture.startsWith(path.resolve("src/app") + path.sep));
-  assert.equal(await fs.stat(path.dirname(fixture)).catch(() => null), null);
-  await fs.mkdir(path.dirname(fixture));
-  try {
-    await fs.writeFile(
-      fixture,
-      'import { AmdPricing } from "@/components/vps-amd/amd-pricing"; export default function Page(){return <main id="noi-dung"><AmdPricing initialProducts={null}/></main>}',
-    );
-    const retryPage = await browser.newPage();
-    let recover = false;
-    await retryPage.route("**/api/vps-amd-pricing/", async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      await route.fulfill({
-        status: recover ? 200 : 502,
-        contentType: "application/json",
-        body: JSON.stringify(
-          recover ? { products: normalized } : { error: "Unavailable" },
-        ),
-      });
-    });
-    await retryPage.goto(`${devBase}/amd-pricing-qa/`, {
-      waitUntil: "networkidle",
-    });
-    await expect(
-      retryPage.getByText("Chưa tải được bảng giá VPS AMD"),
-    ).toBeVisible();
-    await retryPage.getByRole("button", { name: "Thử lại" }).click();
-    await expect(
-      retryPage.getByRole("button", { name: "Đang tải bảng giá…" }),
-    ).toBeDisabled();
-    await expect(retryPage.getByText(/Kết nối chưa thành công/)).toBeVisible();
-    recover = true;
-    await retryPage.getByRole("button", { name: "Thử lại" }).click();
-    await expect(retryPage.locator("[data-pid]")).toHaveCount(4);
-    await retryPage.close();
-  } finally {
-    await fs.unlink(fixture);
-    await fs.rmdir(path.dirname(fixture));
-  }
-  await fs.writeFile(
-    `${directory}/results.json`,
-    JSON.stringify(
-      {
-        passed: true,
-        products: normalized.length,
-        billingCycles: 6,
-        vcpuFilterRemoved: true,
-        liveApi: true,
-        sharedProof: true,
-        noJavaScript: true,
-        retryRecovery: true,
-        viewports: results,
-      },
-      null,
-      2,
-    ),
+try {
+  // Thêm tên phần vào lệnh để chỉ chạy phần đó.
+  const only = process.argv.slice(2);
+  const names = Object.keys(checks).filter(
+    (name) => !only.length || only.includes(name),
   );
-  console.log(
-    JSON.stringify({
-      passed: true,
-      products: normalized.length,
-      cycles: 6,
-      vcpuFilterRemoved: true,
-      viewports: 6,
-      sharedProof: true,
-      retryRecovery: true,
-      noJavaScript: true,
+  let failed = 0;
+  // Bốn phần một lúc để không quá tải máy.
+  await Promise.all(
+    Array.from({ length: 4 }, async () => {
+      for (let name = names.shift(); name; name = names.shift())
+        try {
+          console.log((await checks[name]()) || `PASS ${name}`);
+        } catch (error) {
+          failed++;
+          console.error(`FAIL ${name}\n${error.stack}`);
+        }
     }),
   );
+  if (failed) process.exitCode = 1;
 } finally {
   await browser.close();
 }

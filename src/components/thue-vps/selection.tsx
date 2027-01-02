@@ -35,7 +35,7 @@ type Choice = {
   followNeed: boolean;
 };
 
-async function loadPlans(gid: number, signal?: AbortSignal) {
+export async function loadPlans(gid: number, signal?: AbortSignal) {
   const response = await fetch(`/api/vps-pricing/?gid=${gid}`, { signal });
   if (!response.ok) throw new Error("Pricing unavailable");
   const { products } = await response.json();

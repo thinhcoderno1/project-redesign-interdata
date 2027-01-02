@@ -2,7 +2,7 @@ import { services, solutions } from "./content";
 import { cloudCatalog, vpsCatalog } from "./service-catalog";
 import { legalDocuments } from "./legal-documents";
 import { cloudServerFaqs } from "./cloud-server-faq";
-import { amdFaq } from "./vps-amd";
+import { amdFaq } from "./vps-amd-faq";
 import { platinumFaq } from "./vps-platinum";
 import { linuxFaq } from "./vps-linux";
 import { goldFaq } from "./vps-gold";

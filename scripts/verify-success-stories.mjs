@@ -12,7 +12,6 @@ const { visibleTestimonials: testimonials } = loadProjectModule(
 );
 const storyPaths = [
   "/",
-  "/vps-amd/",
   "/vps-gold/",
   "/vps-linux/",
   "/vps-platinum/",

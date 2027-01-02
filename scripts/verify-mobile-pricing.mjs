@@ -7,7 +7,6 @@ const { visibleDeals } = loadProjectModule("src/components/canh-me/data.ts");
 const base = process.env.TEST_BASE_URL || "http://localhost:3100";
 const routes = [
   "/cloud-server/",
-  "/vps-amd/",
   "/vps-platinum/",
   "/vps-linux/",
   "/vps-gold/",

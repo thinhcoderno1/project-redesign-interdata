@@ -173,7 +173,7 @@ try {
     }
     console.log(`PASS proof controls ${width}px`);
   }
-  for (const route of ["/", "/vps-amd/"]) {
+  for (const route of ["/", "/vps-platinum/"]) {
     const other = await context.newPage();
     await other.setViewportSize({ width: 1440, height: 1100 });
     await other.goto(`${base}${route}`);

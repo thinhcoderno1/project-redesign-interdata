@@ -4,13 +4,19 @@ import { useEffect } from "react";
 
 export type ContactChannel = "trial" | "zalo" | "phone";
 type ClickEvent =
-  | { event: "vps_order_click"; plan: string; billing_cycle: number }
+  | {
+      event: "vps_order_click";
+      plan: string;
+      billing_cycle: number;
+      click_source?: string;
+    }
   | { event: "vps_contact_click"; channel: ContactChannel };
 
 /**
  * Sends order and contact clicks to GTM while this page is open, including the
  * floating contact buttons and the footer, which live outside the page.
- * Order links carry data-order-plan and data-order-months (RegisterLink).
+ * Order links carry data-order-plan and data-order-months (RegisterLink);
+ * data-order-source is added to the event when a page sets it.
  */
 export function ClickTracking({
   contacts,
@@ -23,7 +29,7 @@ export function ClickTracking({
       const link =
         event.target instanceof Element ? event.target.closest("a") : null;
       if (!link) return;
-      const { orderPlan, orderMonths } = link.dataset;
+      const { orderPlan, orderMonths, orderSource } = link.dataset;
       const channel = contacts[link.getAttribute("href") ?? ""];
       let entry: ClickEvent;
       if (orderPlan)
@@ -31,6 +37,7 @@ export function ClickTracking({
           event: "vps_order_click",
           plan: orderPlan,
           billing_cycle: Number(orderMonths),
+          ...(orderSource && { click_source: orderSource }),
         };
       else if (channel) entry = { event: "vps_contact_click", channel };
       else return;

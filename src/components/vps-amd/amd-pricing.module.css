@@ -1,0 +1,118 @@
+/* Phần khác với bảng giá của /thue-vps/; kiểu thẻ gói dùng chung. */
+.section {
+  padding-block: 80px;
+  background: linear-gradient(180deg, #fff 0, #f1f6ff 220px, #f1f6ff 100%);
+}
+.section h2 {
+  text-align: center;
+}
+.groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 32px;
+}
+.groups button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px 20px;
+  border: 1.5px solid var(--border-default);
+  border-radius: 16px;
+  background: var(--surface-canvas);
+  color: var(--text-primary);
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: left;
+}
+.groups button:hover {
+  border-color: var(--brand-primary);
+}
+.groups strong {
+  font-size: 18px;
+  font-family: var(--font-heavy);
+  font-weight: 800;
+}
+.range {
+  color: var(--text-secondary);
+}
+.from {
+  margin-top: auto;
+  padding-top: 6px;
+  font-weight: 700;
+}
+.groups button[aria-pressed="true"] {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+  color: var(--text-on-brand);
+}
+.groups button[aria-pressed="true"] .range {
+  color: #dbe5ff;
+}
+.section .plans {
+  gap: 26px 18px;
+  margin-top: 34px;
+}
+.section .plan .fit {
+  min-height: 44px;
+  margin-top: 4px;
+  line-height: 1.45;
+}
+.section .plan .fit + p {
+  margin-top: 14px;
+}
+.section .picked {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 2px var(--brand-primary);
+}
+.section .picked > span:first-child {
+  background: var(--brand-primary);
+}
+@media (min-width: 1021px) {
+  .section .plans[data-columns="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .section {
+    padding-block: 56px;
+  }
+  /* Giá dài nhất được cột rộng hơn để nằm trên một dòng. */
+  .groups {
+    grid-template-columns: repeat(3, minmax(min-content, 1fr));
+    gap: 8px;
+  }
+  .groups button {
+    padding: 12px 8px;
+    font-size: 14px;
+  }
+  .from {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .groups strong {
+    font-size: 14px;
+  }
+  .range,
+  .from span {
+    display: none;
+  }
+  .section .plans {
+    gap: 28px;
+  }
+  .section .plan .fit {
+    min-height: 0;
+  }
+}
+@media (max-width: 359px) {
+  .groups {
+    gap: 6px;
+  }
+  .groups button {
+    padding-inline: 6px;
+  }
+  .groups strong,
+  .from {
+    font-size: 12px;
+  }
+}
